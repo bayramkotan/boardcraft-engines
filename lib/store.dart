@@ -1,0 +1,284 @@
+// Installed engines: where they live, downloading and removing them, a
+// quick handshake test, and the registry file BoardCraft reads to find
+// them.
+//
+// Folders:
+//   Android  <app files>/engines/<id>/          (registry: <app files>/registry.json)
+//   Linux    $XDG_DATA_HOME or ~/.local/share/boardcraft-engines/
+//   Windows  %APPDATA%\boardcraft-engines\
+//   macOS    ~/Library/Application Support/boardcraft-engines/
+// On desktop BoardCraft starts the engines itself from the registry; on
+// Android it asks this app's engine server (see host.dart), because only
+// this app may run programs from its own folder.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:ffi' show Abi;
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
+
+import 'catalog.dart';
+
+const String appVersion = '0.1.0';
+
+/// Platform key of this device in the catalogue, or null when no engine
+/// builds exist for it.
+String? get platformKey => switch (Abi.current()) {
+  Abi.androidArm64 => 'android-arm64',
+  Abi.androidX64 => 'android-x64',
+  Abi.linuxX64 => 'linux-x64',
+  Abi.windowsX64 => 'windows-x64',
+  Abi.macosArm64 => 'macos-arm64',
+  Abi.macosX64 => 'macos-x64',
+  _ => null,
+};
+
+class InstalledEngine {
+  final String id;
+  final String name;
+  final String path;
+  final int bytes;
+
+  const InstalledEngine(this.id, this.name, this.path, this.bytes);
+}
+
+/// Download progress of one engine: 0..1, or null while the size is
+/// unknown.
+typedef Progress = void Function(double? fraction);
+
+class EngineStore {
+  EngineStore._(this.root);
+
+  /// The folder of everything this app keeps.
+  final Directory root;
+
+  static Future<EngineStore> open() async {
+    final dir = Platform.isAndroid
+        ? await getApplicationSupportDirectory()
+        : Directory(_desktopRoot());
+    dir.createSync(recursive: true);
+    return EngineStore._(dir);
+  }
+
+  static String _desktopRoot() {
+    final env = Platform.environment;
+    final sep = Platform.pathSeparator;
+    if (Platform.isWindows) {
+      return '${env['APPDATA'] ?? env['USERPROFILE']}${sep}boardcraft-engines';
+    }
+    final home = env['HOME'] ?? '.';
+    if (Platform.isMacOS) {
+      return '$home/Library/Application Support/boardcraft-engines';
+    }
+    final xdg = env['XDG_DATA_HOME'];
+    return '${xdg == null || xdg.isEmpty ? '$home/.local/share' : xdg}/boardcraft-engines';
+  }
+
+  String get _sep => Platform.pathSeparator;
+
+  Directory engineDir(String id) =>
+      Directory('${root.path}${_sep}engines$_sep$id');
+
+  File get registryFile => File('${root.path}${_sep}registry.json');
+
+  File get catalogCache => File('${root.path}${_sep}catalog.json');
+
+  String _exeName(EngineEntry e) => Platform.isWindows ? '${e.id}.exe' : e.id;
+
+  File exeOf(EngineEntry e) =>
+      File('${engineDir(e.id).path}$_sep${_exeName(e)}');
+
+  File dataOf(EngineEntry e, String name) =>
+      File('${engineDir(e.id).path}$_sep$name');
+
+  InstalledEngine? installed(EngineEntry e) {
+    final f = exeOf(e);
+    if (!f.existsSync()) return null;
+    var bytes = 0;
+    try {
+      for (final x in engineDir(e.id).listSync()) {
+        if (x is File) bytes += x.lengthSync();
+      }
+    } catch (_) {}
+    return InstalledEngine(e.id, e.name, f.path, bytes);
+  }
+
+  /// Downloads [e]'s program and data files for this device.
+  Future<void> install(
+    Catalog catalog,
+    EngineEntry e,
+    Progress progress,
+  ) async {
+    final key = platformKey;
+    final asset = key == null ? null : e.files[key];
+    if (asset == null) throw StateError('no build for this device');
+    final dir = engineDir(e.id)..createSync(recursive: true);
+    final jobs = <(String, File)>[
+      (catalog.url(asset), exeOf(e)),
+      for (final d in e.data.entries) (catalog.url(d.value), dataOf(e, d.key)),
+    ];
+    // One progress bar over all files, weighted by their sizes as they
+    // become known.
+    final sizes = List<int?>.filled(jobs.length, null);
+    final done = List<int>.filled(jobs.length, 0);
+    void report() {
+      if (sizes.any((s) => s == null)) {
+        progress(null);
+      } else {
+        final total = sizes.fold<int>(0, (a, b) => a + b!);
+        progress(total == 0 ? null : done.reduce((a, b) => a + b) / total);
+      }
+    }
+
+    try {
+      for (var i = 0; i < jobs.length; i++) {
+        await _download(jobs[i].$1, jobs[i].$2, (got, size) {
+          sizes[i] = size;
+          done[i] = got;
+          report();
+        });
+      }
+      if (!Platform.isWindows) {
+        await Process.run('chmod', ['755', exeOf(e).path]);
+      }
+    } catch (_) {
+      try {
+        dir.deleteSync(recursive: true);
+      } catch (_) {}
+      rethrow;
+    }
+    await writeRegistry(catalog);
+  }
+
+  Future<void> _download(
+    String url,
+    File to,
+    void Function(int got, int? size) onBytes,
+  ) async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 20)
+      ..userAgent = 'boardcraft-engines/$appVersion';
+    try {
+      final req = await client.getUrl(Uri.parse(url));
+      final resp = await req.close();
+      if (resp.statusCode != 200) {
+        await resp.drain<void>();
+        throw HttpException('HTTP ${resp.statusCode}', uri: Uri.parse(url));
+      }
+      final size = resp.contentLength >= 0 ? resp.contentLength : null;
+      final part = File('${to.path}.part');
+      final sink = part.openWrite();
+      var got = 0;
+      onBytes(0, size);
+      await for (final chunk in resp) {
+        sink.add(chunk);
+        got += chunk.length;
+        onBytes(got, size);
+      }
+      await sink.close();
+      if (to.existsSync()) to.deleteSync();
+      part.renameSync(to.path);
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  Future<void> uninstall(Catalog catalog, EngineEntry e) async {
+    try {
+      engineDir(e.id).deleteSync(recursive: true);
+    } catch (_) {}
+    await writeRegistry(catalog);
+  }
+
+  /// Options of one game with data file paths filled in.
+  Map<String, String> optionsFor(EngineEntry e, GameUse use) => {
+    for (final o in use.options.entries)
+      o.key: o.value.replaceAllMapped(
+        RegExp(r'\{data:([^}]+)\}'),
+        (m) => dataOf(e, m.group(1)!).path,
+      ),
+  };
+
+  /// Writes the list of installed engines for BoardCraft.
+  Future<void> writeRegistry(Catalog catalog) async {
+    final engines = <Map<String, Object>>[];
+    for (final e in catalog.engines) {
+      final inst = installed(e);
+      if (inst == null) continue;
+      engines.add({
+        'id': e.id,
+        'name': e.name,
+        'path': inst.path,
+        'license': e.license,
+        'games': {
+          for (final g in e.games.entries)
+            g.key: {
+              'protocol': g.value.protocol,
+              'options': optionsFor(e, g.value),
+            },
+        },
+      });
+    }
+    final text = const JsonEncoder.withIndent('  ').convert({
+      'app': 'boardcraft-engines',
+      'version': appVersion,
+      'engines': engines,
+    });
+    final tmp = File('${registryFile.path}.tmp')..writeAsStringSync(text);
+    if (registryFile.existsSync()) registryFile.deleteSync();
+    tmp.renameSync(registryFile.path);
+  }
+
+  /// Starts [e] and checks that it answers its protocol; returns the name
+  /// it reports.
+  Future<String> test(EngineEntry e) async {
+    final inst = installed(e);
+    if (inst == null) throw StateError('not installed');
+    final use = e.games.values.first;
+    final (hello, ok) = switch (use.protocol) {
+      'usi' => ('usi', 'usiok'),
+      'ucci' => ('ucci', 'ucciok'),
+      'gtp' => ('name', '='),
+      'hub' => ('hub', 'wait'),
+      _ => ('uci', 'uciok'),
+    };
+    final p = await Process.start(
+      inst.path,
+      const [],
+      workingDirectory: engineDir(e.id).path,
+    );
+    var name = e.name;
+    final answer = Completer<String>();
+    final sub = p.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen((line) {
+          final l = line.trim();
+          if (l.startsWith('id name ')) name = l.substring(8);
+          if (use.protocol == 'gtp' && l.startsWith('= ')) {
+            name = l.substring(2);
+          }
+          if (l == ok || l.startsWith(ok)) {
+            if (!answer.isCompleted) answer.complete(name);
+          }
+        });
+    p.stderr.drain<void>().catchError((Object _) {});
+    p.stdin.done.catchError((Object _) {});
+    try {
+      p.stdin.writeln(hello);
+      return await answer.future.timeout(const Duration(seconds: 15));
+    } finally {
+      try {
+        p.stdin.writeln('quit');
+      } catch (_) {}
+      await sub.cancel();
+      await p.exitCode.timeout(const Duration(seconds: 2)).catchError((
+        Object _,
+      ) {
+        p.kill();
+        return -1;
+      });
+    }
+  }
+}

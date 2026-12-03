@@ -1,0 +1,197 @@
+package com.bayramkotan.boardcraft_engines
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Intent
+import android.os.Build
+import android.os.IBinder
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.File
+import java.io.IOException
+import java.io.InputStreamReader
+import java.io.OutputStream
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
+/**
+ * The engine server: runs the installed engines for BoardCraft, because
+ * only this app may run programs from its own folder. It listens on
+ * 127.0.0.1:47811 (this device only). A client sends one line:
+ *   list       -> registry.json, then the connection closes
+ *   run <id>   -> "ok", then the engine's input and output are joined to
+ *                 the connection until either side closes
+ * BoardCraft may start the service itself (it is exported) with
+ * startForegroundService and the component
+ * com.bayramkotan.boardcraft_engines/.EngineHostService.
+ */
+class EngineHostService : Service() {
+    companion object {
+        const val PORT = 47811
+        private const val CHANNEL = "engine_server"
+        private const val NOTIFICATION = 1
+    }
+
+    private var server: ServerSocket? = null
+    private val pool = Executors.newCachedThreadPool()
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForeground(NOTIFICATION, notification())
+        if (server == null) startServer()
+        return START_STICKY
+    }
+
+    private fun notification(): Notification {
+        val builder = if (Build.VERSION.SDK_INT >= 26) {
+            val nm = getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(
+                NotificationChannel(CHANNEL, "Engine server", NotificationManager.IMPORTANCE_LOW)
+            )
+            Notification.Builder(this, CHANNEL)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
+        val launch = packageManager.getLaunchIntentForPackage(packageName)
+        val flags = if (Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0
+        return builder
+            .setSmallIcon(applicationInfo.icon)
+            .setContentTitle("BoardCraft Engines")
+            .setContentText("Engine server is running")
+            .setOngoing(true)
+            .setContentIntent(
+                if (launch == null) null
+                else android.app.PendingIntent.getActivity(this, 0, launch, flags)
+            )
+            .build()
+    }
+
+    private fun startServer() {
+        val s = ServerSocket()
+        try {
+            s.reuseAddress = true
+            s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT))
+        } catch (e: IOException) {
+            // Already served (another start of the service).
+            try { s.close() } catch (ignored: IOException) {}
+            return
+        }
+        server = s
+        pool.execute {
+            while (!s.isClosed) {
+                try {
+                    val client = s.accept()
+                    pool.execute { handle(client) }
+                } catch (e: IOException) {
+                    break
+                }
+            }
+        }
+    }
+
+    private fun handle(client: Socket) {
+        try {
+            client.use { c ->
+                val input = BufferedReader(InputStreamReader(c.getInputStream(), Charsets.UTF_8))
+                val out = c.getOutputStream()
+                val first = input.readLine()?.trim() ?: return
+                val registry = File(filesDir, "registry.json")
+                when {
+                    first == "list" -> {
+                        val text = if (registry.exists()) registry.readText() else "{\"engines\":[]}"
+                        out.write(text.toByteArray(Charsets.UTF_8))
+                        out.flush()
+                    }
+                    first.startsWith("run ") -> run(first.substring(4).trim(), registry, input, out)
+                    else -> {
+                        out.write("error unknown command\n".toByteArray())
+                        out.flush()
+                    }
+                }
+            }
+        } catch (ignored: Exception) {
+        }
+    }
+
+    /** Path of an installed engine; only programs inside this app's folder. */
+    private fun enginePath(id: String, registry: File): File? {
+        if (!registry.exists()) return null
+        val engines = JSONObject(registry.readText()).optJSONArray("engines") ?: return null
+        for (i in 0 until engines.length()) {
+            val e = engines.getJSONObject(i)
+            if (e.optString("id") != id) continue
+            val f = File(e.optString("path")).canonicalFile
+            return if (f.path.startsWith(filesDir.canonicalPath) && f.exists()) f else null
+        }
+        return null
+    }
+
+    private fun run(id: String, registry: File, input: BufferedReader, out: OutputStream) {
+        val exe = enginePath(id, registry)
+        if (exe == null) {
+            out.write("error no engine $id\n".toByteArray())
+            out.flush()
+            return
+        }
+        exe.setExecutable(true, false)
+        val process = ProcessBuilder(exe.path).directory(exe.parentFile).start()
+        out.write("ok\n".toByteArray())
+        out.flush()
+        val pump = Thread {
+            val buf = ByteArray(8192)
+            try {
+                val from = process.inputStream
+                while (true) {
+                    val n = from.read(buf)
+                    if (n < 0) break
+                    synchronized(out) {
+                        out.write(buf, 0, n)
+                        out.flush()
+                    }
+                }
+            } catch (ignored: IOException) {
+            }
+        }
+        pump.isDaemon = true
+        pump.start()
+        Thread {
+            val buf = ByteArray(4096)
+            try {
+                while (process.errorStream.read(buf) >= 0) {}
+            } catch (ignored: IOException) {
+            }
+        }.apply { isDaemon = true }.start()
+        try {
+            val to = process.outputStream.bufferedWriter()
+            while (true) {
+                val line = input.readLine() ?: break
+                to.write(line)
+                to.newLine()
+                to.flush()
+            }
+        } catch (ignored: IOException) {
+        } finally {
+            try {
+                process.outputStream.write("quit\n".toByteArray())
+                process.outputStream.flush()
+            } catch (ignored: IOException) {
+            }
+            if (!process.waitFor(1, TimeUnit.SECONDS)) process.destroyForcibly()
+        }
+    }
+
+    override fun onDestroy() {
+        try { server?.close() } catch (ignored: IOException) {}
+        server = null
+        pool.shutdownNow()
+        super.onDestroy()
+    }
+}

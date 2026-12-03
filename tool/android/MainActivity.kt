@@ -1,0 +1,30 @@
+package com.bayramkotan.boardcraft_engines
+
+import android.content.Intent
+import android.os.Build
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+/** Starts and stops the engine server for the Flutter side. */
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "boardcraft_engines/host")
+            .setMethodCallHandler { call, result ->
+                val intent = Intent(this, EngineHostService::class.java)
+                when (call.method) {
+                    "start" -> {
+                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent)
+                        else startService(intent)
+                        result.success(null)
+                    }
+                    "stop" -> {
+                        stopService(intent)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+}

@@ -1,0 +1,28 @@
+# Private notes: kept locally and on Yandex.Disk only.
+BoardCraftEngines_Handoff.md
+BOARDCRAFTENGINES_TODO.md
+
+# Engine builds (published as release assets, never committed)
+out/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+.metadata.bak
+android/.gradle/
+android/local.properties
+android/**/GeneratedPluginRegistrant.java
+android/key.properties
+*.jks
+*.keystore
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/

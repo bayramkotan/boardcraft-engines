@@ -1,0 +1,163 @@
+// The engine catalogue: every engine the app can install, the games it
+// plays and where its files come from. A copy ships with the app; a newer
+// one is fetched from the repository, so engines can be added without a
+// new app version.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+/// How BoardCraft talks to an engine in one game.
+class GameUse {
+  /// BoardCraft protocol id: uci (chess), usi, uciXiangqi, uciFairy,
+  /// ucci, gtp, hub.
+  final String protocol;
+
+  /// Options set before the first search; '{data:NAME}' stands for the
+  /// path of one of the engine's data files.
+  final Map<String, String> options;
+
+  const GameUse(this.protocol, [this.options = const {}]);
+
+  factory GameUse.fromJson(Map<String, dynamic> j) =>
+      GameUse(j['protocol'] as String, {
+        for (final e in ((j['options'] as Map?) ?? const {}).entries)
+          '${e.key}': '${e.value}',
+      });
+}
+
+class EngineEntry {
+  final String id;
+  final String name;
+  final String author;
+  final String license;
+
+  /// open (we build and host it), free (closed, from its author's site)
+  /// or other.
+  final String kind;
+  final String homepage;
+  final String source;
+  final String aboutTr;
+  final String aboutEn;
+  final Map<String, GameUse> games;
+
+  /// Platform key -> asset name in our release, or a full URL.
+  final Map<String, String> files;
+
+  /// Data file name -> asset name or URL (networks and the like).
+  final Map<String, String> data;
+
+  const EngineEntry({
+    required this.id,
+    required this.name,
+    required this.author,
+    required this.license,
+    required this.kind,
+    required this.homepage,
+    required this.source,
+    required this.aboutTr,
+    required this.aboutEn,
+    required this.games,
+    required this.files,
+    required this.data,
+  });
+
+  factory EngineEntry.fromJson(Map<String, dynamic> j) {
+    Map<String, String> strings(Object? m) => {
+      for (final e in ((m as Map?) ?? const {}).entries)
+        '${e.key}': '${e.value}',
+    };
+    return EngineEntry(
+      id: j['id'] as String,
+      name: j['name'] as String,
+      author: (j['author'] as String?) ?? '',
+      license: (j['license'] as String?) ?? '',
+      kind: (j['kind'] as String?) ?? 'open',
+      homepage: (j['homepage'] as String?) ?? '',
+      source: (j['source'] as String?) ?? '',
+      aboutTr: (j['about_tr'] as String?) ?? '',
+      aboutEn: (j['about_en'] as String?) ?? '',
+      games: {
+        for (final e in ((j['games'] as Map?) ?? const {}).entries)
+          '${e.key}': GameUse.fromJson(
+            (e.value as Map).cast<String, dynamic>(),
+          ),
+      },
+      files: strings(j['files']),
+      data: strings(j['data']),
+    );
+  }
+
+  String about(bool tr) => tr ? aboutTr : aboutEn;
+
+  /// Whether the engine has a build for [platform].
+  bool supports(String platform) => files.containsKey(platform);
+}
+
+class Catalog {
+  final int version;
+
+  /// Base URL of our release assets.
+  final String release;
+  final List<EngineEntry> engines;
+
+  const Catalog(this.version, this.release, this.engines);
+
+  factory Catalog.parse(String text) {
+    final j = jsonDecode(text) as Map<String, dynamic>;
+    return Catalog(
+      (j['version'] as num?)?.toInt() ?? 0,
+      j['release'] as String,
+      [
+        for (final e in (j['engines'] as List))
+          EngineEntry.fromJson((e as Map).cast<String, dynamic>()),
+      ],
+    );
+  }
+
+  /// Full URL of an asset name or URL.
+  String url(String asset) =>
+      asset.startsWith('http://') || asset.startsWith('https://')
+      ? asset
+      : '$release$asset';
+
+  static const String remoteUrl =
+      'https://raw.githubusercontent.com/bayramkotan/boardcraft-engines/main/catalog.json';
+
+  /// The catalogue shipped with the app.
+  static Future<Catalog> bundled() async =>
+      Catalog.parse(await rootBundle.loadString('catalog.json'));
+
+  /// The newest catalogue: the copy fetched last time, then the one in
+  /// the repository; [cache] keeps it for offline starts.
+  static Future<Catalog> refresh(File cache, Catalog current) async {
+    var best = current;
+    try {
+      if (cache.existsSync()) {
+        final c = Catalog.parse(cache.readAsStringSync());
+        if (c.version >= best.version) best = c;
+      }
+    } catch (_) {}
+    try {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 8);
+      final req = await client.getUrl(Uri.parse(remoteUrl));
+      final resp = await req.close();
+      if (resp.statusCode == 200) {
+        final text = await resp.transform(utf8.decoder).join();
+        final c = Catalog.parse(text);
+        if (c.version >= best.version) {
+          best = c;
+          cache.writeAsStringSync(text);
+        }
+      } else {
+        await resp.drain<void>();
+      }
+      client.close();
+    } catch (_) {
+      // Offline: keep what we have.
+    }
+    return best;
+  }
+}

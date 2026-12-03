@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
+  "engines": [
+    {
+      "id": "stockfish",
+      "name": "Stockfish 19",
+      "author": "The Stockfish developers",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://stockfishchess.org",
+      "source": "https://github.com/official-stockfish/Stockfish/tree/sf_19",
+      "about_tr": "Dünyanın en güçlü satranç motoru. Ağı içine gömülü gelir.",
+      "about_en": "The strongest chess engine in the world, with its network built in.",
+      "games": {
+        "chess": { "protocol": "uci" }
+      },
+      "files": {
+        "android-arm64": "stockfish-android-arm64",
+        "android-x64": "stockfish-android-x64",
+        "linux-x64": "stockfish-linux-x64",
+        "windows-x64": "stockfish-windows-x64.exe"
+      }
+    },
+    {
+      "id": "fairy-stockfish",
+      "name": "Fairy-Stockfish 14",
+      "author": "Fabian Fichter and the Stockfish developers",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://fairy-stockfish.github.io",
+      "source": "https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14",
+      "about_tr": "Satranç varyantları için Stockfish: shogi ve xiangqi oynar (büyük tahta sürümü).",
+      "about_en": "Stockfish for chess variants: plays shogi and xiangqi (large board build).",
+      "games": {
+        "shogi": { "protocol": "usi", "options": { "UCI_Variant": "shogi" } },
+        "xiangqi": { "protocol": "uciFairy" }
+      },
+      "files": {
+        "android-arm64": "fairy-stockfish-android-arm64",
+        "android-x64": "fairy-stockfish-android-x64",
+        "linux-x64": "fairy-stockfish-linux-x64",
+        "windows-x64": "fairy-stockfish-windows-x64.exe"
+      }
+    },
+    {
+      "id": "pikafish",
+      "name": "Pikafish",
+      "author": "The Pikafish developers",
+      "license": "GPL-3.0 (network: own licence, no commercial use)",
+      "kind": "open",
+      "homepage": "https://www.pikafish.com",
+      "source": "https://github.com/official-pikafish/Pikafish",
+      "about_tr": "En güçlü xiangqi motoru (Stockfish tabanlı, NNUE ağıyla).",
+      "about_en": "The strongest xiangqi engine (based on Stockfish, with an NNUE network).",
+      "games": {
+        "xiangqi": {
+          "protocol": "uciXiangqi",
+          "options": { "EvalFile": "{data:pikafish.nnue}" }
+        }
+      },
+      "files": {
+        "android-arm64": "pikafish-android-arm64",
+        "android-x64": "pikafish-android-x64",
+        "linux-x64": "pikafish-linux-x64",
+        "windows-x64": "pikafish-windows-x64.exe"
+      },
+      "data": {
+        "pikafish.nnue": "pikafish.nnue"
+      }
+    }
+  ]
+}

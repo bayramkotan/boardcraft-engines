@@ -1,0 +1,159 @@
+name: Build
+
+# A tag vX.Y.Z builds the engines, the Android app and the desktop apps
+# and publishes them as one release; the app downloads the engines from
+# releases/latest/download/<asset>.
+run-name: "${{ github.ref_name }}: engines, Android and desktop builds"
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  engines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/cache@v5
+        with:
+          path: out
+          key: engines-${{ hashFiles('native/build_engines.sh') }}
+
+      - name: MinGW-w64 (Windows builds)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-mingw-w64-x86-64
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix || true
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix || true
+
+      - name: Build engines
+        run: bash native/build_engines.sh out
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: engines
+          path: out/
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # A fixed key, so a new APK installs over the old one.
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::ANDROID_DEBUG_KEYSTORE is not set; the APK gets a random key"
+            exit 0
+          fi
+          mkdir -p ~/.android
+          echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
+          if [ -n "${ANDROID_USER_HOME:-}" ]; then
+            mkdir -p "$ANDROID_USER_HOME"
+            cp ~/.android/debug.keystore "$ANDROID_USER_HOME/debug.keystore"
+          fi
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -m1 SHA256 || true
+
+      - name: Android project
+        run: python3 tool/setup_android.py
+
+      - run: flutter pub get
+      - run: flutter test
+
+      - name: Build APK
+        run: |
+          flutter build apk --release
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/boardcraft-engines-${GITHUB_REF_NAME}.apk"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: android
+          path: dist/
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Linux build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build Linux app
+        run: |
+          flutter build linux --release
+          mkdir -p dist
+          tar -C build/linux/x64/release/bundle -czf "dist/boardcraft-engines-${GITHUB_REF_NAME}-linux-x64.tar.gz" .
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: linux
+          path: dist/
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build Windows app
+        shell: pwsh
+        run: |
+          flutter build windows --release
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "dist\boardcraft-engines-$env:GITHUB_REF_NAME-windows-x64.zip"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows
+          path: dist/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [engines, android, linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - run: ls -la artifacts
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ github.ref_name }}
+          files: artifacts/*
+          fail_on_unmatched_files: false

@@ -1,0 +1,85 @@
+// Colours and theme: a quiet graphite base with one brass accent, the
+// colours of a wooden board's fittings rather than a stock Material blue.
+
+import 'package:flutter/material.dart';
+
+class Palette extends ThemeExtension<Palette> {
+  final Color bg;
+  final Color surface;
+  final Color raised;
+  final Color border;
+  final Color text;
+  final Color muted;
+  final Color accent;
+  final Color onAccent;
+  final Color good;
+  final Color bad;
+
+  const Palette({
+    required this.bg,
+    required this.surface,
+    required this.raised,
+    required this.border,
+    required this.text,
+    required this.muted,
+    required this.accent,
+    required this.onAccent,
+    required this.good,
+    required this.bad,
+  });
+
+  static const dark = Palette(
+    bg: Color(0xFF0E1013),
+    surface: Color(0xFF161A1F),
+    raised: Color(0xFF1D2229),
+    border: Color(0xFF2A3038),
+    text: Color(0xFFE9ECEF),
+    muted: Color(0xFF8C95A1),
+    accent: Color(0xFFE0A84A),
+    onAccent: Color(0xFF1A1206),
+    good: Color(0xFF5BC48D),
+    bad: Color(0xFFE5675C),
+  );
+
+  static const light = Palette(
+    bg: Color(0xFFF4F2EE),
+    surface: Color(0xFFFFFFFF),
+    raised: Color(0xFFF8F6F2),
+    border: Color(0xFFE2DDD4),
+    text: Color(0xFF1B1D21),
+    muted: Color(0xFF6B7280),
+    accent: Color(0xFFB37A1C),
+    onAccent: Color(0xFFFFFFFF),
+    good: Color(0xFF23925A),
+    bad: Color(0xFFC6443A),
+  );
+
+  static Palette of(BuildContext context) =>
+      Theme.of(context).extension<Palette>()!;
+
+  @override
+  Palette copyWith() => this;
+
+  @override
+  Palette lerp(Palette? other, double t) => t < 0.5 ? this : (other ?? this);
+}
+
+ThemeData buildTheme(Brightness b) {
+  final p = b == Brightness.dark ? Palette.dark : Palette.light;
+  final scheme = ColorScheme.fromSeed(
+    seedColor: p.accent,
+    brightness: b,
+  ).copyWith(primary: p.accent, onPrimary: p.onAccent, surface: p.surface);
+  return ThemeData(
+    useMaterial3: true,
+    brightness: b,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: p.bg,
+    extensions: [p],
+    dividerColor: p.border,
+    textTheme: Typography.material2021().englishLike.apply(
+      bodyColor: p.text,
+      displayColor: p.text,
+    ),
+  );
+}
