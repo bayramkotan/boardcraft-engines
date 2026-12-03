@@ -18,6 +18,7 @@ class SPt extends S {
     'chess' => 'Xadrez',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
+    'janggi' => 'Janggi',
     'go' => 'Go',
     'tr-draughts' => 'Damas turcas',
     'intl-draughts' => 'Damas internacionais',

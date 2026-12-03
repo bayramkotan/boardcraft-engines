@@ -17,6 +17,7 @@ class SJa extends S {
     'chess' => 'チェス',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
+    'janggi' => 'Janggi',
     'go' => 'Go',
     'tr-draughts' => 'トルコ式ドラフツ',
     'intl-draughts' => '国際ドラフツ',

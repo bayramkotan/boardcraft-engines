@@ -18,6 +18,7 @@ class SFr extends S {
     'chess' => 'Échecs',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
+    'janggi' => 'Janggi',
     'go' => 'Go',
     'tr-draughts' => 'Dames turques',
     'intl-draughts' => 'Dames internationales',

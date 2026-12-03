@@ -566,15 +566,15 @@ const lessons = <Lesson>[
     id: 'variants',
     icon: Icons.castle_rounded,
     colour: Color(0xFF3FA37C),
-    titleEn: 'Xiangqi, shatranj and variants',
-    titleTr: 'Xiangqi, İslam satrancı ve varyantlar',
+    titleEn: 'Xiangqi, janggi and variants',
+    titleTr: 'Xiangqi, janggi ve varyantlar',
     subEn: 'One protocol, many games',
     subTr: 'Tek protokol, birçok oyun',
     level: 2,
     blocks: [
       Para(
-        'Variant engines speak UCI and learn the game from one option: setoption name UCI_Variant value xiangqi (or shatranj, makruk, shogi…). After that "position startpos" is that game\'s start.',
-        'Varyant motorları UCI konuşur ve oyunu tek bir seçenekten öğrenir: setoption name UCI_Variant value xiangqi (ya da shatranj, makruk, shogi…). Bundan sonra "position startpos" o oyunun başlangıcıdır.',
+        'Variant engines speak UCI and learn the game from one option: setoption name UCI_Variant value xiangqi (or janggi, shatranj, makruk, shogi…). After that "position startpos" is that game\'s start.',
+        'Varyant motorları UCI konuşur ve oyunu tek bir seçenekten öğrenir: setoption name UCI_Variant value xiangqi (ya da janggi, shatranj, makruk, shogi…). Bundan sonra "position startpos" o oyunun başlangıcıdır.',
       ),
       Code(
         'setoption name UCI_Variant value shatranj\nposition startpos moves e2e3 d7d6\ngo movetime 1000',
@@ -582,6 +582,10 @@ const lessons = <Lesson>[
       Para(
         'Pikafish plays only xiangqi and needs no variant; its network file sits next to it. The xiangqi board is nine files (a–i) and ten ranks (0–9): h2e2 is the cannon to the centre.',
         'Pikafish yalnız xiangqi oynar, varyant istemez; ağ dosyası yanında durur. Xiangqi tahtası dokuz sütun (a–i) ve on satırdır (0–9): h2e2 topu merkeze getirir.',
+      ),
+      Para(
+        'Janggi, Korean chess, is UCI_Variant janggi. Its board is the xiangqi board without a river, ranks 1–10; a pass is written as the general moving to its own point (e2e2).',
+        'Janggi (Kore satrancı) UCI_Variant janggi\'dir. Tahtası nehirsiz xiangqi tahtasıdır, satırlar 1–10; pas, generalin kendi noktasına gitmesi olarak yazılır (e2e2).',
       ),
       Para(
         'BoardCraft Shatranj plays shatranj and makruk with their old rules: the firzan, the leaping alfil, baring the king, the counting rules of makruk.',

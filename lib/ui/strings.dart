@@ -74,6 +74,7 @@ class S {
     'chess' => _t('Chess', 'Satranç'),
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
+    'janggi' => 'Janggi',
     'go' => 'Go',
     'tr-draughts' => _t('Turkish draughts', 'Türk daması'),
     'intl-draughts' => _t('International draughts', 'Uluslararası dama'),

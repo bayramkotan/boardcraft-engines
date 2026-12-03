@@ -18,6 +18,7 @@ class SIt extends S {
     'chess' => 'Scacchi',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
+    'janggi' => 'Janggi',
     'go' => 'Go',
     'tr-draughts' => 'Dama turca',
     'intl-draughts' => 'Dama internazionale',

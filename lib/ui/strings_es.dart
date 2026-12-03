@@ -18,6 +18,7 @@ class SEs extends S {
     'chess' => 'Ajedrez',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
+    'janggi' => 'Janggi',
     'go' => 'Go',
     'tr-draughts' => 'Damas turcas',
     'intl-draughts' => 'Damas internacionales',

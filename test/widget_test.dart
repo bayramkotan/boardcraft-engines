@@ -272,4 +272,12 @@ void main() {
     expect(EngineStore.protocolFor('usi', 'shogi'), equals('usi'));
     expect(EngineStore.hasOptions(e), isTrue);
   });
+
+  test('Fairy-Stockfish plays janggi for BoardCraft', () {
+    final fairy = catalog.engines.firstWhere((e) => e.id == 'fairy-stockfish');
+    final j = fairy.games['janggi']!;
+    expect(j.protocol, equals('uciFairy'));
+    expect(j.options['UCI_Variant'], equals('janggi'));
+    expect(S.of('en').game('janggi'), equals('Janggi'));
+  });
 }

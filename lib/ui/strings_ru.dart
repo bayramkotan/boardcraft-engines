@@ -18,6 +18,7 @@ class SRu extends S {
     'chess' => 'Шахматы',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
+    'janggi' => 'Janggi',
     'go' => 'Go',
     'tr-draughts' => 'Турецкие шашки',
     'intl-draughts' => 'Международные шашки',

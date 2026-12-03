@@ -17,6 +17,7 @@ class SZh extends S {
     'chess' => '国际象棋',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
+    'janggi' => 'Janggi',
     'go' => 'Go',
     'tr-draughts' => '土耳其跳棋',
     'intl-draughts' => '国际跳棋',

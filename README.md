@@ -6,7 +6,7 @@
 
 **Strong game engines, one tap away, for [BoardCraft](https://bayramkotan.com).**
 
-Chess · Shogi · Xiangqi · Go · Shatranj · Makruk · Mangala · Kalah · Oware
+Chess · Shogi · Xiangqi · Janggi · Go · Shatranj · Makruk · Mangala · Kalah · Oware
 
 [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-2f6b52?style=flat-square)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/bayramkotan/boardcraft-engines?style=flat-square&color=c9a227&label=release)](https://github.com/bayramkotan/boardcraft-engines/releases/latest)
@@ -124,6 +124,7 @@ Get the latest build from
 | **Shogi** | [Fairy-Stockfish 14](https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14) | GPL-3.0 | ✅ | ✅ | ✅ |
 | **Xiangqi** | [Pikafish](https://github.com/official-pikafish/Pikafish) | GPL-3.0 ¹ | ✅ | ✅ | ✅ |
 | | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
+| **Janggi** | Fairy-Stockfish 14 (`UCI_Variant janggi`) | GPL-3.0 | ✅ | ✅ | ✅ |
 | **Shatranj · Makruk** | [BoardCraft Shatranj](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
 | | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
 | **Mangala · Kalah · Oware** | [BoardCraft Mancala](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
@@ -187,7 +188,7 @@ protocol, add the arguments and options the app shows:
 | UCI (Android) | chess | [DroidFish](https://github.com/peterosterlund2/droidfish): put the Android build in `DroidFish/uci` |
 
 Options matter: Fairy-Stockfish needs `UCI_Variant` (`shogi`, `xiangqi`,
-`shatranj`, `makruk`), Pikafish its `EvalFile`, KataGo its arguments
+`janggi`, `shatranj`, `makruk`), Pikafish its `EvalFile`, KataGo its arguments
 `gtp -model … -config …` — all shown under **Connect** and in
 `registry.json`.
 

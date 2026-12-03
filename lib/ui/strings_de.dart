@@ -18,6 +18,7 @@ class SDe extends S {
     'chess' => 'Schach',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
+    'janggi' => 'Janggi',
     'go' => 'Go',
     'tr-draughts' => 'Türkische Dame',
     'intl-draughts' => 'Internationale Dame',

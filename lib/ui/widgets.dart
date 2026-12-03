@@ -303,6 +303,7 @@ class EngineMonogram extends StatelessWidget {
     'chess' => const Color(0xFFD9A441),
     'shogi' => const Color(0xFFD0654F),
     'xiangqi' => const Color(0xFFC4473D),
+    'janggi' => const Color(0xFF2F6DB5),
     'go' => const Color(0xFF7C8A99),
     'shatranj' => const Color(0xFF3FA37C),
     'mangala' => const Color(0xFF9A6B3F),
