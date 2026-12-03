@@ -9,8 +9,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../catalog.dart';
+import '../engine_protocol.dart';
 import '../host.dart';
 import '../store.dart';
+import 'apps_guide.dart';
 import 'palette.dart';
 import 'strings.dart';
 
@@ -34,15 +36,6 @@ Future<void> showConnectSheet(
     ),
   );
 }
-
-/// The protocol family of a BoardCraft protocol id.
-String protocolFamily(String p) => switch (p) {
-  'usi' => 'USI',
-  'gtp' => 'GTP',
-  'ucci' => 'UCCI',
-  'hub' => 'Hub',
-  _ => 'UCI',
-};
 
 /// The lines a GUI sends first, and what the engine answers.
 List<(String, String)> firstSession(String game, GameUse use) {
@@ -217,7 +210,12 @@ class _ConnectGuideState extends State<ConnectGuide> {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              14,
+              20,
+              28 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               Row(
                 children: [
@@ -320,6 +318,19 @@ class _ConnectGuideState extends State<ConnectGuide> {
                 _Note(s.connectNoGui)
               else ...[
                 _Note(s.connectGuiHow(family)),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: FilledButton.tonalIcon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            AppsGuidePage(store: widget.store, entry: e),
+                      ),
+                    ),
+                    icon: const Icon(Icons.menu_book_rounded),
+                    label: Text(s.stepByStep),
+                  ),
+                ),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,

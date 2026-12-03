@@ -1,0 +1,566 @@
+// Made by tool/gen_strings.py from tool/i18n/pt.json; do not edit.
+// ignore_for_file: annotate_overrides, unnecessary_brace_in_string_interps
+
+part of 'strings.dart';
+
+class SPt extends S {
+  const SPt() : super('pt');
+
+  @override
+  String get subtitle =>
+      'Motores para o BoardCraft. Instale um e o BoardCraft o encontra sozinho.';
+
+  @override
+  String get all => 'Todos';
+
+  @override
+  String game(String id) => switch (id) {
+    'chess' => 'Xadrez',
+    'shogi' => 'Shogi',
+    'xiangqi' => 'Xiangqi',
+    'go' => 'Go',
+    'tr-draughts' => 'Damas turcas',
+    'intl-draughts' => 'Damas internacionais',
+    'checkers' => 'Checkers',
+    'shatranj' => 'Shatranj',
+    'mangala' => 'Mangala',
+    _ => id,
+  };
+
+  @override
+  String get install => 'Instalar';
+
+  @override
+  String get remove => 'Remover';
+
+  @override
+  String get update => 'Atualizar';
+
+  @override
+  String get updateReady => 'Atualização disponível';
+
+  @override
+  String get test => 'Testar';
+
+  @override
+  String get installed => 'Instalado';
+
+  @override
+  String get notForDevice => 'Sem versão para este aparelho';
+
+  @override
+  String get downloading => 'Baixando';
+
+  @override
+  String answered(String name) => 'Respondeu: $name';
+
+  @override
+  String failed(String why) => 'Falhou: $why';
+
+  @override
+  String get serverOn => 'O servidor de motores está ligado';
+
+  @override
+  String get serverOff => 'O servidor de motores está parado';
+
+  @override
+  String get serverAsk => 'Iniciar o servidor de motores?';
+
+  @override
+  String get serverAskBody =>
+      'O BoardCraft precisa dele para jogar com os motores instalados aqui. Ele roda em segundo plano com uma notificação até você pará-lo.';
+
+  @override
+  String get rememberChoice => 'Lembrar minha escolha';
+
+  @override
+  String get no => 'Não';
+
+  @override
+  String get start => 'Iniciar';
+
+  @override
+  String get stop => 'Parar';
+
+  @override
+  String get atOpening => 'Ao abrir';
+
+  @override
+  String choiceName(String c) => switch (c) {
+    'start' => 'iniciar',
+    'off' => 'não iniciar',
+    _ => 'perguntar',
+  };
+
+  @override
+  String get serverHint =>
+      'O BoardCraft joga com os motores instalados por este servidor.';
+
+  @override
+  String get desktopHint =>
+      'O BoardCraft neste computador lê os motores instalados de:';
+
+  @override
+  String get source => 'Código-fonte';
+
+  @override
+  String get homepage => 'Site';
+
+  @override
+  String get refresh => 'Atualizar o catálogo';
+
+  @override
+  String engineCount(int n, int inst) => '$n motores · $inst instalados';
+
+  @override
+  String get openSource => 'Código aberto';
+
+  @override
+  String get freeware => 'Grátis, código fechado';
+
+  @override
+  String get confirmRemove => 'Remover este motor?';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get search => 'Buscar motores';
+
+  @override
+  String get ai => 'IA / neural';
+
+  @override
+  String get connect => 'Conectar';
+
+  @override
+  String get connectTitle => 'Conectar';
+
+  @override
+  String get connectSub => 'como ele inicia e como uma interface fala com ele';
+
+  @override
+  String get connectHow => 'Como funciona';
+
+  @override
+  String connectStep1(String f) =>
+      'O motor é um programa sem janela. Uma interface o inicia e escreve comandos $f na entrada dele, um por linha.';
+
+  @override
+  String get connectStep2 =>
+      'O motor responde na saída: o nome, as opções, depois a análise e o lance escolhido.';
+
+  @override
+  String get connectStep3 =>
+      'Antes da primeira busca a interface define as opções abaixo; sem elas o motor pode jogar outro jogo ou não achar sua rede.';
+
+  @override
+  String connectStep4(String f) =>
+      'Qualquer interface que fale $f pode usá-lo: indique o programa e escolha $f.';
+
+  @override
+  String get connectStart => 'Iniciar';
+
+  @override
+  String get connectProgram => 'Programa';
+
+  @override
+  String get connectCommand => 'Linha de comando (teste num terminal)';
+
+  @override
+  String get connectArgs =>
+      'Estes argumentos fazem parte do comando: coloque-os também no campo "argumentos" da interface.';
+
+  @override
+  String get connectInstallFirst =>
+      'Instale primeiro o motor; o programa aparece neste caminho.';
+
+  @override
+  String get connectOptions => 'Opções a definir';
+
+  @override
+  String get connectAndroid =>
+      'O Android só deixa este app executar os programas que baixou, então o servidor de motores os executa: conecte-se a 127.0.0.1:$hostPort neste aparelho e envie "run <id>"; depois de "ok" a conexão é o motor.';
+
+  @override
+  String get connectAndroidShell => 'no Termux, com o servidor ligado';
+
+  @override
+  String get connectAndroidApps =>
+      'Uma interface Android pode fazer o mesmo por um socket ("list" devolve todos os motores instalados em JSON). O BoardCraft faz exatamente isso.';
+
+  @override
+  String get connectMacos =>
+      'Ainda não há versão para macOS. O motor compila a partir do código com make e um compilador C/C++:';
+
+  @override
+  String connectSession(String f) => 'Uma primeira sessão $f';
+
+  @override
+  String get connectOtherGuis => 'Em outras interfaces';
+
+  @override
+  String connectGuiHow(String f) =>
+      'No gerenciador de motores da interface: adicione um motor, escolha o programa acima, protocolo $f, e adicione argumentos e opções se houver. Toque num nome para copiar o endereço.';
+
+  @override
+  String get connectNoGui =>
+      'Nenhuma outra interface joga mancala com motores ainda. O protocolo é texto puro (veja acima): um script curto pode controlá-lo.';
+
+  @override
+  String get connectBoardCraft => 'BoardCraft';
+
+  @override
+  String get connectBoardCraftBody =>
+      'O BoardCraft não precisa de nada disso: ele encontra sozinho os motores instalados (registry.json no computador, o servidor de motores no Android) e os lista na escolha de motores.';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get copied => 'Copiado';
+
+  @override
+  String get checksumFailed =>
+      'O download está corrompido (a soma de verificação não confere); não foi instalado.';
+
+  @override
+  String get benchTitle => 'Teste de velocidade';
+
+  @override
+  String get benchRunning => 'Teste de velocidade em andamento…';
+
+  @override
+  String get benchNone => 'Este motor não tem teste de velocidade.';
+
+  @override
+  String benchResult(int nps) {
+    final v = nps >= 1000000
+        ? '${(nps / 1000000).toStringAsFixed(2)} M'
+        : '${(nps / 1000).toStringAsFixed(0)} k';
+    return 'Velocidade: $v nós por segundo';
+  }
+
+  @override
+  String get openFolder => 'Abrir a pasta';
+
+  @override
+  String get themeLabel => 'Tema';
+
+  @override
+  String themeName(String t) => switch (t) {
+    'dark' => 'escuro',
+    'light' => 'claro',
+    _ => 'sistema',
+  };
+
+  @override
+  String get navEngines => 'Motores';
+
+  @override
+  String get navConsole => 'Console';
+
+  @override
+  String get navLearn => 'Aprender';
+
+  @override
+  String get navSettings => 'Ajustes';
+
+  @override
+  String get nothingFound => 'Nenhum motor encontrado.';
+
+  @override
+  String updatesWaiting(int n) =>
+      n == 1 ? '1 motor tem atualização' : '$n motores têm atualizações';
+
+  @override
+  String get updateAll => 'Atualizar todos';
+
+  @override
+  String get ownEngine => 'Adicionado deste computador';
+
+  @override
+  String get confirmRemoveOwn =>
+      'Tirar da lista? O programa continua onde está.';
+
+  @override
+  String get notInstalled => 'Não instalado';
+
+  @override
+  String get tools => 'Ferramentas';
+
+  @override
+  String get options => 'Opções';
+
+  @override
+  String get optionsSub => 'Cada ajuste do motor';
+
+  @override
+  String optionsChanged(int n) => '$n alterados em relação ao padrão';
+
+  @override
+  String get noOptionsShort => 'Este protocolo não tem opções';
+
+  @override
+  String get consoleSub => 'Fale com ele, veja-o pensar';
+
+  @override
+  String get otherApps => 'Outros apps';
+
+  @override
+  String get otherAppsSub => 'Arena, Cute Chess, Sabaki e mais';
+
+  @override
+  String get details => 'Detalhes';
+
+  @override
+  String get arguments => 'Argumentos';
+
+  @override
+  String get authorLabel => 'Autor';
+
+  @override
+  String get buildLabel => 'Build';
+
+  @override
+  String get dataFiles => 'Arquivos de dados';
+
+  @override
+  String get stepByStep => 'Guias passo a passo';
+
+  @override
+  String get optionsHint =>
+      'Lidas do próprio motor. Os valores alterados ficam no registro: o BoardCraft e outros programas que o leem iniciam o motor com eles. A variante e a rede de cada jogo são definidas para você.';
+
+  @override
+  String get optionsSaved => 'Opções salvas no registro';
+
+  @override
+  String saveOptions(int n) =>
+      n == 0 ? 'Salvar: voltar ao padrão' : 'Salvar $n alterações';
+
+  @override
+  String get unsavedTitle => 'Sair sem salvar?';
+
+  @override
+  String get unsavedBody => 'As alterações feitas aqui serão perdidas.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get keepEditing => 'Continuar editando';
+
+  @override
+  String get readAgain => 'Ler as opções de novo';
+
+  @override
+  String get resetAll => 'Tudo no padrão';
+
+  @override
+  String get resetOption => 'Voltar ao padrão';
+
+  @override
+  String get searchOptions => 'Buscar opções';
+
+  @override
+  String get noOptions => 'Este motor não oferece opções.';
+
+  @override
+  String get commonOptions => 'Mais usadas';
+
+  @override
+  String allOptions(int n) => 'Todas as outras ($n)';
+
+  @override
+  String get defaultLabel => 'padrão';
+
+  @override
+  String get empty => 'vazio';
+
+  @override
+  String get consoleIntro =>
+      'Inicie um motor e fale com ele no próprio protocolo.';
+
+  @override
+  String consoleStarted(String name) => '$name iniciado';
+
+  @override
+  String get copyLog => 'Copiar tudo';
+
+  @override
+  String get clear => 'Limpar';
+
+  @override
+  String get chooseEngine => 'Escolha um motor';
+
+  @override
+  String get consoleIdle => 'parado';
+
+  @override
+  String get hideInfo => 'Ocultar info';
+
+  @override
+  String get typeCommand => 'Digite um comando';
+
+  @override
+  String get startFirst => 'Inicie primeiro o motor';
+
+  @override
+  String get consoleEmpty =>
+      'Toque em Analisar para um início pronto, ou em Iniciar e digite os comandos você mesmo. O que você envia fica dourado, as respostas do motor cinza.';
+
+  @override
+  String get consoleNoEngine =>
+      'Nenhum motor instalado ainda. Instale um na página Motores e volte para falar com ele.';
+
+  @override
+  String get analyse => 'Analisar';
+
+  @override
+  String get askMove => 'Pedir lance';
+
+  @override
+  String get depthLabel => 'PROFUNDIDADE';
+
+  @override
+  String get speedLabel => 'VELOCIDADE';
+
+  @override
+  String get nodesLabel => 'NÓS';
+
+  @override
+  String get timeLabel => 'TEMPO';
+
+  @override
+  String bestMove(String m) => 'Melhor lance: $m';
+
+  @override
+  String get appsIntro =>
+      'Todo motor daqui também funciona em outros programas. Abra um app para os passos exatos; o programa e seus argumentos estão prontos para copiar.';
+
+  @override
+  String get thisEngine => 'Este motor';
+
+  @override
+  String get learnIntro =>
+      'Como os motores pensam e como os programas falam com eles — da primeira ideia a comandar um você mesmo.';
+
+  @override
+  String learnLevel(int level) => switch (level) {
+    1 => 'Primeiros passos',
+    2 => 'Uso diário',
+    _ => 'Indo além',
+  };
+
+  @override
+  String get learnPractice => 'Pôr em prática';
+
+  @override
+  String get learnAppsSub => 'Guias passo a passo para 18 programas';
+
+  @override
+  String get learnConsoleSub => 'Digite você mesmo os comandos das lições';
+
+  @override
+  String get startHere => 'COMECE AQUI';
+
+  @override
+  String get continueLearning => 'PRÓXIMA LIÇÃO';
+
+  @override
+  String lessonsDone(int done, int all) => '$done de $all lições lidas';
+
+  @override
+  String minutes(int n) => '$n min';
+
+  @override
+  String nextLesson(String title) => 'Próxima: $title';
+
+  @override
+  String get allLessonsDone => 'Esta foi a última lição';
+
+  @override
+  String get appearance => 'Aparência';
+
+  @override
+  String get languageLabel => 'Idioma';
+
+  @override
+  String get systemLanguage => 'Sistema';
+
+  @override
+  String get accentLabel => 'Cor de destaque';
+
+  @override
+  String accentName(String a) => switch (a) {
+    'emerald' => 'Esmeralda',
+    'ocean' => 'Oceano',
+    'violet' => 'Violeta',
+    'coral' => 'Coral',
+    'slate' => 'Ardósia',
+    _ => 'Latão',
+  };
+
+  @override
+  String get engineServer => 'Servidor de motores';
+
+  @override
+  String get serverIdleNote =>
+      'Ele para sozinho após dez minutos sem motor rodando; o BoardCraft o inicia de novo quando precisa.';
+
+  @override
+  String get ownEngines => 'Seus próprios motores';
+
+  @override
+  String get ownEnginesHint =>
+      'Qualquer programa de motor deste computador pode ser adicionado: ele entra no registro, assim o BoardCraft e o console também podem usá-lo.';
+
+  @override
+  String get ownEnginesAndroid =>
+      'No Android só rodam motores baixados por este app; adicionar os seus funciona no Windows, Linux e macOS.';
+
+  @override
+  String get addEngine => 'Adicionar motor';
+
+  @override
+  String get nameLabel => 'Nome';
+
+  @override
+  String get protocolLabel => 'Protocolo';
+
+  @override
+  String get gamesLabel => 'Jogos';
+
+  @override
+  String get optionalLabel => 'opcional';
+
+  @override
+  String get noSuchFile => 'Não há arquivo neste caminho.';
+
+  @override
+  String get storage => 'Armazenamento';
+
+  @override
+  String get appFolder => 'Pasta do app';
+
+  @override
+  String get usedSpace => 'Espaço usado pelos motores';
+
+  @override
+  String get registryNote =>
+      'A lista que o BoardCraft lê; toque para copiar o caminho';
+
+  @override
+  String get catalogue => 'Catálogo';
+
+  @override
+  String catalogueVersion(int v, int n) => 'Versão $v · $n motores';
+
+  @override
+  String get about => 'Sobre';
+
+  @override
+  String get aboutBody =>
+      'Baixa, testa e mantém atualizados os motores de xadrez, shogi, xiangqi, go, shatranj e mangala, e os executa para o BoardCraft e qualquer outro programa. Software livre sob a GPL.';
+}

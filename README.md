@@ -36,9 +36,26 @@ it by itself** — no paths, no configuration.
 - **Updates and checks** — when a newer build is published, the engine's
   card shows *Update*; every download is checked against the SHA-256 the
   release publishes.
-- **Tune and measure** — set Hash and Threads per engine (BoardCraft and
-  any GUI reading the registry use them) and run the engine's own speed
-  test (*bench*).
+- **Every option** — each engine's own options (Hash, Threads, MultiPV,
+  Skill Level, network files…) read from the engine itself and edited on
+  its page; changed values go into the registry, so BoardCraft and any GUI
+  reading it start the engine with them. Its own speed test (*bench*)
+  measures this device.
+- **Console** — start an engine and talk to it in its protocol: every line
+  sent and received, ready-made commands, and a live readout of its
+  analysis (score, depth, speed, best lines).
+- **Learn** — thirteen lessons, from what an engine is to UCI, USI, GTP and
+  the mancala protocol, reading the analysis, options, thinking time,
+  networks, Android and engine matches.
+- **Other apps, step by step** — exact steps for 18 programs (Arena, Cute
+  Chess, BanksiaGUI, En Croissant, Nibbler, Lucas Chess, ChessBase,
+  DroidFish, ShogiGUI, Sabaki, KaTrain…), with the program and arguments
+  ready to copy.
+- **Your own engines** — on a computer, add any engine program; it joins
+  the registry and the console like the others.
+- **Ten languages, your colours** — English, Türkçe, Deutsch, Español,
+  Français, Italiano, Português, Русский, 日本語, 中文; system, dark or light
+  look with six accent colours.
 - **Gentle on your phone** — on Android the engine server asks before it
   starts, stops with one tap (in the app or the notification) and stops by
   itself after ten idle minutes.
@@ -50,6 +67,13 @@ it by itself** — no paths, no configuration.
   <img src="docs/screenshots/engines-connect-dark.png" width="24%" alt="Connect: how Stockfish starts and talks">
   <img src="docs/screenshots/engines-home-light.png" width="24%" alt="The catalogue in the light theme">
   <img src="docs/screenshots/engines-connect-mancala.png" width="24%" alt="Connect: BoardCraft Mancala">
+</p>
+<p align="center">
+  <img src="docs/screenshots/engines-engine.png" width="19%" alt="An engine's page">
+  <img src="docs/screenshots/engines-apps.png" width="19%" alt="Other apps, step by step">
+  <img src="docs/screenshots/engines-learn.png" width="19%" alt="Learn">
+  <img src="docs/screenshots/engines-lesson.png" width="19%" alt="A lesson: UCI step by step">
+  <img src="docs/screenshots/engines-settings.png" width="19%" alt="Settings">
 </p>
 
 **In BoardCraft** — the engines installed here, playing and analysing:
@@ -117,8 +141,9 @@ releases; the catalogue points to their authors' own downloads.
 ## Using the engines in other GUIs
 
 Every engine is an ordinary console program: any GUI that speaks its
-protocol can use it. In the app, **Connect** on an engine's card shows its
-exact path, command line, options and a first session, with copy buttons.
+protocol can use it. In the app, an engine's page has **Connect** (its
+exact path, command line, options and a first session, with copy buttons)
+and **Other apps** (step-by-step guides for 18 programs).
 
 **1. Find the program**
 
@@ -158,7 +183,8 @@ protocol, add the arguments and options the app shows:
 | UCI + `UCI_Variant` | shatranj, makruk, xiangqi | [Cute Chess](https://github.com/cutechess/cutechess) (variants), [PyChess](https://pychess.github.io) |
 | UCI (Pikafish) | xiangqi | [VinXiangQi](https://github.com/bupticybee/VinXiangQi) |
 | USI | shogi | [Shogidokoro](http://shogidokoro.starfree.jp), [ShogiGUI](http://shogigui.siganus.com), [Electron Shogi](https://github.com/sunfish-shogi/electron-shogi) |
-| GTP | go | [Sabaki](https://sabaki.yichuanshen.de), [Lizzie](https://github.com/featurecat/lizzie), [KaTrain](https://github.com/sanderland/katrain) |
+| GTP | go | [Sabaki](https://sabaki.yichuanshen.de), [Lizzie](https://github.com/featurecat/lizzie), [KaTrain](https://github.com/sanderland/katrain), [GoGui](https://github.com/Remi-Coulom/gogui) |
+| UCI (Android) | chess | [DroidFish](https://github.com/peterosterlund2/droidfish): put the Android build in `DroidFish/uci` |
 
 Options matter: Fairy-Stockfish needs `UCI_Variant` (`shogi`, `xiangqi`,
 `shatranj`, `makruk`), Pikafish its `EvalFile`, KataGo its arguments

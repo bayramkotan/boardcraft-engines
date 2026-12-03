@@ -19,6 +19,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import 'catalog.dart';
+import 'engine_protocol.dart';
 import 'sha256.dart';
 
 /// A download stopped by the user.
@@ -35,7 +36,7 @@ class ChecksumMismatch implements Exception {
   String toString() => 'checksum mismatch: $file';
 }
 
-const String appVersion = '0.0.9';
+const String appVersion = '0.1.0';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.
@@ -119,8 +120,14 @@ class EngineStore {
 
   String _exeName(EngineEntry e) => Platform.isWindows ? '${e.id}.exe' : e.id;
 
-  File exeOf(EngineEntry e) =>
-      File('${engineDir(e.id).path}$_sep${_exeName(e)}');
+  File exeOf(EngineEntry e) => e.isCustom
+      ? File(e.customPath)
+      : File('${engineDir(e.id).path}$_sep${_exeName(e)}');
+
+  /// The folder an engine runs in: its own, or its program's for engines
+  /// added by hand.
+  String workDirOf(EngineEntry e) =>
+      e.isCustom ? File(e.customPath).parent.path : engineDir(e.id).path;
 
   /// The build stamp of the installed program (see EngineEntry.build).
   File _buildStamp(EngineEntry e) =>
@@ -143,6 +150,13 @@ class EngineStore {
   InstalledEngine? installed(EngineEntry e) {
     final f = exeOf(e);
     if (!f.existsSync()) return null;
+    if (e.isCustom) {
+      var b = 0;
+      try {
+        b = f.lengthSync();
+      } catch (_) {}
+      return InstalledEngine(e.id, e.name, f.path, b);
+    }
     var bytes = 0;
     try {
       for (final x in engineDir(e.id).listSync()) {
@@ -152,7 +166,7 @@ class EngineStore {
     return InstalledEngine(e.id, e.name, f.path, bytes);
   }
 
-  // ------------------------------------------------ per-engine settings
+  // ------------------------------------------------ per-engine options
 
   File get _settingsFile => File('${root.path}${_sep}engine_settings.json');
 
@@ -164,61 +178,197 @@ class EngineStore {
     return {};
   }
 
-  /// Hash (MB) and Threads chosen for [e]; null = the engine's default.
-  (int?, int?) engineSettings(EngineEntry e) {
+  /// The options chosen for [e] in this app (name -> value). Version 0.0.9
+  /// kept only {hash, threads}; they read as Hash and Threads.
+  Map<String, String> engineOptions(EngineEntry e) {
     final m = _readSettings()[e.id];
-    if (m is! Map) return (null, null);
-    return ((m['hash'] as num?)?.toInt(), (m['threads'] as num?)?.toInt());
+    if (m is! Map) return {};
+    final o = m['options'];
+    if (o is Map) return {for (final x in o.entries) '${x.key}': '${x.value}'};
+    return {
+      if (m['hash'] != null) 'Hash': '${m['hash']}',
+      if (m['threads'] != null) 'Threads': '${m['threads']}',
+    };
   }
 
-  Future<void> setEngineSettings(
+  /// Keeps [options] for [e] (an empty map goes back to the defaults) and
+  /// writes them into the registry.
+  Future<void> setEngineOptions(
     Catalog catalog,
-    EngineEntry e, {
-    int? hash,
-    int? threads,
-  }) async {
+    EngineEntry e,
+    Map<String, String> options,
+  ) async {
     final all = _readSettings();
-    if (hash == null && threads == null) {
+    if (options.isEmpty) {
       all.remove(e.id);
     } else {
-      all[e.id] = {
-        if (hash != null) 'hash': hash,
-        if (threads != null) 'threads': threads,
-      };
+      all[e.id] = {'options': options};
     }
-    _settingsFile.writeAsStringSync(jsonEncode(all));
+    _settingsFile.writeAsStringSync(
+      const JsonEncoder.withIndent('  ').convert(all),
+    );
     await writeRegistry(catalog);
   }
 
-  /// Engines that take Hash and Threads (UCI / USI families).
-  static bool hasHashOption(EngineEntry e) => e.games.values.every(
-    (g) => const {
-      'uci',
-      'usi',
-      'uciXiangqi',
-      'uciFairy',
-      'uciMancala',
-    }.contains(g.protocol),
-  );
+  /// Engines whose options can be read and set (UCI, USI and UCCI).
+  static bool hasOptions(EngineEntry e) =>
+      e.games.values.every((g) => g.protocol != 'gtp' && g.protocol != 'hub');
 
-  /// The look of this app: 'system', 'dark' or 'light'.
-  String get theme {
+  /// Options BoardCraft sets itself for every game.
+  static const Set<String> managedOptions = {
+    'UCI_Variant',
+    'UCI_AnalyseMode',
+    'USI_Variant',
+  };
+
+  File _infoFile(EngineEntry e) => e.isCustom
+      ? File('${root.path}${_sep}custom$_sep${e.id}.info.json')
+      : File('${engineDir(e.id).path}${_sep}info.json');
+
+  /// What the engine said about itself last time it was asked.
+  EngineInfo? cachedInfo(EngineEntry e) {
     try {
-      final v = File('${root.path}${_sep}theme').readAsStringSync().trim();
-      if (v == 'dark' || v == 'light') return v;
+      final j = jsonDecode(_infoFile(e).readAsStringSync());
+      if (j is Map<String, dynamic>) return EngineInfo.fromJson(j);
     } catch (_) {}
-    return 'system';
+    return null;
   }
 
-  set theme(String v) {
+  /// Starts [e], reads its name and options and keeps them.
+  Future<EngineInfo> readInfo(EngineEntry e) async {
+    final inst = installed(e);
+    if (inst == null) throw StateError('not installed');
+    final info = await EngineInfo.read(
+      inst.path,
+      argsFor(e),
+      e.games.values.first.protocol,
+      workingDirectory: workDirOf(e),
+    );
     try {
-      File('${root.path}${_sep}theme').writeAsStringSync(v);
+      final f = _infoFile(e);
+      f.parent.createSync(recursive: true);
+      f.writeAsStringSync(jsonEncode(info.toJson()));
     } catch (_) {}
+    return info;
   }
+
+  /// Starts [e] for the console.
+  Future<EngineSession> startSession(EngineEntry e) async {
+    final inst = installed(e);
+    if (inst == null) throw StateError('not installed');
+    return EngineSession.start(
+      inst.path,
+      argsFor(e),
+      workingDirectory: workDirOf(e),
+    );
+  }
+
+  // ------------------------------------------------ engines added by hand
+
+  File get _customFile => File('${root.path}${_sep}custom_engines.json');
+
+  /// Programs the user added (desktop): any engine on this computer.
+  List<EngineEntry> customEngines() => _custom ??= _readCustom();
+
+  List<EngineEntry>? _custom;
+
+  List<EngineEntry> _readCustom() {
+    try {
+      final j = jsonDecode(_customFile.readAsStringSync());
+      if (j is List) {
+        return [
+          for (final x in j)
+            EngineEntry.fromJson((x as Map).cast<String, dynamic>()),
+        ];
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<void> addCustomEngine(
+    Catalog catalog, {
+    required String name,
+    required String path,
+    required String protocol,
+    required List<String> games,
+    List<String> args = const [],
+  }) async {
+    final list = customEngines();
+    final slug = name
+        .toLowerCase()
+        .replaceAll(RegExp('[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    final base = 'own-${slug.isEmpty ? 'engine' : slug}';
+    var id = base;
+    var n = 2;
+    while (list.any((e) => e.id == id) ||
+        catalog.engines.any((e) => e.id == id)) {
+      id = '$base-${n++}';
+    }
+    final j = [
+      for (final e in list) e.toCustomJson(),
+      {
+        'id': id,
+        'name': name,
+        'kind': 'custom',
+        'path': path,
+        'args': args,
+        'games': {
+          for (final g in games) g: {'protocol': protocolFor(protocol, g)},
+        },
+      },
+    ];
+    _customFile.writeAsStringSync(
+      const JsonEncoder.withIndent('  ').convert(j),
+    );
+    _custom = null;
+    await writeRegistry(catalog);
+  }
+
+  /// The BoardCraft protocol id of a protocol family in [game].
+  static String protocolFor(String family, String game) => switch (family) {
+    'usi' => 'usi',
+    'gtp' => 'gtp',
+    'ucci' => 'ucci',
+    'hub' => 'hub',
+    _ => switch (game) {
+      'xiangqi' => 'uciXiangqi',
+      'shatranj' => 'uciFairy',
+      'mangala' => 'uciMancala',
+      _ => 'uci',
+    },
+  };
+
+  Future<void> removeCustomEngine(Catalog catalog, EngineEntry e) async {
+    final j = [
+      for (final x in customEngines())
+        if (x.id != e.id) x.toCustomJson(),
+    ];
+    _customFile.writeAsStringSync(
+      const JsonEncoder.withIndent('  ').convert(j),
+    );
+    _custom = null;
+    try {
+      _infoFile(e).deleteSync();
+    } catch (_) {}
+    await writeRegistry(catalog);
+  }
+
+  /// The engines added by hand, then the catalogue's.
+  List<EngineEntry> allEngines(Catalog catalog) => [
+    ...customEngines(),
+    ...catalog.engines,
+  ];
 
   /// Bytes taken by every installed engine.
   int usedBytes(Catalog catalog) =>
       catalog.engines.fold(0, (sum, e) => sum + (installed(e)?.bytes ?? 0));
+
+  /// Installed engines of the catalogue with a newer build.
+  List<EngineEntry> updatable(Catalog catalog) => [
+    for (final e in catalog.engines)
+      if (updateAvailable(e)) e,
+  ];
 
   /// Downloads [e]'s program and data files for this device; each file is
   /// checked against the release's SHA-256 when it gives one. [cancelled]
@@ -318,6 +468,7 @@ class EngineStore {
   }
 
   Future<void> uninstall(Catalog catalog, EngineEntry e) async {
+    if (e.isCustom) return removeCustomEngine(catalog, e);
     try {
       engineDir(e.id).deleteSync(recursive: true);
     } catch (_) {}
@@ -345,7 +496,7 @@ class EngineStore {
   /// Writes the list of installed engines for BoardCraft.
   Future<void> writeRegistry(Catalog catalog) async {
     final engines = <Map<String, Object>>[];
-    for (final e in catalog.engines) {
+    for (final e in allEngines(catalog)) {
       final inst = installed(e);
       if (inst == null) continue;
       engines.add({
@@ -358,7 +509,9 @@ class EngineStore {
           for (final g in e.games.entries)
             g.key: {
               'protocol': g.value.protocol,
-              'options': {...optionsFor(e, g.value), ..._chosenOptions(e)},
+              // The game's own options (variant, network) win over the
+              // ones chosen in the app.
+              'options': {..._chosenOptions(e), ...optionsFor(e, g.value)},
             },
         },
       });
@@ -373,15 +526,9 @@ class EngineStore {
     tmp.renameSync(registryFile.path);
   }
 
-  /// Hash and Threads chosen in this app, as engine options.
-  Map<String, String> _chosenOptions(EngineEntry e) {
-    if (!hasHashOption(e)) return const {};
-    final (hash, threads) = engineSettings(e);
-    return {
-      if (hash != null) 'Hash': '$hash',
-      if (threads != null) 'Threads': '$threads',
-    };
-  }
+  /// The options chosen in this app, for the registry.
+  Map<String, String> _chosenOptions(EngineEntry e) =>
+      hasOptions(e) ? engineOptions(e) : const {};
 
   /// Runs the engine's own speed test ("bench") and returns its speed in
   /// nodes per second, or null when it has none.
@@ -391,7 +538,7 @@ class EngineStore {
     final p = await Process.start(
       inst.path,
       argsFor(e),
-      workingDirectory: engineDir(e.id).path,
+      workingDirectory: workDirOf(e),
     );
     final nps = Completer<int?>();
     void line(String l) {
@@ -440,17 +587,11 @@ class EngineStore {
     final inst = installed(e);
     if (inst == null) throw StateError('not installed');
     final use = e.games.values.first;
-    final (hello, ok) = switch (use.protocol) {
-      'usi' => ('usi', 'usiok'),
-      'ucci' => ('ucci', 'ucciok'),
-      'gtp' => ('name', '='),
-      'hub' => ('hub', 'wait'),
-      _ => ('uci', 'uciok'),
-    };
+    final (hello, ok) = handshakeOf(use.protocol);
     final p = await Process.start(
       inst.path,
-      const [],
-      workingDirectory: engineDir(e.id).path,
+      argsFor(e),
+      workingDirectory: workDirOf(e),
     );
     var name = e.name;
     final answer = Completer<String>();

@@ -1,17 +1,66 @@
-// Turkish and English texts.
-
-import 'dart:io';
+// Every text the app shows, in English and Turkish here and through the
+// part files below in eight more languages (made by tool/gen_strings.py
+// from tool/i18n/<code>.json; a text not translated yet stays English).
+// Long teaching texts (Learn, the guides for other apps) are English and
+// Turkish; the other languages show the English.
 
 import '../host.dart';
+import '../prefs.dart';
+
+part 'strings_de.dart';
+part 'strings_es.dart';
+part 'strings_fr.dart';
+part 'strings_it.dart';
+part 'strings_pt.dart';
+part 'strings_ru.dart';
+part 'strings_ja.dart';
+part 'strings_zh.dart';
 
 class S {
-  S._(this.tr);
+  const S(this.lang);
 
-  final bool tr;
+  /// Language code: en, tr, de, es, fr, it, pt, ru, ja or zh.
+  final String lang;
 
-  static final S instance = S._(
-    Platform.localeName.toLowerCase().startsWith('tr'),
-  );
+  /// True for Turkish.
+  bool get tr => lang == 'tr';
+
+  static S? _cached;
+
+  /// The texts of the language chosen in the settings.
+  static S get instance {
+    final code = Prefs.instance.languageCode;
+    final c = _cached;
+    if (c != null && c.lang == code) return c;
+    return _cached = of(code);
+  }
+
+  static S of(String code) => switch (code) {
+    'tr' => const S('tr'),
+    'de' => const SDe(),
+    'es' => const SEs(),
+    'fr' => const SFr(),
+    'it' => const SIt(),
+    'pt' => const SPt(),
+    'ru' => const SRu(),
+    'ja' => const SJa(),
+    'zh' => const SZh(),
+    _ => const S('en'),
+  };
+
+  /// Every language with its own name.
+  static const Map<String, String> languages = {
+    'en': 'English',
+    'tr': 'Türkçe',
+    'de': 'Deutsch',
+    'es': 'Español',
+    'fr': 'Français',
+    'it': 'Italiano',
+    'pt': 'Português',
+    'ru': 'Русский',
+    'ja': '日本語',
+    'zh': '中文（简体）',
+  };
 
   String _t(String en, String trText) => tr ? trText : en;
 
@@ -157,8 +206,6 @@ class S {
   String get copy => _t('Copy', 'Kopyala');
   String get copied => _t('Copied', 'Kopyalandı');
 
-  String get more => _t('More', 'Diğer');
-  String get save => _t('Save', 'Kaydet');
   String get checksumFailed => _t(
     'The download is damaged (checksum does not match); it was not installed.',
     'İndirilen dosya bozuk (sağlama toplamı tutmuyor); kurulmadı.',
@@ -174,14 +221,6 @@ class S {
     return _t('Speed: $v nodes per second', 'Hız: saniyede $v düğüm');
   }
 
-  String get engineSettings => _t('Engine settings', 'Motor ayarları');
-  String get engineSettingsHint => _t(
-    'Memory for the hash table and the number of CPU threads. BoardCraft and other GUIs that read the registry use them.',
-    'Hash tablosunun belleği ve işlemci çekirdeği sayısı. BoardCraft ve registry\'yi okuyan arayüzler bunları kullanır.',
-  );
-  String get hashLabel => _t('Hash', 'Hash');
-  String get threadsLabel => _t('Threads', 'Çekirdek');
-  String get engineDefault => _t('engine default', 'motorun varsayılanı');
   String get openFolder => _t('Open the folder', 'Klasörü aç');
   String get themeLabel => _t('Theme', 'Tema');
   String themeName(String t) => switch (t) {
@@ -189,6 +228,191 @@ class S {
     'light' => _t('light', 'açık'),
     _ => _t('system', 'sistem'),
   };
+
+  // Navigation
+  String get navEngines => _t('Engines', 'Motorlar');
+  String get navConsole => _t('Console', 'Konsol');
+  String get navLearn => _t('Learn', 'Öğren');
+  String get navSettings => _t('Settings', 'Ayarlar');
+
+  // Engines page and engine page
+  String get nothingFound => _t('No engine matches.', 'Eşleşen motor yok.');
+  String updatesWaiting(int n) => n == 1
+      ? _t('1 engine has an update', '1 motorun güncellemesi var')
+      : _t('$n engines have updates', '$n motorun güncellemesi var');
+  String get updateAll => _t('Update all', 'Hepsini güncelle');
+  String get ownEngine =>
+      _t('Added from this computer', 'Bu bilgisayardan eklendi');
+  String get confirmRemoveOwn => _t(
+    'Remove it from the list? The program itself stays where it is.',
+    'Listeden kaldırılsın mı? Programın kendisi yerinde kalır.',
+  );
+  String get notInstalled => _t('Not installed', 'Kurulu değil');
+  String get tools => _t('Tools', 'Araçlar');
+  String get options => _t('Options', 'Seçenekler');
+  String get optionsSub =>
+      _t('Every setting the engine has', 'Motorun her ayarı');
+  String optionsChanged(int n) =>
+      _t('$n changed from the default', 'Varsayılandan $n değişiklik');
+  String get noOptionsShort =>
+      _t('This protocol has no options', 'Bu protokolde seçenek yok');
+  String get consoleSub =>
+      _t('Talk to it, watch it think', 'Onunla konuşun, düşünmesini izleyin');
+  String get otherApps => _t('Other apps', 'Başka uygulamalar');
+  String get otherAppsSub => _t(
+    'Arena, Cute Chess, Sabaki and more',
+    'Arena, Cute Chess, Sabaki ve diğerleri',
+  );
+  String get details => _t('Details', 'Ayrıntılar');
+  String get arguments => _t('Arguments', 'Argümanlar');
+  String get authorLabel => _t('Author', 'Yazar');
+  String get buildLabel => _t('Build', 'Derleme');
+  String get dataFiles => _t('Data files', 'Veri dosyaları');
+  String get stepByStep => _t('Step-by-step guides', 'Adım adım rehberler');
+
+  // Options
+  String get optionsHint => _t(
+    'Read from the engine itself. Changed values are kept in the registry: BoardCraft and other programs that read it start the engine with them. The variant and the network of each game are set for you.',
+    'Doğrudan motordan okundu. Değiştirdikleriniz registry\'de saklanır: BoardCraft ve onu okuyan programlar motoru bunlarla başlatır. Her oyunun varyantı ve ağı sizin için ayarlanır.',
+  );
+  String get optionsSaved =>
+      _t('Options saved to the registry', 'Seçenekler registry\'ye kaydedildi');
+  String saveOptions(int n) => n == 0
+      ? _t('Save: back to the defaults', 'Kaydet: varsayılanlara dön')
+      : _t('Save $n changes', '$n değişikliği kaydet');
+  String get unsavedTitle =>
+      _t('Leave without saving?', 'Kaydetmeden çıkılsın mı?');
+  String get unsavedBody => _t(
+    'The changes you made here will be lost.',
+    'Burada yaptığınız değişiklikler kaybolur.',
+  );
+  String get discard => _t('Discard', 'Vazgeç');
+  String get keepEditing => _t('Keep editing', 'Düzenlemeye devam');
+  String get readAgain =>
+      _t('Read the options again', 'Seçenekleri yeniden oku');
+  String get resetAll => _t('All to default', 'Hepsi varsayılana');
+  String get resetOption => _t('Back to default', 'Varsayılana dön');
+  String get searchOptions => _t('Search options', 'Seçenek ara');
+  String get noOptions =>
+      _t('This engine offers no options.', 'Bu motor hiç seçenek sunmuyor.');
+  String get commonOptions => _t('Most used', 'En çok kullanılanlar');
+  String allOptions(int n) => _t('All the others ($n)', 'Diğerleri ($n)');
+  String get defaultLabel => _t('default', 'varsayılan');
+  String get empty => _t('empty', 'boş');
+
+  // Console
+  String get consoleIntro => _t(
+    'Start an engine and talk to it in its own protocol.',
+    'Bir motoru başlatın ve onunla kendi protokolünde konuşun.',
+  );
+  String consoleStarted(String name) => _t('$name started', '$name başladı');
+  String get copyLog => _t('Copy everything', 'Hepsini kopyala');
+  String get clear => _t('Clear', 'Temizle');
+  String get chooseEngine => _t('Choose an engine', 'Bir motor seçin');
+  String get consoleIdle => _t('not running', 'çalışmıyor');
+  String get hideInfo => _t('Hide info', 'info gizle');
+  String get typeCommand => _t('Type a command', 'Bir komut yazın');
+  String get startFirst => _t('Start the engine first', 'Önce motoru başlatın');
+  String get consoleEmpty => _t(
+    'Press Analyse for a ready-made start, or Start and type commands yourself. Lines you send are gold, the engine\'s answers grey.',
+    'Hazır bir başlangıç için Analiz\'e basın ya da Başlat deyip komutları kendiniz yazın. Gönderdikleriniz altın, motorun yanıtları gri renkte.',
+  );
+  String get consoleNoEngine => _t(
+    'No engine is installed yet. Install one on the Engines page and come back to talk to it.',
+    'Henüz kurulu motor yok. Motorlar sayfasından birini kurun ve onunla konuşmak için geri gelin.',
+  );
+  String get analyse => _t('Analyse', 'Analiz');
+  String get askMove => _t('Ask a move', 'Hamle iste');
+  String get depthLabel => _t('DEPTH', 'DERİNLİK');
+  String get speedLabel => _t('SPEED', 'HIZ');
+  String get nodesLabel => _t('NODES', 'DÜĞÜM');
+  String get timeLabel => _t('TIME', 'SÜRE');
+  String bestMove(String m) => _t('Best move: $m', 'En iyi hamle: $m');
+
+  // Guides for other apps
+  String get appsIntro => _t(
+    'Every engine here works in other programs too. Open an app for the exact steps; the program and its arguments are ready to copy.',
+    'Buradaki her motor başka programlarda da çalışır. Tam adımlar için bir uygulamayı açın; program ve argümanları kopyalanmaya hazır.',
+  );
+  String get thisEngine => _t('This engine', 'Bu motor');
+
+  // Learn
+  String get learnIntro => _t(
+    'How engines think and how programs talk to them — from the first idea to driving one yourself.',
+    'Motorlar nasıl düşünür ve programlar onlarla nasıl konuşur — ilk fikirden birini kendiniz yönetmeye kadar.',
+  );
+  String learnLevel(int level) => switch (level) {
+    1 => _t('First steps', 'İlk adımlar'),
+    2 => _t('Everyday use', 'Günlük kullanım'),
+    _ => _t('Going further', 'Daha ileri'),
+  };
+  String get learnPractice => _t('Put it to work', 'Uygulamaya dökün');
+  String get learnAppsSub => _t(
+    'Step-by-step guides for 18 programs',
+    '18 program için adım adım rehberler',
+  );
+  String get learnConsoleSub => _t(
+    'Type the commands of the lessons yourself',
+    'Derslerdeki komutları kendiniz yazın',
+  );
+  String get startHere => _t('START HERE', 'BURADAN BAŞLAYIN');
+  String get continueLearning => _t('NEXT LESSON', 'SIRADAKİ DERS');
+  String lessonsDone(int done, int all) =>
+      _t('$done of $all lessons read', '$all dersten $done tanesi okundu');
+  String minutes(int n) => _t('$n min', '$n dk');
+  String nextLesson(String title) => _t('Next: $title', 'Sıradaki: $title');
+  String get allLessonsDone => _t('That was the last lesson', 'Son ders buydu');
+
+  // Settings
+  String get appearance => _t('Appearance', 'Görünüm');
+  String get languageLabel => _t('Language', 'Dil');
+  String get systemLanguage => _t('System', 'Sistem');
+  String get accentLabel => _t('Accent colour', 'Vurgu rengi');
+  String accentName(String a) => switch (a) {
+    'emerald' => _t('Emerald', 'Zümrüt'),
+    'ocean' => _t('Ocean', 'Okyanus'),
+    'violet' => _t('Violet', 'Menekşe'),
+    'coral' => _t('Coral', 'Mercan'),
+    'slate' => _t('Slate', 'Arduvaz'),
+    _ => _t('Brass', 'Pirinç'),
+  };
+  String get engineServer => _t('Engine server', 'Motor sunucusu');
+  String get serverIdleNote => _t(
+    'It stops by itself after ten minutes without a running engine; BoardCraft starts it again when it needs one.',
+    'Çalışan motor olmadan on dakika geçince kendiliğinden durur; BoardCraft gerektiğinde yeniden başlatır.',
+  );
+  String get ownEngines => _t('Your own engines', 'Kendi motorlarınız');
+  String get ownEnginesHint => _t(
+    'Any engine program on this computer can be added: it joins the registry, so BoardCraft and the console can use it too.',
+    'Bu bilgisayardaki her motor programı eklenebilir: registry\'ye girer, böylece BoardCraft ve konsol da onu kullanabilir.',
+  );
+  String get ownEnginesAndroid => _t(
+    'On Android only engines downloaded by this app can run; adding your own works on Windows, Linux and macOS.',
+    'Android\'de yalnız bu uygulamanın indirdiği motorlar çalışabilir; kendi motorunuzu eklemek Windows, Linux ve macOS\'ta olur.',
+  );
+  String get addEngine => _t('Add an engine', 'Motor ekle');
+  String get nameLabel => _t('Name', 'Ad');
+  String get protocolLabel => _t('Protocol', 'Protokol');
+  String get gamesLabel => _t('Games', 'Oyunlar');
+  String get optionalLabel => _t('optional', 'isteğe bağlı');
+  String get noSuchFile =>
+      _t('There is no file at this path.', 'Bu yolda dosya yok.');
+  String get storage => _t('Storage', 'Depolama');
+  String get appFolder => _t('App folder', 'Uygulama klasörü');
+  String get usedSpace =>
+      _t('Space used by engines', 'Motorların kapladığı alan');
+  String get registryNote => _t(
+    'The list BoardCraft reads; tap to copy its path',
+    'BoardCraft\'ın okuduğu liste; yolunu kopyalamak için dokunun',
+  );
+  String get catalogue => _t('Catalogue', 'Katalog');
+  String catalogueVersion(int v, int n) =>
+      _t('Version $v · $n engines', 'Sürüm $v · $n motor');
+  String get about => _t('About', 'Hakkında');
+  String get aboutBody => _t(
+    'Downloads, tests and keeps the engines of chess, shogi, xiangqi, go, shatranj and mangala, and runs them for BoardCraft and any other program. Free software under the GPL.',
+    'Satranç, shogi, xiangqi, go, İslam satrancı ve mangala motorlarını indirir, dener ve güncel tutar; onları BoardCraft ve başka her program için çalıştırır. GPL lisanslı özgür yazılım.',
+  );
 }
 
 String formatBytes(int b) {

@@ -1,0 +1,568 @@
+// Made by tool/gen_strings.py from tool/i18n/ru.json; do not edit.
+// ignore_for_file: annotate_overrides, unnecessary_brace_in_string_interps
+
+part of 'strings.dart';
+
+class SRu extends S {
+  const SRu() : super('ru');
+
+  @override
+  String get subtitle =>
+      'Движки для BoardCraft. Установите движок, и BoardCraft сам его найдёт.';
+
+  @override
+  String get all => 'Все';
+
+  @override
+  String game(String id) => switch (id) {
+    'chess' => 'Шахматы',
+    'shogi' => 'Shogi',
+    'xiangqi' => 'Xiangqi',
+    'go' => 'Go',
+    'tr-draughts' => 'Турецкие шашки',
+    'intl-draughts' => 'Международные шашки',
+    'checkers' => 'Checkers',
+    'shatranj' => 'Шатрандж',
+    'mangala' => 'Mangala',
+    _ => id,
+  };
+
+  @override
+  String get install => 'Установить';
+
+  @override
+  String get remove => 'Удалить';
+
+  @override
+  String get update => 'Обновить';
+
+  @override
+  String get updateReady => 'Есть обновление';
+
+  @override
+  String get test => 'Проверить';
+
+  @override
+  String get installed => 'Установлен';
+
+  @override
+  String get notForDevice => 'Нет сборки для этого устройства';
+
+  @override
+  String get downloading => 'Загрузка';
+
+  @override
+  String answered(String name) => 'Ответил: $name';
+
+  @override
+  String failed(String why) => 'Ошибка: $why';
+
+  @override
+  String get serverOn => 'Сервер движков работает';
+
+  @override
+  String get serverOff => 'Сервер движков остановлен';
+
+  @override
+  String get serverAsk => 'Запустить сервер движков?';
+
+  @override
+  String get serverAskBody =>
+      'Он нужен BoardCraft, чтобы играть с установленными здесь движками. Он работает в фоне с уведомлением, пока вы его не остановите.';
+
+  @override
+  String get rememberChoice => 'Запомнить выбор';
+
+  @override
+  String get no => 'Нет';
+
+  @override
+  String get start => 'Запустить';
+
+  @override
+  String get stop => 'Остановить';
+
+  @override
+  String get atOpening => 'При открытии';
+
+  @override
+  String choiceName(String c) => switch (c) {
+    'start' => 'запускать',
+    'off' => 'не запускать',
+    _ => 'спрашивать',
+  };
+
+  @override
+  String get serverHint =>
+      'BoardCraft играет с установленными движками через этот сервер.';
+
+  @override
+  String get desktopHint =>
+      'BoardCraft на этом компьютере читает установленные движки отсюда:';
+
+  @override
+  String get source => 'Исходники';
+
+  @override
+  String get homepage => 'Сайт';
+
+  @override
+  String get refresh => 'Обновить каталог';
+
+  @override
+  String engineCount(int n, int inst) => 'Движков: $n · установлено: $inst';
+
+  @override
+  String get openSource => 'Открытый код';
+
+  @override
+  String get freeware => 'Бесплатный, закрытый код';
+
+  @override
+  String get confirmRemove => 'Удалить этот движок?';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get search => 'Поиск движков';
+
+  @override
+  String get ai => 'ИИ / нейросеть';
+
+  @override
+  String get connect => 'Подключение';
+
+  @override
+  String get connectTitle => 'Подключение';
+
+  @override
+  String get connectSub =>
+      'как он запускается и как с ним говорит любая оболочка';
+
+  @override
+  String get connectHow => 'Как это работает';
+
+  @override
+  String connectStep1(String f) =>
+      'Движок — это программа без окна. Оболочка запускает его и пишет ему на вход команды $f, по одной в строке.';
+
+  @override
+  String get connectStep2 =>
+      'Движок отвечает в свой вывод: имя, параметры, затем анализ и выбранный ход.';
+
+  @override
+  String get connectStep3 =>
+      'Перед первым поиском оболочка задаёт параметры ниже; без них движок может играть в другую игру или не найти свою сеть.';
+
+  @override
+  String connectStep4(String f) =>
+      'Любая оболочка, понимающая $f, может его использовать: укажите программу и выберите $f.';
+
+  @override
+  String get connectStart => 'Запуск';
+
+  @override
+  String get connectProgram => 'Программа';
+
+  @override
+  String get connectCommand => 'Командная строка (попробуйте в терминале)';
+
+  @override
+  String get connectArgs =>
+      'Эти аргументы — часть команды: укажите их и в поле «аргументы» оболочки.';
+
+  @override
+  String get connectInstallFirst =>
+      'Сначала установите движок; программа появится по этому пути.';
+
+  @override
+  String get connectOptions => 'Параметры для установки';
+
+  @override
+  String get connectAndroid =>
+      'Android разрешает запускать скачанные программы только этому приложению, поэтому их запускает его сервер движков: подключитесь к 127.0.0.1:$hostPort на этом устройстве и отправьте «run <id>»; после «ok» соединение и есть движок.';
+
+  @override
+  String get connectAndroidShell => 'в Termux, при запущенном сервере';
+
+  @override
+  String get connectAndroidApps =>
+      'Оболочка на Android может сделать то же через сокет («list» отдаёт все установленные движки в JSON). BoardCraft делает именно так.';
+
+  @override
+  String get connectMacos =>
+      'Сборки для macOS пока нет. Движок собирается из исходников обычным make и компилятором C/C++:';
+
+  @override
+  String connectSession(String f) => 'Первый сеанс $f';
+
+  @override
+  String get connectOtherGuis => 'В других оболочках';
+
+  @override
+  String connectGuiHow(String f) =>
+      'В менеджере движков оболочки: добавьте движок, выберите программу выше, протокол $f, добавьте аргументы и параметры, если есть. Нажмите на название, чтобы скопировать адрес.';
+
+  @override
+  String get connectNoGui =>
+      'Другие оболочки пока не играют в манкалу с движками. Протокол — простой текст (см. выше): им может управлять короткий скрипт.';
+
+  @override
+  String get connectBoardCraft => 'BoardCraft';
+
+  @override
+  String get connectBoardCraftBody =>
+      'BoardCraft ничего из этого не нужно: он сам находит установленные движки (registry.json на компьютере, сервер движков на Android) и показывает их в выборе движков.';
+
+  @override
+  String get copy => 'Копировать';
+
+  @override
+  String get copied => 'Скопировано';
+
+  @override
+  String get checksumFailed =>
+      'Загрузка повреждена (контрольная сумма не совпадает); движок не установлен.';
+
+  @override
+  String get benchTitle => 'Тест скорости';
+
+  @override
+  String get benchRunning => 'Идёт тест скорости…';
+
+  @override
+  String get benchNone => 'У этого движка нет теста скорости.';
+
+  @override
+  String benchResult(int nps) {
+    final v = nps >= 1000000
+        ? '${(nps / 1000000).toStringAsFixed(2)} M'
+        : '${(nps / 1000).toStringAsFixed(0)} k';
+    return 'Скорость: $v узлов в секунду';
+  }
+
+  @override
+  String get openFolder => 'Открыть папку';
+
+  @override
+  String get themeLabel => 'Тема';
+
+  @override
+  String themeName(String t) => switch (t) {
+    'dark' => 'тёмная',
+    'light' => 'светлая',
+    _ => 'системная',
+  };
+
+  @override
+  String get navEngines => 'Движки';
+
+  @override
+  String get navConsole => 'Консоль';
+
+  @override
+  String get navLearn => 'Обучение';
+
+  @override
+  String get navSettings => 'Настройки';
+
+  @override
+  String get nothingFound => 'Ничего не найдено.';
+
+  @override
+  String updatesWaiting(int n) => n == 1
+      ? 'Есть обновление для 1 движка'
+      : 'Есть обновления для движков: $n';
+
+  @override
+  String get updateAll => 'Обновить все';
+
+  @override
+  String get ownEngine => 'Добавлен с этого компьютера';
+
+  @override
+  String get confirmRemoveOwn =>
+      'Убрать из списка? Сама программа останется на месте.';
+
+  @override
+  String get notInstalled => 'Не установлен';
+
+  @override
+  String get tools => 'Инструменты';
+
+  @override
+  String get options => 'Параметры';
+
+  @override
+  String get optionsSub => 'Все настройки движка';
+
+  @override
+  String optionsChanged(int n) => 'Изменено параметров: $n';
+
+  @override
+  String get noOptionsShort => 'В этом протоколе нет параметров';
+
+  @override
+  String get consoleSub => 'Говорите с ним, смотрите, как он думает';
+
+  @override
+  String get otherApps => 'Другие приложения';
+
+  @override
+  String get otherAppsSub => 'Arena, Cute Chess, Sabaki и другие';
+
+  @override
+  String get details => 'Подробности';
+
+  @override
+  String get arguments => 'Аргументы';
+
+  @override
+  String get authorLabel => 'Автор';
+
+  @override
+  String get buildLabel => 'Сборка';
+
+  @override
+  String get dataFiles => 'Файлы данных';
+
+  @override
+  String get stepByStep => 'Пошаговые инструкции';
+
+  @override
+  String get optionsHint =>
+      'Прочитаны из самого движка. Изменённые значения хранятся в реестре: BoardCraft и другие программы, читающие его, запускают движок с ними. Вариант и сеть каждой игры задаются за вас.';
+
+  @override
+  String get optionsSaved => 'Параметры сохранены в реестре';
+
+  @override
+  String saveOptions(int n) =>
+      n == 0 ? 'Сохранить: вернуть по умолчанию' : 'Сохранить изменения: $n';
+
+  @override
+  String get unsavedTitle => 'Выйти без сохранения?';
+
+  @override
+  String get unsavedBody => 'Сделанные здесь изменения пропадут.';
+
+  @override
+  String get discard => 'Отбросить';
+
+  @override
+  String get keepEditing => 'Продолжить';
+
+  @override
+  String get readAgain => 'Перечитать параметры';
+
+  @override
+  String get resetAll => 'Всё по умолчанию';
+
+  @override
+  String get resetOption => 'По умолчанию';
+
+  @override
+  String get searchOptions => 'Поиск параметров';
+
+  @override
+  String get noOptions => 'У этого движка нет параметров.';
+
+  @override
+  String get commonOptions => 'Самые нужные';
+
+  @override
+  String allOptions(int n) => 'Остальные ($n)';
+
+  @override
+  String get defaultLabel => 'по умолчанию';
+
+  @override
+  String get empty => 'пусто';
+
+  @override
+  String get consoleIntro =>
+      'Запустите движок и говорите с ним на его протоколе.';
+
+  @override
+  String consoleStarted(String name) => '$name запущен';
+
+  @override
+  String get copyLog => 'Копировать всё';
+
+  @override
+  String get clear => 'Очистить';
+
+  @override
+  String get chooseEngine => 'Выберите движок';
+
+  @override
+  String get consoleIdle => 'не запущен';
+
+  @override
+  String get hideInfo => 'Скрыть info';
+
+  @override
+  String get typeCommand => 'Введите команду';
+
+  @override
+  String get startFirst => 'Сначала запустите движок';
+
+  @override
+  String get consoleEmpty =>
+      'Нажмите «Анализ» для готового старта или «Запустить» и вводите команды сами. Ваши строки золотые, ответы движка серые.';
+
+  @override
+  String get consoleNoEngine =>
+      'Движков пока нет. Установите движок на странице «Движки» и возвращайтесь поговорить с ним.';
+
+  @override
+  String get analyse => 'Анализ';
+
+  @override
+  String get askMove => 'Попросить ход';
+
+  @override
+  String get depthLabel => 'ГЛУБИНА';
+
+  @override
+  String get speedLabel => 'СКОРОСТЬ';
+
+  @override
+  String get nodesLabel => 'УЗЛЫ';
+
+  @override
+  String get timeLabel => 'ВРЕМЯ';
+
+  @override
+  String bestMove(String m) => 'Лучший ход: $m';
+
+  @override
+  String get appsIntro =>
+      'Каждый движок здесь работает и в других программах. Откройте приложение, чтобы увидеть точные шаги; программу и аргументы можно сразу скопировать.';
+
+  @override
+  String get thisEngine => 'Этот движок';
+
+  @override
+  String get learnIntro =>
+      'Как думают движки и как программы с ними говорят — от первой идеи до управления движком своими руками.';
+
+  @override
+  String learnLevel(int level) => switch (level) {
+    1 => 'Первые шаги',
+    2 => 'Каждый день',
+    _ => 'Глубже',
+  };
+
+  @override
+  String get learnPractice => 'На практике';
+
+  @override
+  String get learnAppsSub => 'Пошаговые инструкции для 18 программ';
+
+  @override
+  String get learnConsoleSub => 'Вводите команды из уроков сами';
+
+  @override
+  String get startHere => 'НАЧНИТЕ ЗДЕСЬ';
+
+  @override
+  String get continueLearning => 'СЛЕДУЮЩИЙ УРОК';
+
+  @override
+  String lessonsDone(int done, int all) => 'Прочитано уроков: $done из $all';
+
+  @override
+  String minutes(int n) => '$n мин';
+
+  @override
+  String nextLesson(String title) => 'Далее: $title';
+
+  @override
+  String get allLessonsDone => 'Это был последний урок';
+
+  @override
+  String get appearance => 'Внешний вид';
+
+  @override
+  String get languageLabel => 'Язык';
+
+  @override
+  String get systemLanguage => 'Системный';
+
+  @override
+  String get accentLabel => 'Цвет акцента';
+
+  @override
+  String accentName(String a) => switch (a) {
+    'emerald' => 'Изумруд',
+    'ocean' => 'Океан',
+    'violet' => 'Фиалка',
+    'coral' => 'Коралл',
+    'slate' => 'Сланец',
+    _ => 'Латунь',
+  };
+
+  @override
+  String get engineServer => 'Сервер движков';
+
+  @override
+  String get serverIdleNote =>
+      'Он сам останавливается через десять минут без работающих движков; BoardCraft запускает его снова, когда нужно.';
+
+  @override
+  String get ownEngines => 'Свои движки';
+
+  @override
+  String get ownEnginesHint =>
+      'Можно добавить любую программу-движок с этого компьютера: она попадёт в реестр, и BoardCraft и консоль тоже смогут её использовать.';
+
+  @override
+  String get ownEnginesAndroid =>
+      'На Android работают только движки, скачанные этим приложением; добавлять свои можно в Windows, Linux и macOS.';
+
+  @override
+  String get addEngine => 'Добавить движок';
+
+  @override
+  String get nameLabel => 'Название';
+
+  @override
+  String get protocolLabel => 'Протокол';
+
+  @override
+  String get gamesLabel => 'Игры';
+
+  @override
+  String get optionalLabel => 'необязательно';
+
+  @override
+  String get noSuchFile => 'По этому пути нет файла.';
+
+  @override
+  String get storage => 'Хранилище';
+
+  @override
+  String get appFolder => 'Папка приложения';
+
+  @override
+  String get usedSpace => 'Место, занятое движками';
+
+  @override
+  String get registryNote =>
+      'Список, который читает BoardCraft; нажмите, чтобы скопировать путь';
+
+  @override
+  String get catalogue => 'Каталог';
+
+  @override
+  String catalogueVersion(int v, int n) => 'Версия $v · движков: $n';
+
+  @override
+  String get about => 'О приложении';
+
+  @override
+  String get aboutBody =>
+      'Скачивает, проверяет и обновляет движки для шахмат, сёги, сянци, го, шатранджа и мангалы и запускает их для BoardCraft и любых других программ. Свободное ПО под GPL.';
+}

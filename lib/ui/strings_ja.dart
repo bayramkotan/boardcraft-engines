@@ -1,0 +1,554 @@
+// Made by tool/gen_strings.py from tool/i18n/ja.json; do not edit.
+// ignore_for_file: annotate_overrides, unnecessary_brace_in_string_interps
+
+part of 'strings.dart';
+
+class SJa extends S {
+  const SJa() : super('ja');
+
+  @override
+  String get subtitle => 'BoardCraft のためのエンジン。インストールすれば BoardCraft が自動で見つけます。';
+
+  @override
+  String get all => 'すべて';
+
+  @override
+  String game(String id) => switch (id) {
+    'chess' => 'チェス',
+    'shogi' => 'Shogi',
+    'xiangqi' => 'Xiangqi',
+    'go' => 'Go',
+    'tr-draughts' => 'トルコ式ドラフツ',
+    'intl-draughts' => '国際ドラフツ',
+    'checkers' => 'Checkers',
+    'shatranj' => 'シャトランジ',
+    'mangala' => 'Mangala',
+    _ => id,
+  };
+
+  @override
+  String get install => 'インストール';
+
+  @override
+  String get remove => '削除';
+
+  @override
+  String get update => '更新';
+
+  @override
+  String get updateReady => '更新あり';
+
+  @override
+  String get test => 'テスト';
+
+  @override
+  String get installed => 'インストール済み';
+
+  @override
+  String get notForDevice => 'この端末向けのビルドはありません';
+
+  @override
+  String get downloading => 'ダウンロード中';
+
+  @override
+  String answered(String name) => '応答: $name';
+
+  @override
+  String failed(String why) => '失敗: $why';
+
+  @override
+  String get serverOn => 'エンジンサーバー稼働中';
+
+  @override
+  String get serverOff => 'エンジンサーバー停止中';
+
+  @override
+  String get serverAsk => 'エンジンサーバーを起動しますか?';
+
+  @override
+  String get serverAskBody =>
+      'ここにインストールしたエンジンで BoardCraft が対局するために必要です。停止するまで通知付きでバックグラウンドで動きます。';
+
+  @override
+  String get rememberChoice => '選択を記憶';
+
+  @override
+  String get no => 'いいえ';
+
+  @override
+  String get start => '起動';
+
+  @override
+  String get stop => '停止';
+
+  @override
+  String get atOpening => '起動時';
+
+  @override
+  String choiceName(String c) => switch (c) {
+    'start' => '起動する',
+    'off' => '起動しない',
+    _ => '確認する',
+  };
+
+  @override
+  String get serverHint => 'BoardCraft はこのサーバーを通じてインストール済みエンジンと対局します。';
+
+  @override
+  String get desktopHint => 'このコンピューターの BoardCraft はインストール済みエンジンをここから読みます:';
+
+  @override
+  String get source => 'ソース';
+
+  @override
+  String get homepage => 'ウェブサイト';
+
+  @override
+  String get refresh => 'カタログを更新';
+
+  @override
+  String engineCount(int n, int inst) => 'エンジン $n 個 · $inst 個インストール済み';
+
+  @override
+  String get openSource => 'オープンソース';
+
+  @override
+  String get freeware => '無料・クローズドソース';
+
+  @override
+  String get confirmRemove => 'このエンジンを削除しますか?';
+
+  @override
+  String get cancel => 'キャンセル';
+
+  @override
+  String get search => 'エンジンを検索';
+
+  @override
+  String get ai => 'AI / ニューラル';
+
+  @override
+  String get connect => '接続';
+
+  @override
+  String get connectTitle => '接続';
+
+  @override
+  String get connectSub => '起動方法と GUI との通信方法';
+
+  @override
+  String get connectHow => '仕組み';
+
+  @override
+  String connectStep1(String f) =>
+      'エンジンはウィンドウのないプログラムです。GUI がそれを起動し、入力に $f コマンドを 1 行ずつ書き込みます。';
+
+  @override
+  String get connectStep2 => 'エンジンは出力に答えます:名前、オプション、そして解析と選んだ手。';
+
+  @override
+  String get connectStep3 =>
+      '最初の探索の前に GUI は下のオプションを設定します。ないと別のゲームを指したりネットワークを見つけられなかったりします。';
+
+  @override
+  String connectStep4(String f) =>
+      '$f を話す GUI ならどれでも使えます:プログラムを指定して $f を選んでください。';
+
+  @override
+  String get connectStart => '起動';
+
+  @override
+  String get connectProgram => 'プログラム';
+
+  @override
+  String get connectCommand => 'コマンドライン(ターミナルで試せます)';
+
+  @override
+  String get connectArgs => 'これらの引数はコマンドの一部です:GUI の「引数」欄にも入れてください。';
+
+  @override
+  String get connectInstallFirst => 'まずエンジンをインストールしてください。プログラムはこのパスに置かれます。';
+
+  @override
+  String get connectOptions => '設定するオプション';
+
+  @override
+  String get connectAndroid =>
+      'Android ではダウンロードしたプログラムを実行できるのはこのアプリだけなので、エンジンサーバーが実行します:この端末で 127.0.0.1:$hostPort に接続し「run <id>」を送ってください。「ok」の後、接続がそのままエンジンになります。';
+
+  @override
+  String get connectAndroidShell => 'Termux で、サーバー起動中に';
+
+  @override
+  String get connectAndroidApps =>
+      'Android の GUI もソケットで同じことができます(「list」でインストール済みエンジンを JSON で返します)。BoardCraft はまさにこうしています。';
+
+  @override
+  String get connectMacos =>
+      'macOS 版はまだありません。エンジンはソースから make と C/C++ コンパイラーでビルドできます:';
+
+  @override
+  String connectSession(String f) => '最初の $f セッション';
+
+  @override
+  String get connectOtherGuis => '他の GUI で';
+
+  @override
+  String connectGuiHow(String f) =>
+      'GUI のエンジン管理で:新しいエンジンを追加し、上のプログラムを選び、プロトコルは $f、必要なら引数とオプションを追加します。名前をタップするとアドレスをコピーします。';
+
+  @override
+  String get connectNoGui =>
+      'エンジンでマンカラを指せる GUI はまだありません。プロトコルはプレーンテキスト(上記)なので、短いスクリプトで操作できます。';
+
+  @override
+  String get connectBoardCraft => 'BoardCraft';
+
+  @override
+  String get connectBoardCraftBody =>
+      'BoardCraft にはどれも不要です:インストール済みエンジンを自動で見つけ(PC では registry.json、Android ではエンジンサーバー)、エンジン選択に表示します。';
+
+  @override
+  String get copy => 'コピー';
+
+  @override
+  String get copied => 'コピーしました';
+
+  @override
+  String get checksumFailed => 'ダウンロードが壊れています(チェックサム不一致)。インストールしませんでした。';
+
+  @override
+  String get benchTitle => '速度テスト';
+
+  @override
+  String get benchRunning => '速度テスト実行中…';
+
+  @override
+  String get benchNone => 'このエンジンには速度テストがありません。';
+
+  @override
+  String benchResult(int nps) {
+    final v = nps >= 1000000
+        ? '${(nps / 1000000).toStringAsFixed(2)} M'
+        : '${(nps / 1000).toStringAsFixed(0)} k';
+    return '速度: 毎秒 $v ノード';
+  }
+
+  @override
+  String get openFolder => 'フォルダーを開く';
+
+  @override
+  String get themeLabel => 'テーマ';
+
+  @override
+  String themeName(String t) => switch (t) {
+    'dark' => 'ダーク',
+    'light' => 'ライト',
+    _ => 'システム',
+  };
+
+  @override
+  String get navEngines => 'エンジン';
+
+  @override
+  String get navConsole => 'コンソール';
+
+  @override
+  String get navLearn => '学ぶ';
+
+  @override
+  String get navSettings => '設定';
+
+  @override
+  String get nothingFound => '一致するエンジンはありません。';
+
+  @override
+  String updatesWaiting(int n) =>
+      n == 1 ? '1 個のエンジンに更新があります' : '$n 個のエンジンに更新があります';
+
+  @override
+  String get updateAll => 'すべて更新';
+
+  @override
+  String get ownEngine => 'このコンピューターから追加';
+
+  @override
+  String get confirmRemoveOwn => '一覧から外しますか?プログラム自体はそのまま残ります。';
+
+  @override
+  String get notInstalled => '未インストール';
+
+  @override
+  String get tools => 'ツール';
+
+  @override
+  String get options => 'オプション';
+
+  @override
+  String get optionsSub => 'エンジンのすべての設定';
+
+  @override
+  String optionsChanged(int n) => '既定値から $n 個変更';
+
+  @override
+  String get noOptionsShort => 'このプロトコルにはオプションがありません';
+
+  @override
+  String get consoleSub => '話しかけて、考える様子を見る';
+
+  @override
+  String get otherApps => '他のアプリ';
+
+  @override
+  String get otherAppsSub => 'Arena、Cute Chess、Sabaki など';
+
+  @override
+  String get details => '詳細';
+
+  @override
+  String get arguments => '引数';
+
+  @override
+  String get authorLabel => '作者';
+
+  @override
+  String get buildLabel => 'ビルド';
+
+  @override
+  String get dataFiles => 'データファイル';
+
+  @override
+  String get stepByStep => 'ステップごとのガイド';
+
+  @override
+  String get optionsHint =>
+      'エンジン自身から読み取りました。変更した値はレジストリに保存され、BoardCraft やそれを読む他のプログラムはこの値でエンジンを起動します。各ゲームのバリアントとネットワークは自動で設定されます。';
+
+  @override
+  String get optionsSaved => 'オプションをレジストリに保存しました';
+
+  @override
+  String saveOptions(int n) => n == 0 ? '保存:既定値に戻す' : '$n 個の変更を保存';
+
+  @override
+  String get unsavedTitle => '保存せずに戻りますか?';
+
+  @override
+  String get unsavedBody => 'ここでの変更は失われます。';
+
+  @override
+  String get discard => '破棄';
+
+  @override
+  String get keepEditing => '編集を続ける';
+
+  @override
+  String get readAgain => 'オプションを再読み込み';
+
+  @override
+  String get resetAll => 'すべて既定値に';
+
+  @override
+  String get resetOption => '既定値に戻す';
+
+  @override
+  String get searchOptions => 'オプションを検索';
+
+  @override
+  String get noOptions => 'このエンジンにはオプションがありません。';
+
+  @override
+  String get commonOptions => 'よく使うもの';
+
+  @override
+  String allOptions(int n) => 'その他($n)';
+
+  @override
+  String get defaultLabel => '既定';
+
+  @override
+  String get empty => '空';
+
+  @override
+  String get consoleIntro => 'エンジンを起動し、そのプロトコルで話しかけましょう。';
+
+  @override
+  String consoleStarted(String name) => '$name を起動しました';
+
+  @override
+  String get copyLog => 'すべてコピー';
+
+  @override
+  String get clear => 'クリア';
+
+  @override
+  String get chooseEngine => 'エンジンを選択';
+
+  @override
+  String get consoleIdle => '停止中';
+
+  @override
+  String get hideInfo => 'info を隠す';
+
+  @override
+  String get typeCommand => 'コマンドを入力';
+
+  @override
+  String get startFirst => '先にエンジンを起動してください';
+
+  @override
+  String get consoleEmpty =>
+      '「解析」で準備済みの開始、または「起動」してコマンドを自分で入力。送った行は金色、エンジンの応答は灰色です。';
+
+  @override
+  String get consoleNoEngine =>
+      'まだエンジンがありません。「エンジン」ページでインストールして、話しかけに戻ってきてください。';
+
+  @override
+  String get analyse => '解析';
+
+  @override
+  String get askMove => '手を求める';
+
+  @override
+  String get depthLabel => '深さ';
+
+  @override
+  String get speedLabel => '速度';
+
+  @override
+  String get nodesLabel => 'ノード';
+
+  @override
+  String get timeLabel => '時間';
+
+  @override
+  String bestMove(String m) => '最善手: $m';
+
+  @override
+  String get appsIntro =>
+      'ここのエンジンはどれも他のプログラムでも動きます。アプリを開くと正確な手順が見られ、プログラムと引数はすぐコピーできます。';
+
+  @override
+  String get thisEngine => 'このエンジン';
+
+  @override
+  String get learnIntro => 'エンジンはどう考え、プログラムはどう話しかけるのか — 最初の考え方から自分で動かすまで。';
+
+  @override
+  String learnLevel(int level) => switch (level) {
+    1 => 'はじめの一歩',
+    2 => '日々の使い方',
+    _ => 'さらに深く',
+  };
+
+  @override
+  String get learnPractice => '実践する';
+
+  @override
+  String get learnAppsSub => '18 本のプログラムのステップガイド';
+
+  @override
+  String get learnConsoleSub => 'レッスンのコマンドを自分で入力';
+
+  @override
+  String get startHere => 'ここから始める';
+
+  @override
+  String get continueLearning => '次のレッスン';
+
+  @override
+  String lessonsDone(int done, int all) => '$all 中 $done レッスンを読了';
+
+  @override
+  String minutes(int n) => '$n 分';
+
+  @override
+  String nextLesson(String title) => '次: $title';
+
+  @override
+  String get allLessonsDone => 'これが最後のレッスンです';
+
+  @override
+  String get appearance => '外観';
+
+  @override
+  String get languageLabel => '言語';
+
+  @override
+  String get systemLanguage => 'システム';
+
+  @override
+  String get accentLabel => 'アクセントカラー';
+
+  @override
+  String accentName(String a) => switch (a) {
+    'emerald' => 'エメラルド',
+    'ocean' => 'オーシャン',
+    'violet' => 'バイオレット',
+    'coral' => 'コーラル',
+    'slate' => 'スレート',
+    _ => 'ブラス',
+  };
+
+  @override
+  String get engineServer => 'エンジンサーバー';
+
+  @override
+  String get serverIdleNote =>
+      'エンジンが動いていない状態が 10 分続くと自動で止まり、必要になると BoardCraft が再起動します。';
+
+  @override
+  String get ownEngines => '自分のエンジン';
+
+  @override
+  String get ownEnginesHint =>
+      'このコンピューターのエンジンプログラムはどれでも追加できます。レジストリに入るので BoardCraft やコンソールでも使えます。';
+
+  @override
+  String get ownEnginesAndroid =>
+      'Android ではこのアプリがダウンロードしたエンジンしか動きません。自分のエンジンの追加は Windows、Linux、macOS でできます。';
+
+  @override
+  String get addEngine => 'エンジンを追加';
+
+  @override
+  String get nameLabel => '名前';
+
+  @override
+  String get protocolLabel => 'プロトコル';
+
+  @override
+  String get gamesLabel => 'ゲーム';
+
+  @override
+  String get optionalLabel => '任意';
+
+  @override
+  String get noSuchFile => 'このパスにファイルがありません。';
+
+  @override
+  String get storage => 'ストレージ';
+
+  @override
+  String get appFolder => 'アプリのフォルダー';
+
+  @override
+  String get usedSpace => 'エンジンの使用容量';
+
+  @override
+  String get registryNote => 'BoardCraft が読む一覧。タップでパスをコピー';
+
+  @override
+  String get catalogue => 'カタログ';
+
+  @override
+  String catalogueVersion(int v, int n) => 'バージョン $v · エンジン $n 個';
+
+  @override
+  String get about => 'このアプリについて';
+
+  @override
+  String get aboutBody =>
+      'チェス、将棋、シャンチー、囲碁、シャトランジ、マンガラのエンジンをダウンロード・テスト・更新し、BoardCraft や他のプログラムのために動かします。GPL のフリーソフトウェアです。';
+}

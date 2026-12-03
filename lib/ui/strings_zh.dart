@@ -1,0 +1,542 @@
+// Made by tool/gen_strings.py from tool/i18n/zh.json; do not edit.
+// ignore_for_file: annotate_overrides, unnecessary_brace_in_string_interps
+
+part of 'strings.dart';
+
+class SZh extends S {
+  const SZh() : super('zh');
+
+  @override
+  String get subtitle => 'BoardCraft 的引擎。安装一个,BoardCraft 会自动找到它。';
+
+  @override
+  String get all => '全部';
+
+  @override
+  String game(String id) => switch (id) {
+    'chess' => '国际象棋',
+    'shogi' => 'Shogi',
+    'xiangqi' => 'Xiangqi',
+    'go' => 'Go',
+    'tr-draughts' => '土耳其跳棋',
+    'intl-draughts' => '国际跳棋',
+    'checkers' => 'Checkers',
+    'shatranj' => '沙特兰兹',
+    'mangala' => 'Mangala',
+    _ => id,
+  };
+
+  @override
+  String get install => '安装';
+
+  @override
+  String get remove => '移除';
+
+  @override
+  String get update => '更新';
+
+  @override
+  String get updateReady => '有更新';
+
+  @override
+  String get test => '测试';
+
+  @override
+  String get installed => '已安装';
+
+  @override
+  String get notForDevice => '没有适用于此设备的版本';
+
+  @override
+  String get downloading => '正在下载';
+
+  @override
+  String answered(String name) => '已回应:$name';
+
+  @override
+  String failed(String why) => '失败:$why';
+
+  @override
+  String get serverOn => '引擎服务器正在运行';
+
+  @override
+  String get serverOff => '引擎服务器已停止';
+
+  @override
+  String get serverAsk => '启动引擎服务器?';
+
+  @override
+  String get serverAskBody => 'BoardCraft 需要它来使用这里安装的引擎对弈。在你停止之前,它会带着通知在后台运行。';
+
+  @override
+  String get rememberChoice => '记住我的选择';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get start => '启动';
+
+  @override
+  String get stop => '停止';
+
+  @override
+  String get atOpening => '打开时';
+
+  @override
+  String choiceName(String c) => switch (c) {
+    'start' => '启动',
+    'off' => '不启动',
+    _ => '询问',
+  };
+
+  @override
+  String get serverHint => 'BoardCraft 通过此服务器与已安装的引擎对弈。';
+
+  @override
+  String get desktopHint => '本机的 BoardCraft 从这里读取已安装的引擎:';
+
+  @override
+  String get source => '源代码';
+
+  @override
+  String get homepage => '网站';
+
+  @override
+  String get refresh => '刷新目录';
+
+  @override
+  String engineCount(int n, int inst) => '$n 个引擎 · 已安装 $inst 个';
+
+  @override
+  String get openSource => '开源';
+
+  @override
+  String get freeware => '免费,闭源';
+
+  @override
+  String get confirmRemove => '移除此引擎?';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get search => '搜索引擎';
+
+  @override
+  String get ai => 'AI / 神经网络';
+
+  @override
+  String get connect => '连接';
+
+  @override
+  String get connectTitle => '连接';
+
+  @override
+  String get connectSub => '如何启动,以及界面如何与它通信';
+
+  @override
+  String get connectHow => '工作原理';
+
+  @override
+  String connectStep1(String f) => '引擎是没有窗口的程序。界面启动它,并向它的输入逐行写入 $f 命令。';
+
+  @override
+  String get connectStep2 => '引擎在输出中回答:名称、选项,然后是分析和所选着法。';
+
+  @override
+  String get connectStep3 => '在第一次搜索前,界面会设置下面的选项;没有它们,引擎可能下错棋种或找不到网络。';
+
+  @override
+  String connectStep4(String f) => '任何支持 $f 的界面都能使用它:指定程序并选择 $f。';
+
+  @override
+  String get connectStart => '启动它';
+
+  @override
+  String get connectProgram => '程序';
+
+  @override
+  String get connectCommand => '命令行(可在终端中试用)';
+
+  @override
+  String get connectArgs => '这些参数是命令的一部分:也请填到界面的“参数”栏中。';
+
+  @override
+  String get connectInstallFirst => '请先安装引擎;程序会出现在此路径。';
+
+  @override
+  String get connectOptions => '需要设置的选项';
+
+  @override
+  String get connectAndroid =>
+      'Android 只允许本应用运行它下载的程序,所以由它的引擎服务器来运行:在此设备上连接 127.0.0.1:$hostPort 并发送“run <id>”;收到“ok”后,这个连接就是引擎。';
+
+  @override
+  String get connectAndroidShell => '在 Termux 中,服务器已启动时';
+
+  @override
+  String get connectAndroidApps =>
+      'Android 界面也可以通过套接字做同样的事(“list”以 JSON 返回所有已安装的引擎)。BoardCraft 正是这样做的。';
+
+  @override
+  String get connectMacos => '暂无 macOS 版本。引擎可从源代码用 make 和 C/C++ 编译器构建:';
+
+  @override
+  String connectSession(String f) => '第一次 $f 会话';
+
+  @override
+  String get connectOtherGuis => '在其他界面中';
+
+  @override
+  String connectGuiHow(String f) =>
+      '在界面的引擎管理中:添加新引擎,选择上面的程序,协议选 $f,如有参数和选项一并添加。点按名称可复制其地址。';
+
+  @override
+  String get connectNoGui => '目前还没有其他界面能用引擎下播棋。协议是纯文本(见上):一个简短脚本即可驱动它。';
+
+  @override
+  String get connectBoardCraft => 'BoardCraft';
+
+  @override
+  String get connectBoardCraftBody =>
+      'BoardCraft 不需要这些:它会自动找到已安装的引擎(电脑上是 registry.json,Android 上是引擎服务器)并列在引擎选择中。';
+
+  @override
+  String get copy => '复制';
+
+  @override
+  String get copied => '已复制';
+
+  @override
+  String get checksumFailed => '下载已损坏(校验和不符);未安装。';
+
+  @override
+  String get benchTitle => '速度测试';
+
+  @override
+  String get benchRunning => '正在进行速度测试…';
+
+  @override
+  String get benchNone => '此引擎没有速度测试。';
+
+  @override
+  String benchResult(int nps) {
+    final v = nps >= 1000000
+        ? '${(nps / 1000000).toStringAsFixed(2)} M'
+        : '${(nps / 1000).toStringAsFixed(0)} k';
+    return '速度:每秒 $v 个节点';
+  }
+
+  @override
+  String get openFolder => '打开文件夹';
+
+  @override
+  String get themeLabel => '主题';
+
+  @override
+  String themeName(String t) => switch (t) {
+    'dark' => '深色',
+    'light' => '浅色',
+    _ => '跟随系统',
+  };
+
+  @override
+  String get navEngines => '引擎';
+
+  @override
+  String get navConsole => '控制台';
+
+  @override
+  String get navLearn => '学习';
+
+  @override
+  String get navSettings => '设置';
+
+  @override
+  String get nothingFound => '没有匹配的引擎。';
+
+  @override
+  String updatesWaiting(int n) => n == 1 ? '1 个引擎有更新' : '$n 个引擎有更新';
+
+  @override
+  String get updateAll => '全部更新';
+
+  @override
+  String get ownEngine => '从本机添加';
+
+  @override
+  String get confirmRemoveOwn => '从列表中移除?程序本身仍保留在原处。';
+
+  @override
+  String get notInstalled => '未安装';
+
+  @override
+  String get tools => '工具';
+
+  @override
+  String get options => '选项';
+
+  @override
+  String get optionsSub => '引擎的全部设置';
+
+  @override
+  String optionsChanged(int n) => '有 $n 项不同于默认值';
+
+  @override
+  String get noOptionsShort => '此协议没有选项';
+
+  @override
+  String get consoleSub => '和它对话,看它思考';
+
+  @override
+  String get otherApps => '其他应用';
+
+  @override
+  String get otherAppsSub => 'Arena、Cute Chess、Sabaki 等';
+
+  @override
+  String get details => '详情';
+
+  @override
+  String get arguments => '参数';
+
+  @override
+  String get authorLabel => '作者';
+
+  @override
+  String get buildLabel => '构建';
+
+  @override
+  String get dataFiles => '数据文件';
+
+  @override
+  String get stepByStep => '分步指南';
+
+  @override
+  String get optionsHint =>
+      '直接从引擎读取。修改的值保存在注册表中:BoardCraft 及其他读取它的程序会用这些值启动引擎。每种棋的变体和网络会为你自动设置。';
+
+  @override
+  String get optionsSaved => '选项已保存到注册表';
+
+  @override
+  String saveOptions(int n) => n == 0 ? '保存:恢复默认值' : '保存 $n 项更改';
+
+  @override
+  String get unsavedTitle => '不保存就离开?';
+
+  @override
+  String get unsavedBody => '这里所做的更改将丢失。';
+
+  @override
+  String get discard => '放弃';
+
+  @override
+  String get keepEditing => '继续编辑';
+
+  @override
+  String get readAgain => '重新读取选项';
+
+  @override
+  String get resetAll => '全部恢复默认';
+
+  @override
+  String get resetOption => '恢复默认';
+
+  @override
+  String get searchOptions => '搜索选项';
+
+  @override
+  String get noOptions => '此引擎没有任何选项。';
+
+  @override
+  String get commonOptions => '最常用';
+
+  @override
+  String allOptions(int n) => '其他全部($n)';
+
+  @override
+  String get defaultLabel => '默认';
+
+  @override
+  String get empty => '空';
+
+  @override
+  String get consoleIntro => '启动一个引擎,用它自己的协议与它对话。';
+
+  @override
+  String consoleStarted(String name) => '$name 已启动';
+
+  @override
+  String get copyLog => '全部复制';
+
+  @override
+  String get clear => '清空';
+
+  @override
+  String get chooseEngine => '选择引擎';
+
+  @override
+  String get consoleIdle => '未运行';
+
+  @override
+  String get hideInfo => '隐藏 info';
+
+  @override
+  String get typeCommand => '输入命令';
+
+  @override
+  String get startFirst => '请先启动引擎';
+
+  @override
+  String get consoleEmpty => '点“分析”使用现成的开局,或点“启动”自己输入命令。你发送的行为金色,引擎的回答为灰色。';
+
+  @override
+  String get consoleNoEngine => '还没有安装引擎。请在“引擎”页安装一个,再回来和它对话。';
+
+  @override
+  String get analyse => '分析';
+
+  @override
+  String get askMove => '请求着法';
+
+  @override
+  String get depthLabel => '深度';
+
+  @override
+  String get speedLabel => '速度';
+
+  @override
+  String get nodesLabel => '节点';
+
+  @override
+  String get timeLabel => '时间';
+
+  @override
+  String bestMove(String m) => '最佳着法:$m';
+
+  @override
+  String get appsIntro => '这里的每个引擎也能在其他程序中使用。打开一个应用查看确切步骤;程序及其参数可直接复制。';
+
+  @override
+  String get thisEngine => '此引擎';
+
+  @override
+  String get learnIntro => '引擎如何思考,程序如何与它们对话——从最初的概念到亲手驱动一个引擎。';
+
+  @override
+  String learnLevel(int level) => switch (level) {
+    1 => '入门',
+    2 => '日常使用',
+    _ => '深入',
+  };
+
+  @override
+  String get learnPractice => '动手实践';
+
+  @override
+  String get learnAppsSub => '18 个程序的分步指南';
+
+  @override
+  String get learnConsoleSub => '亲手输入课程中的命令';
+
+  @override
+  String get startHere => '从这里开始';
+
+  @override
+  String get continueLearning => '下一课';
+
+  @override
+  String lessonsDone(int done, int all) => '已读 $done / $all 课';
+
+  @override
+  String minutes(int n) => '$n 分钟';
+
+  @override
+  String nextLesson(String title) => '下一课:$title';
+
+  @override
+  String get allLessonsDone => '这是最后一课';
+
+  @override
+  String get appearance => '外观';
+
+  @override
+  String get languageLabel => '语言';
+
+  @override
+  String get systemLanguage => '跟随系统';
+
+  @override
+  String get accentLabel => '强调色';
+
+  @override
+  String accentName(String a) => switch (a) {
+    'emerald' => '翡翠',
+    'ocean' => '海洋',
+    'violet' => '紫罗兰',
+    'coral' => '珊瑚',
+    'slate' => '石板',
+    _ => '黄铜',
+  };
+
+  @override
+  String get engineServer => '引擎服务器';
+
+  @override
+  String get serverIdleNote => '没有引擎运行十分钟后会自动停止;BoardCraft 需要时会再次启动它。';
+
+  @override
+  String get ownEngines => '你自己的引擎';
+
+  @override
+  String get ownEnginesHint => '可以添加本机上的任何引擎程序:它会进入注册表,BoardCraft 和控制台也能使用。';
+
+  @override
+  String get ownEnginesAndroid =>
+      '在 Android 上只能运行本应用下载的引擎;添加自己的引擎可在 Windows、Linux 和 macOS 上进行。';
+
+  @override
+  String get addEngine => '添加引擎';
+
+  @override
+  String get nameLabel => '名称';
+
+  @override
+  String get protocolLabel => '协议';
+
+  @override
+  String get gamesLabel => '棋类';
+
+  @override
+  String get optionalLabel => '可选';
+
+  @override
+  String get noSuchFile => '此路径下没有文件。';
+
+  @override
+  String get storage => '存储';
+
+  @override
+  String get appFolder => '应用文件夹';
+
+  @override
+  String get usedSpace => '引擎占用的空间';
+
+  @override
+  String get registryNote => 'BoardCraft 读取的列表;点按复制其路径';
+
+  @override
+  String get catalogue => '目录';
+
+  @override
+  String catalogueVersion(int v, int n) => '版本 $v · $n 个引擎';
+
+  @override
+  String get about => '关于';
+
+  @override
+  String get aboutBody =>
+      '下载、测试并更新国际象棋、将棋、象棋、围棋、沙特兰兹和曼卡拉的引擎,并为 BoardCraft 及任何其他程序运行它们。GPL 自由软件。';
+}

@@ -3,8 +3,7 @@
 
 import 'package:flutter/material.dart';
 
-/// The look chosen in the app (system, dark or light).
-final ValueNotifier<ThemeMode> userTheme = ValueNotifier(ThemeMode.system);
+import '../prefs.dart';
 
 ThemeMode themeModeOf(String v) => switch (v) {
   'dark' => ThemeMode.dark,
@@ -66,6 +65,20 @@ class Palette extends ThemeExtension<Palette> {
   static Palette of(BuildContext context) =>
       Theme.of(context).extension<Palette>()!;
 
+  /// The same colours with another accent.
+  Palette withAccent(Color a, Color on) => Palette(
+    bg: bg,
+    surface: surface,
+    raised: raised,
+    border: border,
+    text: text,
+    muted: muted,
+    accent: a,
+    onAccent: on,
+    good: good,
+    bad: bad,
+  );
+
   @override
   Palette copyWith() => this;
 
@@ -73,8 +86,19 @@ class Palette extends ThemeExtension<Palette> {
   Palette lerp(Palette? other, double t) => t < 0.5 ? this : (other ?? this);
 }
 
-ThemeData buildTheme(Brightness b) {
-  final p = b == Brightness.dark ? Palette.dark : Palette.light;
+/// The accent colour [name] (Prefs.accents) for [b].
+Color accentColour(String name, Brightness b) {
+  final (d, l) = Prefs.accents[name] ?? Prefs.accents['brass']!;
+  return Color(b == Brightness.dark ? d : l);
+}
+
+ThemeData buildTheme(Brightness b, [String accent = 'brass']) {
+  final base = b == Brightness.dark ? Palette.dark : Palette.light;
+  final a = accentColour(accent, b);
+  final p = base.withAccent(
+    a,
+    b == Brightness.dark ? const Color(0xFF12100C) : const Color(0xFFFFFFFF),
+  );
   final scheme = ColorScheme.fromSeed(
     seedColor: p.accent,
     brightness: b,
@@ -90,5 +114,35 @@ ThemeData buildTheme(Brightness b) {
       bodyColor: p.text,
       displayColor: p.text,
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: p.surface,
+      indicatorColor: p.accent.withAlpha(48),
+      surfaceTintColor: Colors.transparent,
+      labelTextStyle: WidgetStatePropertyAll(
+        TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.text),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (st) => IconThemeData(
+          color: st.contains(WidgetState.selected) ? p.accent : p.muted,
+        ),
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: p.surface,
+      indicatorColor: p.accent.withAlpha(48),
+      selectedIconTheme: IconThemeData(color: p.accent),
+      unselectedIconTheme: IconThemeData(color: p.muted),
+      selectedLabelTextStyle: TextStyle(
+        fontWeight: FontWeight.w800,
+        color: p.text,
+        fontSize: 12.5,
+      ),
+      unselectedLabelTextStyle: TextStyle(color: p.muted, fontSize: 12.5),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.bg,
+      surfaceTintColor: Colors.transparent,
+    ),
+    dialogTheme: DialogThemeData(backgroundColor: p.surface),
   );
 }

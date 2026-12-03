@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 /// How BoardCraft talks to an engine in one game.
 class GameUse {
   /// BoardCraft protocol id: uci (chess), usi, uciXiangqi, uciFairy,
-  /// ucci, gtp, hub.
+  /// uciMancala, ucci, gtp, hub.
   final String protocol;
 
   /// Options set before the first search; '{data:NAME}' stands for the
@@ -59,6 +59,9 @@ class EngineEntry {
   /// stamp differs from the installed one, the engine can be updated.
   final String build;
 
+  /// The program of an engine added by hand (kind 'custom').
+  final String customPath;
+
   const EngineEntry({
     required this.id,
     required this.name,
@@ -75,7 +78,23 @@ class EngineEntry {
     this.ai = false,
     this.args = const [],
     this.build = '',
+    this.customPath = '',
   });
+
+  /// Added by hand from this computer, not from the catalogue.
+  bool get isCustom => kind == 'custom';
+
+  /// How an engine added by hand is kept (custom_engines.json).
+  Map<String, Object> toCustomJson() => {
+    'id': id,
+    'name': name,
+    'kind': 'custom',
+    'path': customPath,
+    'args': args,
+    'games': {
+      for (final g in games.entries) g.key: {'protocol': g.value.protocol},
+    },
+  };
 
   factory EngineEntry.fromJson(Map<String, dynamic> j) {
     Map<String, String> strings(Object? m) => {
@@ -103,6 +122,7 @@ class EngineEntry {
       ai: j['ai'] == true,
       args: [for (final a in (j['args'] as List?) ?? const []) '$a'],
       build: (j['build'] as String?) ?? '',
+      customPath: (j['path'] as String?) ?? '',
     );
   }
 
