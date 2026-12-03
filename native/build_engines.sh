@@ -63,6 +63,10 @@ build() { # engine platform make-args...
       SUMMARY+=("| $engine | $platform | download failed |")
       return
     }
+    # Fairy-Stockfish 14 asks clang for -fexperimental-new-pass-manager,
+    # which the clang of new NDKs no longer knows (the new pass manager is
+    # the only one now): the flag is dropped, the code is not touched.
+    sed -i 's/-fexperimental-new-pass-manager//g' "$src/src/Makefile"
   fi
   echo "::group::$engine $platform"
   local ok=no
@@ -133,9 +137,30 @@ declare -A SRC_REPO=(
 )
 
 # recipe <engine> <platform>: prints "<dir>|<make args>|<program glob>"
+# MinGW on Linux finds only lower-case Windows headers; some engines write
+# them as on Windows (Windows.h, AclAPI.h). Small forwarding headers.
+WINSHIM="$WORK/winshim"
+mkdir -p "$WINSHIM"
+for h in Windows AclAPI WinBase; do
+  echo "#include <$(echo "$h" | tr 'A-Z' 'a-z').h>" > "$WINSHIM/$h.h"
+done
+
 recipe() {
   local win=""
   [ "$2" = windows-x64 ] && win="CXX=x86_64-w64-mingw32-g++ CC=x86_64-w64-mingw32-gcc OS=Windows_NT"
+  if [ "$2" = android-arm64 ]; then
+    # Android (arm64, NDK clang, static C++ runtime); engines whose
+    # makefiles only know x86 are not built for it.
+    local ndk="CXX=$NDK_BIN/aarch64-linux-android29-clang++ CC=$NDK_BIN/aarch64-linux-android29-clang LDFLAGS=-static-libstdc++"
+    case "$1" in
+      rubichess)  echo "src|ARCH=armv8 COMP=clang $ndk|RubiChess*" ;;
+      berserk)    echo "src|build ARCH=arm64 $ndk|berserk*" ;;
+      stormphrax) echo ".|armv8-4 EXE=stormphrax $ndk|stormphrax*" ;;
+      koivisto)   echo "src_files|build DEBUG=0 NATIVE=0 PGO=0 LTO=0 STATIC=0 EXE=koivisto $ndk|koivisto*" ;;
+      caissa)     echo "src|neon EXE=caissa $ndk|caissa*" ;;
+    esac
+    return
+  fi
   case "$1" in
     rubichess)  echo "src|ARCH=x86-64-avx2 $win|RubiChess*" ;;
     berserk)    echo "src|build ARCH=x86-64-avx2 ${win:-CC=clang}|berserk*" ;;
@@ -163,8 +188,10 @@ build_more() { # engine platform
   IFS='|' read -r dir args glob <<<"$(recipe "$engine" "$platform")"
   echo "::group::$engine $platform"
   local ok=no made=""
+  local cpath=""
+  [ "$platform" = windows-x64 ] && cpath="$WINSHIM"
   # shellcheck disable=SC2086
-  if (cd "$src/$dir" && make -j"$JOBS" $args); then
+  if (cd "$src/$dir" && CPATH="$cpath" make -j"$JOBS" $args); then
     for f in $(cd "$src/$dir" && ls -t $glob 2>/dev/null); do
       case "$f" in *.o|*.d|*.h|*.cpp|*.c|*.nnue|*.bin|*.net|*.nn) continue ;; esac
       [ -f "$src/$dir/$f" ] && { made="$src/$dir/$f"; break; }
@@ -173,6 +200,7 @@ build_more() { # engine platform
   if [ -n "$made" ]; then
     cp "$made" "$asset"
     case "$platform" in
+      android-*) "$NDK_BIN/llvm-strip" "$asset" 2>/dev/null || true ;;
       windows-*) x86_64-w64-mingw32-strip "$asset" 2>/dev/null || true ;;
       *) strip "$asset" 2>/dev/null || true ;;
     esac
@@ -191,19 +219,20 @@ build_more() { # engine platform
 
 for engine in rubichess berserk ethereal obsidian stormphrax koivisto caissa; do
   build_more "$engine" linux-x64
+  if [ -d "$NDK_BIN" ] && [ -n "$(recipe "$engine" android-arm64)" ]; then
+    build_more "$engine" android-arm64
+  fi
   if command -v x86_64-w64-mingw32-g++ >/dev/null; then
     build_more "$engine" windows-x64
   fi
 done
 
-# Leela Chess Zero (Linux, CPU with Eigen) and the Maia networks (human-like
+# Leela Chess Zero (Linux, CPU with BLAS, its own build.sh) and the Maia networks (human-like
 # play at 1100 to 1900, CSSLab/maia-chess, GPL-3) it plays with.
 if [ ! -s "$OUT/lc0-linux-x64" ]; then
   echo "::group::lc0 linux-x64"
   if git clone -q --depth 1 --recurse-submodules https://github.com/LeelaChessZero/lc0 "$WORK/lc0" &&
-     (cd "$WORK/lc0" && meson setup build/release --buildtype=release -Deigen=true -Dblas=false \
-        -Dopencl=false -Dcudnn=false -Dplain_cuda=false -Ddnnl=false -Donednn=false \
-        -Ddefault_library=static && ninja -C build/release lc0); then
+     (cd "$WORK/lc0" && ./build.sh release); then
     cp "$WORK/lc0/build/release/lc0" "$OUT/lc0-linux-x64" && strip "$OUT/lc0-linux-x64" || true
     git -C "$WORK/lc0" log -1 --format="lc0 %H %ci" >> "$OUT/sources.txt"
   fi

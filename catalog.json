@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -97,7 +97,8 @@
       },
       "files": {
         "linux-x64": "rubichess-linux-x64",
-        "windows-x64": "rubichess-windows-x64.exe"
+        "windows-x64": "rubichess-windows-x64.exe",
+        "android-arm64": "rubichess-android-arm64"
       }
     },
     {
@@ -117,7 +118,8 @@
       },
       "files": {
         "linux-x64": "berserk-linux-x64",
-        "windows-x64": "berserk-windows-x64.exe"
+        "windows-x64": "berserk-windows-x64.exe",
+        "android-arm64": "berserk-android-arm64"
       }
     },
     {
@@ -177,7 +179,8 @@
       },
       "files": {
         "linux-x64": "stormphrax-linux-x64",
-        "windows-x64": "stormphrax-windows-x64.exe"
+        "windows-x64": "stormphrax-windows-x64.exe",
+        "android-arm64": "stormphrax-android-arm64"
       }
     },
     {
@@ -197,7 +200,8 @@
       },
       "files": {
         "linux-x64": "koivisto-linux-x64",
-        "windows-x64": "koivisto-windows-x64.exe"
+        "windows-x64": "koivisto-windows-x64.exe",
+        "android-arm64": "koivisto-android-arm64"
       }
     },
     {
@@ -217,7 +221,8 @@
       },
       "files": {
         "linux-x64": "caissa-linux-x64",
-        "windows-x64": "caissa-windows-x64.exe"
+        "windows-x64": "caissa-windows-x64.exe",
+        "android-arm64": "caissa-android-arm64"
       }
     },
     {
