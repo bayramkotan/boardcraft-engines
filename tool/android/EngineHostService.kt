@@ -17,6 +17,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -30,12 +31,15 @@ import java.util.concurrent.TimeUnit
  * BoardCraft may start the service itself (it is exported) with
  * startForegroundService and the component
  * com.bayramkotan.boardcraft_engines/.EngineHostService.
+ * The notification has a Stop button (action STOP); a stopped or killed
+ * server does not start again by itself.
  */
 class EngineHostService : Service() {
     companion object {
         const val PORT = 47811
         private const val CHANNEL = "engine_server"
         private const val NOTIFICATION = 1
+        const val ACTION_STOP = "com.bayramkotan.boardcraft_engines.STOP"
     }
 
     private var server: ServerSocket? = null
@@ -44,10 +48,30 @@ class EngineHostService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            shutDown()
+            return START_NOT_STICKY
+        }
         startForeground(NOTIFICATION, notification())
         if (server == null) startServer()
-        return START_STICKY
+        return START_NOT_STICKY
     }
+
+    /** Closes the port, removes the notification and ends the service. */
+    private fun shutDown() {
+        try { server?.close() } catch (ignored: IOException) {}
+        server = null
+        if (Build.VERSION.SDK_INT >= 24) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
+        stopSelf()
+    }
+
+    private val turkish: Boolean
+        get() = Locale.getDefault().language == "tr"
 
     private fun notification(): Notification {
         val builder = if (Build.VERSION.SDK_INT >= 26) {
@@ -62,11 +86,30 @@ class EngineHostService : Service() {
         }
         val launch = packageManager.getLaunchIntentForPackage(packageName)
         val flags = if (Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0
+        val stop = android.app.PendingIntent.getService(
+            this,
+            1,
+            Intent(this, EngineHostService::class.java).setAction(ACTION_STOP),
+            flags,
+        )
+        // A one-colour icon for the status bar; the app icon if it is missing.
+        val small = resources.getIdentifier("ic_stat_engines", "drawable", packageName)
+            .takeIf { it != 0 } ?: applicationInfo.icon
+        val stopLabel = if (turkish) "Durdur" else "Stop"
+        val action = Notification.Action.Builder(
+            android.graphics.drawable.Icon.createWithResource(this, small),
+            stopLabel,
+            stop,
+        ).build()
         return builder
-            .setSmallIcon(applicationInfo.icon)
+            .setSmallIcon(small)
             .setContentTitle("BoardCraft Engines")
-            .setContentText("Engine server is running")
+            .setContentText(
+                if (turkish) "Motor sunucusu çalışıyor (BoardCraft için)"
+                else "Engine server is running (for BoardCraft)"
+            )
             .setOngoing(true)
+            .addAction(action)
             .setContentIntent(
                 if (launch == null) null
                 else android.app.PendingIntent.getActivity(this, 0, launch, flags)

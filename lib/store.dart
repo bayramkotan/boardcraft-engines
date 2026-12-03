@@ -77,6 +77,24 @@ class EngineStore {
 
   String get _sep => Platform.pathSeparator;
 
+  File get _serverChoiceFile => File('${root.path}${_sep}server_choice');
+
+  /// What to do with the engine server when the app opens (Android):
+  /// 'ask' (the default), 'start' or 'off'.
+  String get serverChoice {
+    try {
+      final v = _serverChoiceFile.readAsStringSync().trim();
+      if (v == 'start' || v == 'off') return v;
+    } catch (_) {}
+    return 'ask';
+  }
+
+  set serverChoice(String v) {
+    try {
+      _serverChoiceFile.writeAsStringSync(v);
+    } catch (_) {}
+  }
+
   Directory engineDir(String id) =>
       Directory('${root.path}${_sep}engines$_sep$id');
 

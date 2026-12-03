@@ -48,10 +48,63 @@ class _HomePageState extends State<HomePage> {
     });
     await store.writeRegistry(catalog);
     if (EngineHost.supported) {
-      await EngineHost.start();
+      // The server starts only when wanted: asked at opening unless a
+      // choice was remembered (BoardCraft may still start it itself).
       await _checkHost();
+      if (!_hostOn) {
+        final choice = store.serverChoice;
+        final start = choice == 'start' || (choice == 'ask' && await _ask());
+        if (start) {
+          await EngineHost.start();
+          await _checkHost();
+        }
+      }
     }
     await _refresh();
+  }
+
+  /// Asks whether to start the engine server; can remember the answer.
+  Future<bool> _ask() async {
+    if (!mounted) return false;
+    final p = Palette.of(context);
+    var remember = false;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setLocal) => AlertDialog(
+          backgroundColor: p.surface,
+          title: Text(s.serverAsk),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(s.serverAskBody, style: TextStyle(color: p.muted)),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: remember,
+                onChanged: (v) => setLocal(() => remember = v ?? false),
+                title: Text(s.rememberChoice),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(s.no),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(s.start),
+            ),
+          ],
+        ),
+      ),
+    );
+    final answer = yes ?? false;
+    if (remember) _store?.serverChoice = answer ? 'start' : 'off';
+    return answer;
   }
 
   Future<void> _refresh() async {
@@ -202,6 +255,9 @@ class _HomePageState extends State<HomePage> {
                           if (EngineHost.supported)
                             _ServerCard(
                               on: _hostOn,
+                              choice: store.serverChoice,
+                              onChoice: (v) =>
+                                  setState(() => store.serverChoice = v),
                               onToggle: (v) async {
                                 if (v) {
                                   await EngineHost.start();
@@ -380,7 +436,16 @@ class _ServerCard extends StatelessWidget {
   final bool on;
   final ValueChanged<bool> onToggle;
 
-  const _ServerCard({required this.on, required this.onToggle});
+  /// What happens at opening: 'ask', 'start' or 'off'.
+  final String choice;
+  final ValueChanged<String> onChoice;
+
+  const _ServerCard({
+    required this.on,
+    required this.onToggle,
+    required this.choice,
+    required this.onChoice,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -411,10 +476,47 @@ class _ServerCard extends StatelessWidget {
                   s.serverHint,
                   style: TextStyle(fontSize: 12.5, color: p.muted),
                 ),
+                const SizedBox(height: 4),
+                PopupMenuButton<String>(
+                  initialValue: choice,
+                  onSelected: onChoice,
+                  tooltip: s.atOpening,
+                  itemBuilder: (context) => [
+                    for (final c in const ['ask', 'start', 'off'])
+                      PopupMenuItem(value: c, child: Text(s.choiceName(c))),
+                  ],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '${s.atOpening}: ${s.choiceName(choice)} ▾',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: p.accent,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-          Switch(value: on, activeThumbColor: p.good, onChanged: onToggle),
+          const SizedBox(width: 8),
+          on
+              ? OutlinedButton.icon(
+                  onPressed: () => onToggle(false),
+                  icon: const Icon(Icons.stop_rounded, size: 18),
+                  label: Text(s.stop),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: p.bad,
+                    side: BorderSide(color: p.bad.withAlpha(140)),
+                  ),
+                )
+              : FilledButton.icon(
+                  onPressed: () => onToggle(true),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                  label: Text(s.start),
+                  style: FilledButton.styleFrom(backgroundColor: p.good),
+                ),
         ],
       ),
     );

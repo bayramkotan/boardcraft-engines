@@ -44,6 +44,22 @@ class S {
       _t('Engine server is running', 'Motor sunucusu çalışıyor');
   String get serverOff =>
       _t('Engine server is stopped', 'Motor sunucusu durdu');
+  String get serverAsk =>
+      _t('Start the engine server?', 'Motor sunucusu başlatılsın mı?');
+  String get serverAskBody => _t(
+    'BoardCraft needs it to play with the engines installed here. It runs in the background with a notification until you stop it.',
+    'BoardCraft buradaki motorlarla oynamak için buna ihtiyaç duyar. Siz durdurana kadar bildirimle arka planda çalışır.',
+  );
+  String get rememberChoice => _t('Remember my choice', 'Seçimimi hatırla');
+  String get no => _t('No', 'Hayır');
+  String get start => _t('Start', 'Başlat');
+  String get stop => _t('Stop', 'Durdur');
+  String get atOpening => _t('At opening', 'Açılışta');
+  String choiceName(String c) => switch (c) {
+    'start' => _t('start', 'başlat'),
+    'off' => _t('do not start', 'başlatma'),
+    _ => _t('ask', 'sor'),
+  };
   String get serverHint => _t(
     'BoardCraft plays with the installed engines through this server.',
     'BoardCraft kurulu motorlarla bu sunucu üzerinden oynar.',
