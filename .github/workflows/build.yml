@@ -119,6 +119,9 @@ jobs:
 
       - run: flutter create --platforms=linux --org com.bayramkotan --project-name boardcraft_engines . >/dev/null
 
+      # Window title and icon.
+      - run: python3 tool/setup_linux.py
+
       - run: flutter pub get
 
       - name: Build Linux app
@@ -158,15 +161,57 @@ jobs:
           name: windows
           path: dist/
 
+  # macOS (Apple silicon): the app (not signed: first open with a right
+  # click and Open) and the engines built for it. A failure here does not
+  # stop the release.
+  macos:
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter create --platforms=macos --org com.bayramkotan --project-name boardcraft_engines .
+      - run: python3 tool/setup_macos.py
+      - run: flutter pub get
+
+      - name: Build macOS app
+        run: |
+          flutter build macos --release
+          mkdir -p dist
+          cd build/macos/Build/Products/Release
+          ditto -c -k --keepParent *.app "$GITHUB_WORKSPACE/dist/boardcraft-engines-${GITHUB_REF_NAME}-macos.zip"
+
+      - name: Engines for macOS
+        run: bash native/build_macos.sh dist
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: macos
+          path: dist/
+
   release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [engines, android, linux, windows]
+    needs: [engines, android, linux, windows, macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
         with:
           path: artifacts
           merge-multiple: true
+
+      # Every file of the release and its SHA-256: the app offers only
+      # what is here and checks each download against it.
+      - uses: actions/checkout@v6
+        with:
+          path: src
+
+      - name: builds.json with checksums
+        run: python3 src/tool/release_sums.py artifacts
 
       - run: ls -la artifacts
 

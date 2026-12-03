@@ -931,6 +931,48 @@ int main(void) {
       }
       buf[o] = 0;
       say("moves%s", buf);
+    } else if (!strcmp(cmd, "bench")) {
+      /* A fixed search of a few positions of both games. */
+      stop_search();
+      int saved = makruk, saved_skill = skill, saved_pv = multipv;
+      skill = 20;
+      multipv = 1;
+      static const char *fens[] = {
+          "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1",
+          "r1b1kb1r/1p1q2pp/p1n1pn2/2pp1p2/3P1P2/2P1PN2/PP1NQ1PP/R1B1KB1R w - - 0 9",
+          "4k3/2r5/8/3n4/8/2N5/4R3/4K3 w - - 0 40",
+      };
+      long long total = 0;
+      int64_t t0 = now_ms();
+      for (int v = 0; v < 2; v++) {
+        makruk = v;
+        for (int i = 0; i < 3; i++) {
+          tt_clear();
+          if (v == 1 && i == 0) set_start(&pos);
+          else if (v == 1) continue;
+          else load_fen(&pos, fens[i]);
+          hist_len = 0;
+          hist[hist_len++] = pos.hash;
+          root = pos;
+          root_hist_len = hist_len;
+          char go[] = " depth 10";
+          parse_go(go, root.side == 0);
+          start_search();
+          wait_search();
+          total += nodes;
+        }
+      }
+      int64_t ms = now_ms() - t0;
+      makruk = saved;
+      skill = saved_skill;
+      multipv = saved_pv;
+      set_start(&pos);
+      root = pos;
+      tt_clear();
+      say("===========================");
+      say("Total time (ms) : %lld", (long long)ms);
+      say("Nodes searched  : %lld", total);
+      say("Nodes/second    : %lld", (long long)(ms > 0 ? total * 1000 / ms : total));
     } else if (!strcmp(cmd, "perft")) {
       int d = atoi(line + 5);
       Pos q = root;

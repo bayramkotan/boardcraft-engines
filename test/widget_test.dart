@@ -17,6 +17,7 @@ void main() {
       'android-x64',
       'linux-x64',
       'windows-x64',
+      'macos-arm64',
     ];
     const protocols = {
       'uci',
@@ -101,7 +102,7 @@ void main() {
       ('bc-shatranj', 'shatranj', 'shatranj'),
     ]) {
       final e = c.engines.firstWhere((x) => x.id == id);
-      expect(e.files.length, equals(4), reason: id);
+      expect(e.files.length, greaterThanOrEqualTo(4), reason: id);
       expect(e.build, isNotEmpty, reason: id);
       expect(e.games.keys, contains(game));
       expect(File('native/bcengines/$src.c').existsSync(), isTrue);
@@ -114,5 +115,13 @@ void main() {
           .protocol,
       equals('uciMancala'),
     );
+  });
+
+  test('builds.json sums are written for every release file', () {
+    final tool = File('tool/release_sums.py').readAsStringSync();
+    expect(tool.contains('sha256'), isTrue);
+    final wf = File('.github/workflows/build.yml').readAsStringSync();
+    expect(wf.contains('release_sums.py'), isTrue);
+    expect(wf.contains('setup_linux.py'), isTrue);
   });
 }

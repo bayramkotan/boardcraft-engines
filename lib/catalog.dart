@@ -125,6 +125,9 @@ class Catalog {
   /// read. An engine whose program did not build there is not offered.
   Set<String>? built;
 
+  /// SHA-256 of the release files (builds.json), to check downloads.
+  Map<String, String> sha256 = const {};
+
   /// Whether [e] can be installed on [platform].
   bool available(EngineEntry e, String platform) {
     final asset = e.files[platform];
@@ -147,6 +150,12 @@ class Catalog {
         final j = jsonDecode(await resp.transform(utf8.decoder).join());
         if (j is Map && j['files'] is List) {
           built = {for (final f in j['files'] as List) '$f'};
+        }
+        if (j is Map && j['sha256'] is Map) {
+          sha256 = {
+            for (final e in (j['sha256'] as Map).entries)
+              '${e.key}': '${e.value}'.toLowerCase(),
+          };
         }
       } else {
         await resp.drain<void>();

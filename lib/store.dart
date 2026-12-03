@@ -19,8 +19,23 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import 'catalog.dart';
+import 'sha256.dart';
 
-const String appVersion = '0.0.8';
+/// A download stopped by the user.
+class DownloadCancelled implements Exception {
+  @override
+  String toString() => 'cancelled';
+}
+
+/// A downloaded file whose SHA-256 is not the one the release gives.
+class ChecksumMismatch implements Exception {
+  final String file;
+  ChecksumMismatch(this.file);
+  @override
+  String toString() => 'checksum mismatch: $file';
+}
+
+const String appVersion = '0.0.9';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.
@@ -137,19 +152,91 @@ class EngineStore {
     return InstalledEngine(e.id, e.name, f.path, bytes);
   }
 
-  /// Downloads [e]'s program and data files for this device.
+  // ------------------------------------------------ per-engine settings
+
+  File get _settingsFile => File('${root.path}${_sep}engine_settings.json');
+
+  Map<String, dynamic> _readSettings() {
+    try {
+      final j = jsonDecode(_settingsFile.readAsStringSync());
+      if (j is Map<String, dynamic>) return j;
+    } catch (_) {}
+    return {};
+  }
+
+  /// Hash (MB) and Threads chosen for [e]; null = the engine's default.
+  (int?, int?) engineSettings(EngineEntry e) {
+    final m = _readSettings()[e.id];
+    if (m is! Map) return (null, null);
+    return ((m['hash'] as num?)?.toInt(), (m['threads'] as num?)?.toInt());
+  }
+
+  Future<void> setEngineSettings(
+    Catalog catalog,
+    EngineEntry e, {
+    int? hash,
+    int? threads,
+  }) async {
+    final all = _readSettings();
+    if (hash == null && threads == null) {
+      all.remove(e.id);
+    } else {
+      all[e.id] = {
+        if (hash != null) 'hash': hash,
+        if (threads != null) 'threads': threads,
+      };
+    }
+    _settingsFile.writeAsStringSync(jsonEncode(all));
+    await writeRegistry(catalog);
+  }
+
+  /// Engines that take Hash and Threads (UCI / USI families).
+  static bool hasHashOption(EngineEntry e) => e.games.values.every(
+    (g) => const {
+      'uci',
+      'usi',
+      'uciXiangqi',
+      'uciFairy',
+      'uciMancala',
+    }.contains(g.protocol),
+  );
+
+  /// The look of this app: 'system', 'dark' or 'light'.
+  String get theme {
+    try {
+      final v = File('${root.path}${_sep}theme').readAsStringSync().trim();
+      if (v == 'dark' || v == 'light') return v;
+    } catch (_) {}
+    return 'system';
+  }
+
+  set theme(String v) {
+    try {
+      File('${root.path}${_sep}theme').writeAsStringSync(v);
+    } catch (_) {}
+  }
+
+  /// Bytes taken by every installed engine.
+  int usedBytes(Catalog catalog) =>
+      catalog.engines.fold(0, (sum, e) => sum + (installed(e)?.bytes ?? 0));
+
+  /// Downloads [e]'s program and data files for this device; each file is
+  /// checked against the release's SHA-256 when it gives one. [cancelled]
+  /// is asked while downloading: true stops it.
   Future<void> install(
     Catalog catalog,
     EngineEntry e,
-    Progress progress,
-  ) async {
+    Progress progress, {
+    bool Function()? cancelled,
+  }) async {
     final key = platformKey;
     final asset = key == null ? null : e.files[key];
     if (asset == null) throw StateError('no build for this device');
     final dir = engineDir(e.id)..createSync(recursive: true);
-    final jobs = <(String, File)>[
-      (catalog.url(asset), exeOf(e)),
-      for (final d in e.data.entries) (catalog.url(d.value), dataOf(e, d.key)),
+    final jobs = <(String, File, String)>[
+      (catalog.url(asset), exeOf(e), asset),
+      for (final d in e.data.entries)
+        (catalog.url(d.value), dataOf(e, d.key), d.value),
     ];
     // One progress bar over all files, weighted by their sizes as they
     // become known.
@@ -170,7 +257,11 @@ class EngineStore {
           sizes[i] = size;
           done[i] = got;
           report();
-        });
+        }, cancelled);
+        final want = catalog.sha256[jobs[i].$3];
+        if (want != null && await Sha256.ofFile(jobs[i].$2) != want) {
+          throw ChecksumMismatch(jobs[i].$3);
+        }
       }
       if (!Platform.isWindows) {
         await Process.run('chmod', ['755', exeOf(e).path]);
@@ -188,8 +279,9 @@ class EngineStore {
   Future<void> _download(
     String url,
     File to,
-    void Function(int got, int? size) onBytes,
-  ) async {
+    void Function(int got, int? size) onBytes, [
+    bool Function()? cancelled,
+  ]) async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 20)
       ..userAgent = 'boardcraft-engines/$appVersion';
@@ -206,6 +298,13 @@ class EngineStore {
       var got = 0;
       onBytes(0, size);
       await for (final chunk in resp) {
+        if (cancelled != null && cancelled()) {
+          await sink.close();
+          try {
+            part.deleteSync();
+          } catch (_) {}
+          throw DownloadCancelled();
+        }
         sink.add(chunk);
         got += chunk.length;
         onBytes(got, size);
@@ -259,7 +358,7 @@ class EngineStore {
           for (final g in e.games.entries)
             g.key: {
               'protocol': g.value.protocol,
-              'options': optionsFor(e, g.value),
+              'options': {...optionsFor(e, g.value), ..._chosenOptions(e)},
             },
         },
       });
@@ -272,6 +371,67 @@ class EngineStore {
     final tmp = File('${registryFile.path}.tmp')..writeAsStringSync(text);
     if (registryFile.existsSync()) registryFile.deleteSync();
     tmp.renameSync(registryFile.path);
+  }
+
+  /// Hash and Threads chosen in this app, as engine options.
+  Map<String, String> _chosenOptions(EngineEntry e) {
+    if (!hasHashOption(e)) return const {};
+    final (hash, threads) = engineSettings(e);
+    return {
+      if (hash != null) 'Hash': '$hash',
+      if (threads != null) 'Threads': '$threads',
+    };
+  }
+
+  /// Runs the engine's own speed test ("bench") and returns its speed in
+  /// nodes per second, or null when it has none.
+  Future<int?> bench(EngineEntry e) async {
+    final inst = installed(e);
+    if (inst == null) throw StateError('not installed');
+    final p = await Process.start(
+      inst.path,
+      argsFor(e),
+      workingDirectory: engineDir(e.id).path,
+    );
+    final nps = Completer<int?>();
+    void line(String l) {
+      final m = RegExp(
+        r'Nodes/second\s*:\s*(\d+)',
+        caseSensitive: false,
+      ).firstMatch(l);
+      if (m != null && !nps.isCompleted) nps.complete(int.parse(m.group(1)!));
+    }
+
+    final a = p.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen(line);
+    final b = p.stderr
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen(line);
+    p.stdin.done.catchError((Object _) {});
+    unawaited(
+      p.exitCode.then((_) {
+        if (!nps.isCompleted) nps.complete(null);
+      }),
+    );
+    try {
+      p.stdin.writeln('bench');
+      return await nps.future.timeout(const Duration(seconds: 120));
+    } finally {
+      try {
+        p.stdin.writeln('quit');
+      } catch (_) {}
+      await a.cancel();
+      await b.cancel();
+      await p.exitCode.timeout(const Duration(seconds: 3)).catchError((
+        Object _,
+      ) {
+        p.kill();
+        return -1;
+      });
+    }
   }
 
   /// Starts [e] and checks that it answers its protocol; returns the name

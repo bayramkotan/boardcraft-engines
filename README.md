@@ -13,6 +13,7 @@ Chess · Shogi · Xiangqi · Go · Shatranj · Makruk · Mangala · Kalah · Owa
 ![Android](https://img.shields.io/badge/Android-arm64%20%7C%20x64-3ddc84?style=flat-square&logo=android&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-x64-fcc624?style=flat-square&logo=linux&logoColor=black)
 ![Windows](https://img.shields.io/badge/Windows-x64-0078d4?style=flat-square&logo=windows&logoColor=white)
+![macOS](https://img.shields.io/badge/macOS-Apple%20silicon-111111?style=flat-square&logo=apple&logoColor=white)
 
 [Screenshots](#screenshots) · [Download](#download) · [Engines](#the-engines) · [Other GUIs](#using-the-engines-in-other-guis) · [How it works](#how-it-works) · [Our own engines](#our-own-engines) · [Build](#building-from-source)
 
@@ -32,8 +33,12 @@ it by itself** — no paths, no configuration.
   code, for Android, Linux and Windows.
 - **Our own engines** — BoardCraft Mancala and BoardCraft Shatranj, written
   for games no other open engine covers well.
-- **Updates** — when a newer build is published, the engine's card shows
-  *Update*.
+- **Updates and checks** — when a newer build is published, the engine's
+  card shows *Update*; every download is checked against the SHA-256 the
+  release publishes.
+- **Tune and measure** — set Hash and Threads per engine (BoardCraft and
+  any GUI reading the registry use them) and run the engine's own speed
+  test (*bench*).
 - **Gentle on your phone** — on Android the engine server asks before it
   starts, stops with one tap (in the app or the notification) and stops by
   itself after ten idle minutes.
@@ -72,6 +77,7 @@ Get the latest build from
 | Android (arm64, x64) | `boardcraft-engines-vX.Y.Z.apk` |
 | Linux x64 | `boardcraft-engines-vX.Y.Z-linux-x64.tar.gz` |
 | Windows x64 | `boardcraft-engines-vX.Y.Z-windows-x64.zip` |
+| macOS (Apple silicon) | `boardcraft-engines-vX.Y.Z-macos.zip` — not signed: open it the first time with a right click and *Open* |
 
 > **Android:** the app targets API level 28 on purpose — newer targets may
 > not run programs an app downloads (Termux works the same way). That is why
@@ -120,7 +126,7 @@ exact path, command line, options and a first session, with copy buttons.
 |---|---|
 | Linux | `~/.local/share/boardcraft-engines/engines/<id>/<id>` |
 | Windows | `%APPDATA%\boardcraft-engines\engines\<id>\<id>.exe` |
-| macOS | no builds yet — the engines build from their sources with `make` |
+| macOS | `~/Library/Application Support/boardcraft-engines/engines/<id>/<id>` (Stockfish and our own engines for now; the others build from their sources with `make`) |
 | Android | run by the engine server (below) |
 
 `registry.json` next to the `engines` folder lists every installed engine
@@ -257,8 +263,9 @@ rule, stalemate as a win in shatranj and a draw in makruk, the 70-move rule
 and makruk's counting rules. PVS with a hash table, quiescence, null move,
 late move reductions, killer and history moves and check extensions.
 
-Both engines also answer `d` (show the board), `moves` (legal moves) and
-`perft <n>`.
+Both engines also answer `d` (show the board), `moves` (legal moves),
+`perft <n>` and `bench` (a fixed search that reports `Nodes/second`, as
+Stockfish does).
 
 ## Building from source
 

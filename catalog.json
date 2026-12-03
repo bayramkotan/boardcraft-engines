@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -21,7 +21,8 @@
         "android-arm64": "stockfish-android-arm64",
         "android-x64": "stockfish-android-x64",
         "linux-x64": "stockfish-linux-x64",
-        "windows-x64": "stockfish-windows-x64.exe"
+        "windows-x64": "stockfish-windows-x64.exe",
+        "macos-arm64": "stockfish-macos-arm64"
       }
     },
     {
@@ -78,7 +79,8 @@
         "android-arm64": "bc-mancala-android-arm64",
         "android-x64": "bc-mancala-android-x64",
         "linux-x64": "bc-mancala-linux-x64",
-        "windows-x64": "bc-mancala-windows-x64.exe"
+        "windows-x64": "bc-mancala-windows-x64.exe",
+        "macos-arm64": "bc-mancala-macos-arm64"
       }
     },
     {
@@ -104,7 +106,8 @@
         "android-arm64": "bc-shatranj-android-arm64",
         "android-x64": "bc-shatranj-android-x64",
         "linux-x64": "bc-shatranj-linux-x64",
-        "windows-x64": "bc-shatranj-windows-x64.exe"
+        "windows-x64": "bc-shatranj-windows-x64.exe",
+        "macos-arm64": "bc-shatranj-macos-arm64"
       }
     },
     {

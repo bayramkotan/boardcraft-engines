@@ -156,6 +156,39 @@ class S {
   );
   String get copy => _t('Copy', 'Kopyala');
   String get copied => _t('Copied', 'Kopyalandı');
+
+  String get more => _t('More', 'Diğer');
+  String get save => _t('Save', 'Kaydet');
+  String get checksumFailed => _t(
+    'The download is damaged (checksum does not match); it was not installed.',
+    'İndirilen dosya bozuk (sağlama toplamı tutmuyor); kurulmadı.',
+  );
+  String get benchTitle => _t('Speed test', 'Hız testi');
+  String get benchRunning => _t('Speed test running…', 'Hız testi çalışıyor…');
+  String get benchNone =>
+      _t('This engine has no speed test.', 'Bu motorun hız testi yok.');
+  String benchResult(int nps) {
+    final v = nps >= 1000000
+        ? '${(nps / 1000000).toStringAsFixed(2)} M'
+        : '${(nps / 1000).toStringAsFixed(0)} k';
+    return _t('Speed: $v nodes per second', 'Hız: saniyede $v düğüm');
+  }
+
+  String get engineSettings => _t('Engine settings', 'Motor ayarları');
+  String get engineSettingsHint => _t(
+    'Memory for the hash table and the number of CPU threads. BoardCraft and other GUIs that read the registry use them.',
+    'Hash tablosunun belleği ve işlemci çekirdeği sayısı. BoardCraft ve registry\'yi okuyan arayüzler bunları kullanır.',
+  );
+  String get hashLabel => _t('Hash', 'Hash');
+  String get threadsLabel => _t('Threads', 'Çekirdek');
+  String get engineDefault => _t('engine default', 'motorun varsayılanı');
+  String get openFolder => _t('Open the folder', 'Klasörü aç');
+  String get themeLabel => _t('Theme', 'Tema');
+  String themeName(String t) => switch (t) {
+    'dark' => _t('dark', 'koyu'),
+    'light' => _t('light', 'açık'),
+    _ => _t('system', 'sistem'),
+  };
 }
 
 String formatBytes(int b) {

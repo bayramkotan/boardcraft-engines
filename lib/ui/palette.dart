@@ -3,6 +3,15 @@
 
 import 'package:flutter/material.dart';
 
+/// The look chosen in the app (system, dark or light).
+final ValueNotifier<ThemeMode> userTheme = ValueNotifier(ThemeMode.system);
+
+ThemeMode themeModeOf(String v) => switch (v) {
+  'dark' => ThemeMode.dark,
+  'light' => ThemeMode.light,
+  _ => ThemeMode.system,
+};
+
 class Palette extends ThemeExtension<Palette> {
   final Color bg;
   final Color surface;

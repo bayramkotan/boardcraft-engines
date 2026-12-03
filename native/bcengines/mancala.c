@@ -721,6 +721,35 @@ int main(void) {
       int64_t t0 = now_ms();
       long long count = (long long)perft(&root, d);
       say("perft %d %lld (%lld ms)", d, count, (long long)(now_ms() - t0));
+    } else if (!strcmp(cmd, "bench")) {
+      /* A fixed search of each rule set's start, like Stockfish's bench. */
+      stop_search();
+      int saved = variant, saved_skill = skill, saved_pv = multipv;
+      Pos saved_root = root;
+      skill = 20;
+      multipv = 1;
+      long long total = 0;
+      int64_t t0 = now_ms();
+      for (int v = 0; v < 3; v++) {
+        variant = v;
+        tt_clear();
+        set_start(&root);
+        char go[] = " depth 13";
+        parse_go(go, 1);
+        start_search();
+        wait_search();
+        total += nodes;
+      }
+      int64_t ms = now_ms() - t0;
+      variant = saved;
+      skill = saved_skill;
+      multipv = saved_pv;
+      root = saved_root;
+      tt_clear();
+      say("===========================");
+      say("Total time (ms) : %lld", (long long)ms);
+      say("Nodes searched  : %lld", total);
+      say("Nodes/second    : %lld", (long long)(ms > 0 ? total * 1000 / ms : total));
     } else if (!strcmp(cmd, "fen")) {
       char buf[128];
       int o = 0;

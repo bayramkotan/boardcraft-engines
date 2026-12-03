@@ -16,15 +16,17 @@ class EnginesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: screenshotTheme,
-      builder: (context, mode, _) => MaterialApp(
+    return ListenableBuilder(
+      listenable: Listenable.merge([screenshotTheme, userTheme]),
+      builder: (context, _) => MaterialApp(
         title: 'BoardCraft Engines',
         debugShowCheckedModeBanner: false,
         navigatorKey: screenshotNavigator,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
-        themeMode: screenshotDir == null ? ThemeMode.system : mode,
+        themeMode: screenshotDir == null
+            ? userTheme.value
+            : screenshotTheme.value,
         builder: (context, child) => screenshotFrame(context, child!),
         home: const HomePage(),
       ),

@@ -2,6 +2,7 @@
 // card per engine with install, test and remove.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,6 +33,12 @@ class _HomePageState extends State<HomePage> {
 
   /// Engine id -> download progress (null fraction: size unknown).
   final Map<String, double?> _busy = {};
+
+  /// Downloads the user stopped.
+  final Set<String> _cancel = {};
+
+  /// Only installed engines are listed.
+  bool _installedOnly = false;
   final Map<String, String> _notes = {};
   final Map<String, bool> _noteOk = {};
 
@@ -43,6 +50,7 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _load() async {
     final store = await EngineStore.open();
+    userTheme.value = themeModeOf(store.theme);
     var catalog = await Catalog.bundled();
     setState(() {
       _store = store;
@@ -140,19 +148,25 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       _busy[e.id] = null;
       _notes.remove(e.id);
+      _cancel.remove(e.id);
     });
     try {
       await store.install(catalog, e, (f) {
         if (mounted) setState(() => _busy[e.id] = f);
-      });
+      }, cancelled: () => _cancel.contains(e.id));
       if (!mounted) return;
       setState(() => _busy.remove(e.id));
       await _test(e);
+    } on DownloadCancelled {
+      if (!mounted) return;
+      setState(() => _busy.remove(e.id));
     } catch (err) {
       if (!mounted) return;
       setState(() {
         _busy.remove(e.id);
-        _notes[e.id] = s.failed('$err');
+        _notes[e.id] = err is ChecksumMismatch
+            ? s.checksumFailed
+            : s.failed('$err');
         _noteOk[e.id] = false;
       });
     }
@@ -173,6 +187,117 @@ class _HomePageState extends State<HomePage> {
         _noteOk[e.id] = false;
       });
     }
+  }
+
+  /// The engine's own speed test.
+  Future<void> _bench(EngineEntry e) async {
+    setState(() {
+      _notes[e.id] = s.benchRunning;
+      _noteOk[e.id] = true;
+    });
+    try {
+      final nps = await _store!.bench(e);
+      if (!mounted) return;
+      setState(() {
+        _notes[e.id] = nps == null ? s.benchNone : s.benchResult(nps);
+        _noteOk[e.id] = nps != null;
+      });
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _notes[e.id] = s.failed('$err');
+        _noteOk[e.id] = false;
+      });
+    }
+  }
+
+  /// Hash and Threads of one engine.
+  Future<void> _settings(EngineEntry e) async {
+    final store = _store!, catalog = _catalog!;
+    final p = Palette.of(context);
+    var (hash, threads) = store.engineSettings(e);
+    final cores = Platform.numberOfProcessors;
+    const hashes = [16, 32, 64, 128, 256, 512, 1024, 2048];
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setLocal) => AlertDialog(
+          backgroundColor: p.surface,
+          title: Text('${s.engineSettings} · ${e.name}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(s.engineSettingsHint, style: TextStyle(color: p.muted)),
+              const SizedBox(height: 16),
+              Text(
+                '${s.hashLabel}: ${hash == null ? s.engineDefault : '$hash MB'}',
+                style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
+              ),
+              Slider(
+                value: (hashes.indexOf(hash ?? -1) + 1)
+                    .clamp(0, hashes.length)
+                    .toDouble(),
+                min: 0,
+                max: hashes.length.toDouble(),
+                divisions: hashes.length,
+                onChanged: (v) => setLocal(
+                  () => hash = v.round() == 0 ? null : hashes[v.round() - 1],
+                ),
+              ),
+              Text(
+                '${s.threadsLabel}: ${threads == null ? s.engineDefault : '$threads'}',
+                style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
+              ),
+              Slider(
+                value: (threads ?? 0).clamp(0, cores).toDouble(),
+                min: 0,
+                max: cores.toDouble(),
+                divisions: cores < 1 ? 1 : cores,
+                onChanged: (v) =>
+                    setLocal(() => threads = v.round() == 0 ? null : v.round()),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(s.save),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    await store.setEngineSettings(catalog, e, hash: hash, threads: threads);
+    if (mounted) setState(() {});
+  }
+
+  /// Opens the folder of the engines in the file manager (desktop).
+  void _openFolder(String path) {
+    final cmd = Platform.isWindows
+        ? 'explorer'
+        : Platform.isMacOS
+        ? 'open'
+        : 'xdg-open';
+    Process.run(cmd, [
+      path,
+    ]).catchError((Object _) => ProcessResult(0, 1, '', ''));
+  }
+
+  void _cycleTheme() {
+    final next = switch (_store!.theme) {
+      'system' => 'dark',
+      'dark' => 'light',
+      _ => 'system',
+    };
+    _store!.theme = next;
+    userTheme.value = themeModeOf(next);
+    setState(() {});
   }
 
   Future<void> _remove(EngineEntry e) async {
@@ -225,7 +350,8 @@ class _HomePageState extends State<HomePage> {
         .toList();
     final shown = [
       for (final e in catalog.engines)
-        if ((_filter == 'all' ||
+        if ((!_installedOnly || store.installed(e) != null) &&
+            (_filter == 'all' ||
                 (_filter == 'ai' ? e.ai : e.games.containsKey(_filter))) &&
             (_query.isEmpty ||
                 '${e.name} ${e.author} ${e.id}'.toLowerCase().contains(
@@ -253,12 +379,13 @@ class _HomePageState extends State<HomePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _Header(
-                            count: s.engineCount(
-                              catalog.engines.length,
-                              installedCount,
-                            ),
+                            count:
+                                '${s.engineCount(catalog.engines.length, installedCount)}'
+                                '${installedCount > 0 ? ' · ${formatBytes(store.usedBytes(catalog))}' : ''}',
                             refreshing: _refreshing,
                             onRefresh: _refresh,
+                            theme: store.theme,
+                            onTheme: _cycleTheme,
                           ),
                           const SizedBox(height: 18),
                           if (EngineHost.supported)
@@ -277,7 +404,10 @@ class _HomePageState extends State<HomePage> {
                               },
                             )
                           else
-                            _PathCard(path: store.registryFile.path),
+                            _PathCard(
+                              path: store.registryFile.path,
+                              onOpen: () => _openFolder(store.root.path),
+                            ),
                           const SizedBox(height: 18),
                           TextField(
                             onChanged: (v) => setState(() => _query = v),
@@ -303,6 +433,16 @@ class _HomePageState extends State<HomePage> {
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: _FilterChip(
+                                    label: s.installed,
+                                    selected: _installedOnly,
+                                    onTap: () => setState(
+                                      () => _installedOnly = !_installedOnly,
+                                    ),
+                                  ),
+                                ),
                                 for (final g in [
                                   'all',
                                   if (catalog.engines.any((e) => e.ai)) 'ai',
@@ -353,6 +493,11 @@ class _HomePageState extends State<HomePage> {
                           onTest: () => _test(e),
                           onConnect: () => showConnectSheet(context, store, e),
                           onRemove: () => _remove(e),
+                          onCancel: () => setState(() => _cancel.add(e.id)),
+                          onBench: () => _bench(e),
+                          onSettings: EngineStore.hasHashOption(e)
+                              ? () => _settings(e)
+                              : null,
                         ),
                       ),
                     ),
@@ -372,11 +517,15 @@ class _Header extends StatelessWidget {
   final String count;
   final bool refreshing;
   final VoidCallback onRefresh;
+  final String theme;
+  final VoidCallback onTheme;
 
   const _Header({
     required this.count,
     required this.refreshing,
     required this.onRefresh,
+    required this.theme,
+    required this.onTheme,
   });
 
   @override
@@ -423,6 +572,15 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        IconButton(
+          tooltip: '${s.themeLabel}: ${s.themeName(theme)}',
+          onPressed: onTheme,
+          icon: Icon(switch (theme) {
+            'dark' => Icons.dark_mode_rounded,
+            'light' => Icons.light_mode_rounded,
+            _ => Icons.brightness_auto_rounded,
+          }, color: p.muted),
         ),
         IconButton(
           tooltip: s.refresh,
@@ -607,8 +765,9 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
 
 class _PathCard extends StatelessWidget {
   final String path;
+  final VoidCallback onOpen;
 
-  const _PathCard({required this.path});
+  const _PathCard({required this.path, required this.onOpen});
 
   @override
   Widget build(BuildContext context) {
@@ -635,6 +794,12 @@ class _PathCard extends StatelessWidget {
               fontSize: 12.5,
               color: p.text,
             ),
+          ),
+          const SizedBox(height: 6),
+          TextButton.icon(
+            onPressed: onOpen,
+            icon: const Icon(Icons.folder_open_rounded, size: 18),
+            label: Text(S.instance.openFolder),
           ),
         ],
       ),
@@ -694,6 +859,11 @@ class _EngineCard extends StatelessWidget {
   final VoidCallback onInstall;
   final VoidCallback onTest;
   final VoidCallback onRemove;
+  final VoidCallback onCancel;
+  final VoidCallback onBench;
+
+  /// Hash and Threads; null for engines without them.
+  final VoidCallback? onSettings;
 
   /// Opens the guide: how the engine starts and how a GUI talks to it.
   final VoidCallback? onConnect;
@@ -710,6 +880,9 @@ class _EngineCard extends StatelessWidget {
     required this.onInstall,
     required this.onTest,
     required this.onRemove,
+    required this.onCancel,
+    required this.onBench,
+    this.onSettings,
     this.onConnect,
   });
 
@@ -807,7 +980,7 @@ class _EngineCard extends StatelessWidget {
                     label: Text(s.connect),
                   ),
                 const Spacer(),
-                if (busy)
+                if (busy) ...[
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
@@ -816,8 +989,13 @@ class _EngineCard extends StatelessWidget {
                           : '${s.downloading} ${(progress! * 100).round()}%',
                       style: TextStyle(color: p.muted, fontSize: 13),
                     ),
-                  )
-                else if (!supported)
+                  ),
+                  IconButton(
+                    tooltip: s.cancel,
+                    onPressed: onCancel,
+                    icon: Icon(Icons.close_rounded, color: p.bad, size: 20),
+                  ),
+                ] else if (!supported)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
@@ -863,11 +1041,47 @@ class _EngineCard extends StatelessWidget {
                     label: Text(s.test),
                   ),
                   const SizedBox(width: 4),
-                  TextButton.icon(
-                    style: TextButton.styleFrom(foregroundColor: p.bad),
-                    onPressed: onRemove,
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                    label: Text(s.remove),
+                  PopupMenuButton<String>(
+                    tooltip: s.more,
+                    icon: Icon(Icons.more_vert_rounded, color: p.muted),
+                    onSelected: (v) => switch (v) {
+                      'bench' => onBench(),
+                      'settings' => onSettings?.call(),
+                      _ => onRemove(),
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'bench',
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.speed_rounded),
+                          title: Text(s.benchTitle),
+                        ),
+                      ),
+                      if (onSettings != null)
+                        PopupMenuItem(
+                          value: 'settings',
+                          child: ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.tune_rounded),
+                            title: Text(s.engineSettings),
+                          ),
+                        ),
+                      PopupMenuItem(
+                        value: 'remove',
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            Icons.delete_outline_rounded,
+                            color: p.bad,
+                          ),
+                          title: Text(s.remove, style: TextStyle(color: p.bad)),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ],
