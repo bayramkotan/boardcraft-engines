@@ -14,7 +14,7 @@ Chess · Shogi · Xiangqi · Go · Shatranj · Makruk · Mangala · Kalah · Owa
 ![Linux](https://img.shields.io/badge/Linux-x64-fcc624?style=flat-square&logo=linux&logoColor=black)
 ![Windows](https://img.shields.io/badge/Windows-x64-0078d4?style=flat-square&logo=windows&logoColor=white)
 
-[Download](#download) · [Engines](#the-engines) · [How it works](#how-it-works) · [Our own engines](#our-own-engines) · [Build](#building-from-source)
+[Screenshots](#screenshots) · [Download](#download) · [Engines](#the-engines) · [Other GUIs](#using-the-engines-in-other-guis) · [How it works](#how-it-works) · [Our own engines](#our-own-engines) · [Build](#building-from-source)
 
 </div>
 
@@ -37,6 +37,30 @@ it by itself** — no paths, no configuration.
 - **Gentle on your phone** — on Android the engine server asks before it
   starts, stops with one tap (in the app or the notification) and stops by
   itself after ten idle minutes.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/engines-home-dark.png" width="24%" alt="The engine catalogue">
+  <img src="docs/screenshots/engines-connect-dark.png" width="24%" alt="Connect: how Stockfish starts and talks">
+  <img src="docs/screenshots/engines-home-light.png" width="24%" alt="The catalogue in the light theme">
+  <img src="docs/screenshots/engines-connect-mancala.png" width="24%" alt="Connect: BoardCraft Mancala">
+</p>
+
+**In BoardCraft** — the engines installed here, playing and analysing:
+
+<p align="center">
+  <img src="docs/screenshots/boardcraft-home.png" width="19%" alt="BoardCraft">
+  <img src="docs/screenshots/boardcraft-shatranj.png" width="19%" alt="Shatranj">
+  <img src="docs/screenshots/boardcraft-mangala.png" width="19%" alt="Mangala">
+  <img src="docs/screenshots/boardcraft-xiangqi-iznik-light.png" width="19%" alt="Xiangqi, Iznik theme">
+</p>
+<p align="center">
+  <img src="docs/screenshots/boardcraft-shogi-sideways.png" width="58%" alt="Shogi with the screen turned sideways">
+</p>
+
+<sub>The screenshots are taken by the apps themselves on GitHub Actions (the
+Screenshots workflows), so they always show the current versions.</sub>
 
 ## Download
 
@@ -83,6 +107,72 @@ Every release carries `builds.json` (the files that really built — the app
 only offers those) and `sources.txt` (the commit each engine came from).
 Engines whose licence does not allow redistribution are never put in the
 releases; the catalogue points to their authors' own downloads.
+
+## Using the engines in other GUIs
+
+Every engine is an ordinary console program: any GUI that speaks its
+protocol can use it. In the app, **Connect** on an engine's card shows its
+exact path, command line, options and a first session, with copy buttons.
+
+**1. Find the program**
+
+| System | Path |
+|---|---|
+| Linux | `~/.local/share/boardcraft-engines/engines/<id>/<id>` |
+| Windows | `%APPDATA%\boardcraft-engines\engines\<id>\<id>.exe` |
+| macOS | no builds yet — the engines build from their sources with `make` |
+| Android | run by the engine server (below) |
+
+`registry.json` next to the `engines` folder lists every installed engine
+with its path, protocol, options and arguments.
+
+**2. Try it in a terminal**
+
+```console
+$ ~/.local/share/boardcraft-engines/engines/stockfish/stockfish
+uci
+id name Stockfish 19
+uciok
+position startpos moves e2e4
+go movetime 1000
+info depth 21 score cp -27 ... pv c7c5 g1f3
+bestmove c7c5
+```
+
+```powershell
+PS> & "$env:APPDATA\boardcraft-engines\engines\stockfish\stockfish.exe"
+```
+
+**3. Add it to your GUI** — new engine, choose the program, pick the
+protocol, add the arguments and options the app shows:
+
+| Protocol | Games | GUIs |
+|---|---|---|
+| UCI | chess | [Arena](http://www.playwitharena.de), [Cute Chess](https://github.com/cutechess/cutechess), [BanksiaGUI](https://banksiagui.com), [Lucas Chess](https://lucaschess.pythonanywhere.com), [En Croissant](https://encroissant.org), [Nibbler](https://github.com/rooklift/nibbler), [Scid vs. PC](https://scidvspc.sourceforge.net) |
+| UCI + `UCI_Variant` | shatranj, makruk, xiangqi | [Cute Chess](https://github.com/cutechess/cutechess) (variants), [PyChess](https://pychess.github.io) |
+| UCI (Pikafish) | xiangqi | [VinXiangQi](https://github.com/bupticybee/VinXiangQi) |
+| USI | shogi | [Shogidokoro](http://shogidokoro.starfree.jp), [ShogiGUI](http://shogigui.siganus.com), [Electron Shogi](https://github.com/sunfish-shogi/electron-shogi) |
+| GTP | go | [Sabaki](https://sabaki.yichuanshen.de), [Lizzie](https://github.com/featurecat/lizzie), [KaTrain](https://github.com/sanderland/katrain) |
+
+Options matter: Fairy-Stockfish needs `UCI_Variant` (`shogi`, `xiangqi`,
+`shatranj`, `makruk`), Pikafish its `EvalFile`, KataGo its arguments
+`gtp -model … -config …` — all shown under **Connect** and in
+`registry.json`.
+
+**On Android** only the app that downloaded a program may run it, so the
+engine server does: connect to `127.0.0.1:47811` on the same device and
+send `run <id>`; after `ok` the connection *is* the engine. From Termux:
+
+```console
+$ nc 127.0.0.1 47811
+run stockfish
+ok
+uci
+...
+```
+
+`list` returns `registry.json`. Any Android GUI can do the same over a
+socket — BoardCraft does exactly this.
 
 ## How it works
 

@@ -1,0 +1,54 @@
+name: Screenshots
+
+# README screenshots: the Linux build runs under a virtual screen with
+# BCE_SCREENSHOTS set, draws itself in a phone-sized frame, shows the
+# catalogue and the Connect guide in the dark and the light theme and saves
+# them as PNG files; they come out as the artifact "screenshots" (the
+# command block puts them in docs/screenshots). Started by hand or by a
+# command block:
+#   gh workflow run screenshots.yml --ref main -f version=vX.Y.Z
+run-name: "${{ inputs.version }}: Screenshots"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The current version, e.g. v0.0.8'
+        required: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Linux build tools and a virtual screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb libgl1-mesa-dri fonts-noto-core
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Existing files are kept; only a missing Linux project is made.
+      - run: flutter create --platforms=linux --org com.bayramkotan --project-name boardcraft_engines .
+
+      - run: flutter pub get
+
+      - name: Build Linux app
+        run: flutter build linux --release
+
+      - name: Take the screenshots
+        run: |
+          mkdir -p shots
+          BCE_SCREENSHOTS="$PWD/shots" xvfb-run -a -s "-screen 0 1600x1000x24" \
+            timeout 120 build/linux/x64/release/bundle/boardcraft_engines || true
+          ls -la shots
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: screenshots
+          path: shots/*.png

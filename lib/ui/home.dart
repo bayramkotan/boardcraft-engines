@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import '../catalog.dart';
 import '../host.dart';
 import '../store.dart';
+import '../screenshots.dart';
+import 'connect_sheet.dart';
 import 'palette.dart';
 import 'strings.dart';
 
@@ -207,6 +209,13 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final catalog = _catalog, store = _store;
+    if (catalog != null && store != null) {
+      // The screenshot mode opens a guide by itself.
+      openConnectFor = (id) {
+        final e = catalog.engines.where((x) => x.id == id).firstOrNull;
+        if (e != null && mounted) showConnectSheet(context, store, e);
+      };
+    }
     if (catalog == null || store == null) {
       return Scaffold(
         body: Center(child: CircularProgressIndicator(color: p.accent)),
@@ -342,6 +351,7 @@ class _HomePageState extends State<HomePage> {
                           noteOk: _noteOk[e.id] ?? true,
                           onInstall: () => _install(e),
                           onTest: () => _test(e),
+                          onConnect: () => showConnectSheet(context, store, e),
                           onRemove: () => _remove(e),
                         ),
                       ),
@@ -685,6 +695,9 @@ class _EngineCard extends StatelessWidget {
   final VoidCallback onTest;
   final VoidCallback onRemove;
 
+  /// Opens the guide: how the engine starts and how a GUI talks to it.
+  final VoidCallback? onConnect;
+
   const _EngineCard({
     required this.entry,
     required this.installed,
@@ -697,6 +710,7 @@ class _EngineCard extends StatelessWidget {
     required this.onInstall,
     required this.onTest,
     required this.onRemove,
+    this.onConnect,
   });
 
   @override
@@ -786,6 +800,12 @@ class _EngineCard extends StatelessWidget {
               children: [
                 if (entry.source.isNotEmpty)
                   _LinkButton(label: s.source, url: entry.source),
+                if (onConnect != null)
+                  TextButton.icon(
+                    onPressed: onConnect,
+                    icon: const Icon(Icons.cable_rounded, size: 18),
+                    label: Text(s.connect),
+                  ),
                 const Spacer(),
                 if (busy)
                   Padding(
