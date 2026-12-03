@@ -332,6 +332,7 @@ class _HomePageState extends State<HomePage> {
                         child: _EngineCard(
                           entry: e,
                           installed: store.installed(e),
+                          updatable: store.updateAvailable(e),
                           supported:
                               platformKey != null &&
                               catalog.available(e, platformKey!),
@@ -672,6 +673,9 @@ class _FilterChip extends StatelessWidget {
 class _EngineCard extends StatelessWidget {
   final EngineEntry entry;
   final InstalledEngine? installed;
+
+  /// A newer build is in the catalogue.
+  final bool updatable;
   final bool supported;
   final bool busy;
   final double? progress;
@@ -684,6 +688,7 @@ class _EngineCard extends StatelessWidget {
   const _EngineCard({
     required this.entry,
     required this.installed,
+    this.updatable = false,
     required this.supported,
     required this.busy,
     required this.progress,
@@ -728,7 +733,9 @@ class _EngineCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (inst != null)
+                    if (inst != null && updatable)
+                      _Tag(s.updateReady, colour: p.accent)
+                    else if (inst != null)
                       _Tag(
                         '${s.installed} · ${formatBytes(inst.bytes)}',
                         colour: p.good,
@@ -812,6 +819,24 @@ class _EngineCard extends StatelessWidget {
                     ),
                   )
                 else ...[
+                  if (updatable) ...[
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: p.accent,
+                        foregroundColor: p.onAccent,
+                      ),
+                      onPressed: onInstall,
+                      icon: const Icon(
+                        Icons.system_update_alt_rounded,
+                        size: 18,
+                      ),
+                      label: Text(
+                        s.update,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
                   TextButton.icon(
                     onPressed: onTest,
                     icon: const Icon(Icons.bolt_rounded, size: 18),

@@ -20,7 +20,13 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "stop" -> {
-                        stopService(intent)
+                        // The service's own stop: closes the port, ends the
+                        // engines and removes the notification.
+                        try {
+                            startService(Intent(intent).setAction(EngineHostService.ACTION_STOP))
+                        } catch (e: Exception) {
+                            stopService(intent)
+                        }
                         result.success(null)
                     }
                     else -> result.notImplemented()

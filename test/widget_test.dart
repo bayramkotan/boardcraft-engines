@@ -26,6 +26,7 @@ void main() {
       'ucci',
       'gtp',
       'hub',
+      'uciMancala',
     };
     expect(catalog.engines, isNotEmpty);
     final ids = <String>{};
@@ -90,5 +91,28 @@ void main() {
         }
       }
     }
+  });
+
+  test('BoardCraft\'s own engines are built here for every platform', () {
+    final c = Catalog.parse(File('catalog.json').readAsStringSync());
+    final script = File('native/build_engines.sh').readAsStringSync();
+    for (final (id, src, game) in const [
+      ('bc-mancala', 'mancala', 'mangala'),
+      ('bc-shatranj', 'shatranj', 'shatranj'),
+    ]) {
+      final e = c.engines.firstWhere((x) => x.id == id);
+      expect(e.files.length, equals(4), reason: id);
+      expect(e.build, isNotEmpty, reason: id);
+      expect(e.games.keys, contains(game));
+      expect(File('native/bcengines/$src.c').existsSync(), isTrue);
+      expect(script.contains('"$id $src"'), isTrue, reason: id);
+    }
+    expect(
+      c.engines
+          .firstWhere((x) => x.id == 'bc-mancala')
+          .games['mangala']!
+          .protocol,
+      equals('uciMancala'),
+    );
   });
 }

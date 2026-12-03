@@ -20,7 +20,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'catalog.dart';
 
-const String appVersion = '0.0.6';
+const String appVersion = '0.0.8';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.
@@ -107,6 +107,21 @@ class EngineStore {
   File exeOf(EngineEntry e) =>
       File('${engineDir(e.id).path}$_sep${_exeName(e)}');
 
+  /// The build stamp of the installed program (see EngineEntry.build).
+  File _buildStamp(EngineEntry e) =>
+      File('${engineDir(e.id).path}${_sep}build.txt');
+
+  /// A newer build of installed [e] is in the catalogue. Programs
+  /// installed before stamps existed count as old.
+  bool updateAvailable(EngineEntry e) {
+    if (e.build.isEmpty || installed(e) == null) return false;
+    try {
+      return _buildStamp(e).readAsStringSync().trim() != e.build;
+    } catch (_) {
+      return true;
+    }
+  }
+
   File dataOf(EngineEntry e, String name) =>
       File('${engineDir(e.id).path}$_sep$name');
 
@@ -160,6 +175,7 @@ class EngineStore {
       if (!Platform.isWindows) {
         await Process.run('chmod', ['755', exeOf(e).path]);
       }
+      if (e.build.isNotEmpty) _buildStamp(e).writeAsStringSync(e.build);
     } catch (_) {
       try {
         dir.deleteSync(recursive: true);

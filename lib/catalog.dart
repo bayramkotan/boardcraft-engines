@@ -55,6 +55,10 @@ class EngineEntry {
   /// (KataGo: gtp -model {data:model} -config {data:cfg}).
   final List<String> args;
 
+  /// Build stamp of the hosted program ("1.0"); when the catalogue's
+  /// stamp differs from the installed one, the engine can be updated.
+  final String build;
+
   const EngineEntry({
     required this.id,
     required this.name,
@@ -70,6 +74,7 @@ class EngineEntry {
     required this.data,
     this.ai = false,
     this.args = const [],
+    this.build = '',
   });
 
   factory EngineEntry.fromJson(Map<String, dynamic> j) {
@@ -97,6 +102,7 @@ class EngineEntry {
       data: strings(j['data']),
       ai: j['ai'] == true,
       args: [for (final a in (j['args'] as List?) ?? const []) '$a'],
+      build: (j['build'] as String?) ?? '',
     );
   }
 

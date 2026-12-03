@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -32,7 +32,7 @@
       "kind": "open",
       "homepage": "https://fairy-stockfish.github.io",
       "source": "https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14",
-      "about_tr": "Satranç varyantları için Stockfish: shogi, xiangqi, şatranç ve makruk oynar (büyük tahta sürümü).",
+      "about_tr": "Satranç varyantları için Stockfish: shogi, xiangqi, İslam satrancı ve makruk oynar (büyük tahta sürümü).",
       "about_en": "Stockfish for chess variants: plays shogi, xiangqi, shatranj and makruk (large board build).",
       "games": {
         "shogi": {
@@ -56,6 +56,55 @@
         "android-x64": "fairy-stockfish-android-x64",
         "linux-x64": "fairy-stockfish-linux-x64",
         "windows-x64": "fairy-stockfish-windows-x64.exe"
+      }
+    },
+    {
+      "id": "bc-mancala",
+      "name": "BoardCraft Mancala",
+      "author": "Bayram Kotan",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "build": "1.0",
+      "homepage": "https://github.com/bayramkotan/boardcraft-engines",
+      "source": "https://github.com/bayramkotan/boardcraft-engines/tree/main/native/bcengines",
+      "about_tr": "BoardCraft'ın kendi mangala motoru: Türk mangalası, Kalah ve Oware. Tekrar oynama hamlelerini ve oyun sonunu sonuna kadar okur; az taş kalınca sonucu kesin bulur.",
+      "about_en": "BoardCraft's own mancala engine: Turkish mangala, Kalah and Oware. Reads extra turns and the endgame to the end, and solves positions with few stones left.",
+      "games": {
+        "mangala": {
+          "protocol": "uciMancala"
+        }
+      },
+      "files": {
+        "android-arm64": "bc-mancala-android-arm64",
+        "android-x64": "bc-mancala-android-x64",
+        "linux-x64": "bc-mancala-linux-x64",
+        "windows-x64": "bc-mancala-windows-x64.exe"
+      }
+    },
+    {
+      "id": "bc-shatranj",
+      "name": "BoardCraft Shatranj",
+      "author": "Bayram Kotan",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "build": "1.0",
+      "homepage": "https://github.com/bayramkotan/boardcraft-engines",
+      "source": "https://github.com/bayramkotan/boardcraft-engines/tree/main/native/bcengines",
+      "about_tr": "BoardCraft'ın kendi İslam satrancı ve makruk motoru: çıplak şah kuralını, makruk sayma kurallarını bilir; Fairy-Stockfish'ten küçük ve hafif.",
+      "about_en": "BoardCraft's own shatranj and makruk engine: knows the bare king rule and the makruk counting rules; small and light next to Fairy-Stockfish.",
+      "games": {
+        "shatranj": {
+          "protocol": "uciFairy",
+          "options": {
+            "UCI_Variant": "shatranj"
+          }
+        }
+      },
+      "files": {
+        "android-arm64": "bc-shatranj-android-arm64",
+        "android-x64": "bc-shatranj-android-x64",
+        "linux-x64": "bc-shatranj-linux-x64",
+        "windows-x64": "bc-shatranj-windows-x64.exe"
       }
     },
     {

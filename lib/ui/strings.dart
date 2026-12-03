@@ -27,12 +27,14 @@ class S {
     'tr-draughts' => _t('Turkish draughts', 'Türk daması'),
     'intl-draughts' => _t('International draughts', 'Uluslararası dama'),
     'checkers' => 'Checkers',
-    'shatranj' => _t('Shatranj', 'Şatranç'),
+    'shatranj' => _t('Shatranj', 'İslam Satrancı'),
     'mangala' => 'Mangala',
     _ => id,
   };
   String get install => _t('Install', 'İndir');
   String get remove => _t('Remove', 'Kaldır');
+  String get update => _t('Update', 'Güncelle');
+  String get updateReady => _t('Update available', 'Güncelleme var');
   String get test => _t('Test', 'Dene');
   String get installed => _t('Installed', 'Kurulu');
   String get notForDevice =>

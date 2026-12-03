@@ -2,7 +2,7 @@ name: boardcraft_engines
 description: "BoardCraft Engines - downloads chess, shogi, xiangqi, go and draughts engines and runs them for BoardCraft."
 publish_to: 'none'
 
-version: 0.0.6+6
+version: 0.0.8+8
 
 environment:
   sdk: ">=3.5.0 <4.0.0"

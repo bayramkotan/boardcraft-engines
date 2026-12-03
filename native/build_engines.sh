@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds the open source engines BoardCraft Engines hosts in its releases,
-# from their unmodified official sources:
+# Builds the engines BoardCraft Engines hosts in its releases: its own
+# (native/bcengines: BoardCraft Mancala, BoardCraft Shatranj) and the open
+# source ones from their unmodified official sources:
 #   Stockfish 19        official-stockfish/Stockfish        tag sf_19
 #   Fairy-Stockfish 14  fairy-stockfish/Fairy-Stockfish     tag fairy_sf_14 (largeboards)
 #   Pikafish            official-pikafish/Pikafish          master at build time, with
@@ -102,6 +103,45 @@ build() { # engine platform make-args...
     SUMMARY+=("| $engine | $platform | failed |")
   fi
 }
+
+# ---------------------------------------------------------------------------
+# BoardCraft's own engines, from this repository (native/bcengines, GPL-3):
+# BoardCraft Mancala (mangala, kalah, oware) and BoardCraft Shatranj
+# (shatranj, makruk). Small C programs: built fresh every time, never taken
+# from the cache, for all four platforms.
+# ---------------------------------------------------------------------------
+HERE="$(cd "$(dirname "$0")" && pwd)"
+MINGW_CC="$(command -v x86_64-w64-mingw32-gcc-posix || command -v x86_64-w64-mingw32-gcc || true)"
+build_own() { # engine source platform
+  local engine="$1" src="$HERE/bcengines/$2.c" platform="$3" ext="" cc="" strip_cmd="strip"
+  case "$platform" in
+    android-arm64) cc="$NDK_BIN/aarch64-linux-android29-clang"; strip_cmd="$NDK_BIN/llvm-strip" ;;
+    android-x64) cc="$NDK_BIN/x86_64-linux-android29-clang"; strip_cmd="$NDK_BIN/llvm-strip" ;;
+    linux-x64) cc="gcc -static" ;;
+    windows-x64) cc="$MINGW_CC -static"; ext=".exe"; strip_cmd="x86_64-w64-mingw32-strip" ;;
+  esac
+  local asset="$OUT/$engine-$platform$ext"
+  rm -f "$asset"
+  echo "::group::$engine $platform"
+  # shellcheck disable=SC2086
+  if [ -n "${cc%% *}" ] && command -v "${cc%% *}" >/dev/null &&
+     $cc -O2 -std=gnu11 -pthread -o "$asset" "$src" -lm; then
+    $strip_cmd "$asset" 2>/dev/null || true
+    chmod 755 "$asset"
+    SUMMARY+=("| $engine | $platform | $(du -h "$asset" | cut -f1) |")
+  else
+    rm -f "$asset"
+    echo "::warning::$engine for $platform failed to build"
+    SUMMARY+=("| $engine | $platform | failed |")
+  fi
+  echo "::endgroup::"
+}
+for own in "bc-mancala mancala" "bc-shatranj shatranj"; do
+  read -r engine src <<<"$own"
+  for platform in android-arm64 android-x64 linux-x64 windows-x64; do
+    build_own "$engine" "$src" "$platform"
+  done
+done
 
 for engine in stockfish fairy-stockfish pikafish; do
   if [ -d "$NDK_BIN" ]; then

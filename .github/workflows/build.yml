@@ -31,7 +31,7 @@ jobs:
       - uses: actions/cache@v5
         with:
           path: out
-          key: engines-${{ hashFiles('native/build_engines.sh') }}
+          key: engines-${{ hashFiles('native/**') }}
 
       - name: Build tools (MinGW-w64 for Windows, clang, meson + Eigen for Lc0)
         run: |
@@ -80,8 +80,13 @@ jobs:
           fi
           keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -m1 SHA256 || true
 
+      # The Android project is in the repository; if a file of the
+      # template is missing it is made again (existing files, the icons
+      # among them, are kept).
       - name: Android project
-        run: python3 tool/setup_android.py
+        run: |
+          flutter create --platforms=android --org com.bayramkotan --project-name boardcraft_engines . >/dev/null
+          python3 tool/setup_android.py
 
       - run: flutter pub get
       - run: flutter test
@@ -112,6 +117,8 @@ jobs:
           channel: stable
           cache: true
 
+      - run: flutter create --platforms=linux --org com.bayramkotan --project-name boardcraft_engines . >/dev/null
+
       - run: flutter pub get
 
       - name: Build Linux app
@@ -134,6 +141,8 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - run: flutter create --platforms=windows --org com.bayramkotan --project-name boardcraft_engines .
 
       - run: flutter pub get
 

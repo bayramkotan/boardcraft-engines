@@ -1,44 +1,219 @@
+<div align="center">
+
+<img src="tool/icon_1024.png" width="148" alt="BoardCraft Engines">
+
 # BoardCraft Engines
 
-Downloads chess, shogi, xiangqi, go and draughts engines and runs them for
-[BoardCraft](https://bayramkotan.com). Install an engine here and BoardCraft
-finds it by itself.
+**Strong game engines, one tap away, for [BoardCraft](https://bayramkotan.com).**
 
-- **Android**: the app's engine server runs the installed engines; BoardCraft
-  talks to it on `127.0.0.1:47811` (`list`, `run <id>`).
-- **Linux / Windows**: BoardCraft reads the list of installed engines from
-  `registry.json` in `~/.local/share/boardcraft-engines/` or
-  `%APPDATA%\boardcraft-engines\` and starts them itself.
+Chess · Shogi · Xiangqi · Go · Shatranj · Makruk · Mangala · Kalah · Oware
 
-The engines in the releases are built from their official sources without
-changes by `native/build_engines.sh`:
+[![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-2f6b52?style=flat-square)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/bayramkotan/boardcraft-engines?style=flat-square&color=c9a227&label=release)](https://github.com/bayramkotan/boardcraft-engines/releases/latest)
+![Android](https://img.shields.io/badge/Android-arm64%20%7C%20x64-3ddc84?style=flat-square&logo=android&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-x64-fcc624?style=flat-square&logo=linux&logoColor=black)
+![Windows](https://img.shields.io/badge/Windows-x64-0078d4?style=flat-square&logo=windows&logoColor=white)
 
-| Engine | Games | Licence | Source |
-|---|---|---|---|
-| Stockfish 19 | chess | GPL-3.0 | https://github.com/official-stockfish/Stockfish/tree/sf_19 |
-| Fairy-Stockfish 14 | shogi, xiangqi | GPL-3.0 | https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14 |
-| Pikafish | xiangqi | GPL-3.0 (network: no commercial use) | https://github.com/official-pikafish/Pikafish |
-| RubiChess | chess | GPL-3.0 | https://github.com/Matthies/RubiChess |
-| Berserk | chess | GPL-3.0 | https://github.com/jhonnold/berserk |
-| Ethereal | chess | GPL-3.0 | https://github.com/AndyGrant/Ethereal |
-| Obsidian | chess | GPL-3.0 | https://github.com/gab8192/Obsidian |
-| Stormphrax | chess | GPL-3.0 | https://github.com/Ciekce/Stormphrax |
-| Koivisto | chess | GPL-3.0 | https://github.com/Luecx/Koivisto |
-| Caissa | chess | MIT | https://github.com/Witek902/Caissa |
-| Leela Chess Zero (CPU, T1 network) | chess | GPL-3.0 | https://github.com/LeelaChessZero/lc0 |
-| Maia 1100 / 1500 / 1900 (on Lc0) | chess | GPL-3.0 | https://github.com/CSSLab/maia-chess |
+[Download](#download) · [Engines](#the-engines) · [How it works](#how-it-works) · [Our own engines](#our-own-engines) · [Build](#building-from-source)
 
-Stockfish, Fairy-Stockfish and Pikafish are built for Android, Linux and
-Windows; the newer engines for Linux and Windows (Lc0 and Maia for Linux
-for now). Each release carries `builds.json`, the list of files that really
-built, and `sources.txt`, the commit each engine was built from; the app
-only offers what is in `builds.json`.
+</div>
 
+---
+
+BoardCraft Engines is a small, open companion app. It downloads the best
+open-source engines for every game BoardCraft plays, keeps them up to date
+and runs them for BoardCraft. **Install an engine here and BoardCraft finds
+it by itself** — no paths, no configuration.
+
+- **Curated catalogue** — 18 engines, each with its author, licence and a
+  link to the exact source it was built from.
+- **Built here, from official sources** — every program in the releases is
+  compiled by this repository's GitHub Actions from the unmodified upstream
+  code, for Android, Linux and Windows.
+- **Our own engines** — BoardCraft Mancala and BoardCraft Shatranj, written
+  for games no other open engine covers well.
+- **Updates** — when a newer build is published, the engine's card shows
+  *Update*.
+- **Gentle on your phone** — on Android the engine server asks before it
+  starts, stops with one tap (in the app or the notification) and stops by
+  itself after ten idle minutes.
+
+## Download
+
+Get the latest build from
+[**Releases**](https://github.com/bayramkotan/boardcraft-engines/releases/latest):
+
+| Platform | File |
+|---|---|
+| Android (arm64, x64) | `boardcraft-engines-vX.Y.Z.apk` |
+| Linux x64 | `boardcraft-engines-vX.Y.Z-linux-x64.tar.gz` |
+| Windows x64 | `boardcraft-engines-vX.Y.Z-windows-x64.zip` |
+
+> **Android:** the app targets API level 28 on purpose — newer targets may
+> not run programs an app downloads (Termux works the same way). That is why
+> it is published here, and later on F-Droid, rather than on Google Play.
+
+## The engines
+
+| Game | Engine | Licence | Android | Linux | Windows |
+|---|---|---|:-:|:-:|:-:|
+| **Chess** | [Stockfish 19](https://github.com/official-stockfish/Stockfish/tree/sf_19) | GPL-3.0 | ✅ | ✅ | ✅ |
+| | [RubiChess](https://github.com/Matthies/RubiChess) | GPL-3.0 | ✅ | ✅ | ✅ |
+| | [Berserk](https://github.com/jhonnold/berserk) | GPL-3.0 | ✅ | ✅ | ✅ |
+| | [Caissa](https://github.com/Witek902/Caissa) | MIT | ✅ | ✅ | ✅ |
+| | [Ethereal](https://github.com/AndyGrant/Ethereal) | GPL-3.0 | | ✅ | ✅ |
+| | [Obsidian](https://github.com/gab8192/Obsidian) | GPL-3.0 | | ✅ | ✅ |
+| | [Stormphrax](https://github.com/Ciekce/Stormphrax) | GPL-3.0 | | ✅ | ✅ |
+| | [Koivisto](https://github.com/Luecx/Koivisto) | GPL-3.0 | | ✅ | ✅ |
+| | [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (CPU, T1 network) 🧠 | GPL-3.0 | | ✅ | |
+| | [Maia 1100 / 1500 / 1900](https://github.com/CSSLab/maia-chess) — plays like a human 🧠 | GPL-3.0 | | ✅ | |
+| **Shogi** | [Fairy-Stockfish 14](https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14) | GPL-3.0 | ✅ | ✅ | ✅ |
+| **Xiangqi** | [Pikafish](https://github.com/official-pikafish/Pikafish) | GPL-3.0 ¹ | ✅ | ✅ | ✅ |
+| | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
+| **Shatranj · Makruk** | [BoardCraft Shatranj](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
+| | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
+| **Mangala · Kalah · Oware** | [BoardCraft Mancala](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
+| **Go** | [KataGo](https://github.com/lightvector/KataGo) (CPU, b6 network) 🧠 | MIT | | ✅ | |
+| | [GNU Go 3.8](https://www.gnu.org/software/gnugo/) | GPL-3.0 | | ✅ | |
+
+🧠 a neural network that learned by itself · ¹ Pikafish's network has its
+own licence and forbids commercial use.
+
+Every release carries `builds.json` (the files that really built — the app
+only offers those) and `sources.txt` (the commit each engine came from).
 Engines whose licence does not allow redistribution are never put in the
 releases; the catalogue points to their authors' own downloads.
 
-The Android app targets API level 28 on purpose: newer targets cannot run
-programs an app downloads. It is published here (and later on F-Droid),
-not on Google Play.
+## How it works
 
-Licence: GPL-3.0 (see LICENSE).
+```mermaid
+flowchart LR
+    C[catalog.json] -->|engines, games, licences| A[BoardCraft Engines]
+    R[GitHub Releases] -->|programs and networks| A
+    A -->|registry.json| D[BoardCraft on Linux / Windows]
+    A -->|engine server 127.0.0.1:47811| M[BoardCraft on Android]
+```
+
+**Linux and Windows.** The app writes `registry.json` — the installed
+engines, their games, protocols and options — and BoardCraft starts the
+programs itself:
+
+| System | Folder |
+|---|---|
+| Linux | `$XDG_DATA_HOME/boardcraft-engines/` or `~/.local/share/boardcraft-engines/` |
+| Windows | `%APPDATA%\boardcraft-engines\` |
+
+**Android.** Only the app that downloaded a program may run it, so
+BoardCraft Engines runs a small foreground service on `127.0.0.1:47811`
+(this device only). A client sends one line:
+
+| Command | Answer |
+|---|---|
+| `list` | `registry.json`, then the connection closes |
+| `run <id>` | `ok`, then the engine's input and output are joined to the connection until either side closes |
+
+BoardCraft starts the service when it needs an engine; you can stop it at
+any time.
+
+### Protocols
+
+| Id | Games | Speaks |
+|---|---|---|
+| `uci` | chess | UCI |
+| `usi` | shogi | USI (SFEN positions) |
+| `uciXiangqi` | xiangqi | UCI with Pikafish's ranks 0–9 |
+| `uciFairy` | xiangqi, shatranj, makruk | UCI with `UCI_Variant` (Fairy-Stockfish, BoardCraft Shatranj) |
+| `uciMancala` | mangala, kalah, oware | BoardCraft Mancala's UCI style protocol (below) |
+| `gtp` | go | GTP (KataGo, GNU Go) |
+
+## Our own engines
+
+Small, fast C programs in [`native/bcengines`](native/bcengines), with the
+same rules as BoardCraft and checked against them move by move on thousands
+of random positions.
+
+### BoardCraft Mancala
+
+Turkish **mangala** (Turkish Intelligence and Mind Games Federation rules),
+**Kalah** (6 pits, 4 stones) and **Oware / Awale** (Abapa rules).
+Iterative-deepening alpha-beta with principal variation search, a hash
+table and history ordering; extra turns are read as the same side moving
+again, and positions near the end are solved exactly.
+
+```text
+uci
+setoption name UCI_Variant value oware      # mangala | kalah | oware
+setoption name MultiPV value 3              # 1-6
+setoption name Skill Level value 20         # 0-20
+position fen 4,4,4,4,4,4,0,4,4,4,4,4,4,0 w 0 moves 3 6
+go movetime 1000
+info depth 14 multipv 1 score cp 156 nodes 2862390 pv 6 1 4 6 ...
+bestmove 6
+```
+
+- **Position:** 14 counts — the first player's pits from his left (0–5),
+  his store (6), the second player's pits from his left (7–12), his store
+  (13) — then `w`/`b` and the plies since the last capture.
+- **Moves:** the pit number 1–6, counted from the mover's left.
+- **Scores:** centi-stones for the side to move; `score mate n` is a won
+  (negative: lost) game.
+
+### BoardCraft Shatranj
+
+**Shatranj** (the chess of the Islamic world) and **makruk** (Thai chess)
+over UCI, with Fairy-Stockfish's FEN letters — shatranj `K Q(firzan)
+B(alfil) N R P`, makruk `K M(met) S(khon) N R P`. It knows the bare-king
+rule, stalemate as a win in shatranj and a draw in makruk, the 70-move rule
+and makruk's counting rules. PVS with a hash table, quiescence, null move,
+late move reductions, killer and history moves and check extensions.
+
+Both engines also answer `d` (show the board), `moves` (legal moves) and
+`perft <n>`.
+
+## Building from source
+
+The app is Flutter:
+
+```bash
+flutter pub get
+flutter test
+flutter build linux --release      # or: windows, apk
+```
+
+For Android, after `flutter create`, run `python3 tool/setup_android.py`
+(service, permissions, API level 28).
+
+The engines are built by [`native/build_engines.sh`](native/build_engines.sh)
+— Android NDK, gcc and MinGW-w64 — the same script the release workflow
+runs:
+
+```bash
+bash native/build_engines.sh out    # every engine it can build lands in out/
+```
+
+Our own engines need nothing but a C compiler:
+
+```bash
+gcc -O2 -pthread -o bc-mancala  native/bcengines/mancala.c
+gcc -O2 -pthread -o bc-shatranj native/bcengines/shatranj.c
+```
+
+### Adding an engine
+
+Engines come from [`catalog.json`](catalog.json); the app fetches the newest
+copy from this repository, so an engine can be added without a new app
+version. An entry gives the id, name, author, licence, source, the games it
+plays with their protocol and options, the release file of each platform,
+optional data files (networks) and command line arguments, and a `build`
+stamp that turns on the *Update* button when it changes.
+
+## Licence
+
+BoardCraft Engines and its own engines are free software under the
+[GNU General Public License v3.0](LICENSE). Every engine in the releases
+keeps its own licence, shown in the app and in the table above; their
+sources are linked there and in each release's `sources.txt`.
+
+<div align="center">
+<sub>Made for <a href="https://bayramkotan.com">BoardCraft</a> by Bayram Kotan</sub>
+</div>

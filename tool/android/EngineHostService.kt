@@ -32,7 +32,9 @@ import java.util.concurrent.TimeUnit
  * startForegroundService and the component
  * com.bayramkotan.boardcraft_engines/.EngineHostService.
  * The notification has a Stop button (action STOP); a stopped or killed
- * server does not start again by itself.
+ * server does not start again by itself. Stopping also ends the engines
+ * that are running. With no engine running for IDLE_MINUTES the server
+ * stops by itself (BoardCraft starts it again when it needs an engine).
  */
 class EngineHostService : Service() {
     companion object {
@@ -40,10 +42,20 @@ class EngineHostService : Service() {
         private const val CHANNEL = "engine_server"
         private const val NOTIFICATION = 1
         const val ACTION_STOP = "com.bayramkotan.boardcraft_engines.STOP"
+        private const val IDLE_MINUTES = 10L
     }
 
     private var server: ServerSocket? = null
     private val pool = Executors.newCachedThreadPool()
+
+    /** Connections and engine processes now open (closed on stop). */
+    private val clients = java.util.Collections.synchronizedSet(mutableSetOf<Socket>())
+    private val processes = java.util.Collections.synchronizedSet(mutableSetOf<Process>())
+
+    /** When the last engine ended (or the server started). */
+    @Volatile private var lastActive = System.currentTimeMillis()
+    private val idle = Executors.newSingleThreadScheduledExecutor()
+    private var idleWatch: java.util.concurrent.ScheduledFuture<*>? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -54,6 +66,15 @@ class EngineHostService : Service() {
         }
         startForeground(NOTIFICATION, notification())
         if (server == null) startServer()
+        lastActive = System.currentTimeMillis()
+        if (idleWatch == null) {
+            idleWatch = idle.scheduleAtFixedRate({
+                val quiet = System.currentTimeMillis() - lastActive
+                if (processes.isEmpty() && quiet > TimeUnit.MINUTES.toMillis(IDLE_MINUTES)) {
+                    android.os.Handler(mainLooper).post { shutDown() }
+                }
+            }, 1, 1, TimeUnit.MINUTES)
+        }
         return START_NOT_STICKY
     }
 
@@ -61,6 +82,9 @@ class EngineHostService : Service() {
     private fun shutDown() {
         try { server?.close() } catch (ignored: IOException) {}
         server = null
+        endAll()
+        idleWatch?.cancel(false)
+        idleWatch = null
         if (Build.VERSION.SDK_INT >= 24) {
             stopForeground(STOP_FOREGROUND_REMOVE)
         } else {
@@ -140,7 +164,20 @@ class EngineHostService : Service() {
         }
     }
 
+    /** Ends every running engine and closes every connection. */
+    private fun endAll() {
+        synchronized(processes) {
+            for (p in processes) p.destroyForcibly()
+            processes.clear()
+        }
+        synchronized(clients) {
+            for (c in clients) try { c.close() } catch (ignored: IOException) {}
+            clients.clear()
+        }
+    }
+
     private fun handle(client: Socket) {
+        clients.add(client)
         try {
             client.use { c ->
                 val input = BufferedReader(InputStreamReader(c.getInputStream(), Charsets.UTF_8))
@@ -161,6 +198,8 @@ class EngineHostService : Service() {
                 }
             }
         } catch (ignored: Exception) {
+        } finally {
+            clients.remove(client)
         }
     }
 
@@ -200,6 +239,7 @@ class EngineHostService : Service() {
         exe.setExecutable(true, false)
         val process = ProcessBuilder(listOf(exe.path) + engineArgs(id, registry))
             .directory(exe.parentFile).start()
+        processes.add(process)
         out.write("ok\n".toByteArray())
         out.flush()
         val pump = Thread {
@@ -242,12 +282,16 @@ class EngineHostService : Service() {
             } catch (ignored: IOException) {
             }
             if (!process.waitFor(1, TimeUnit.SECONDS)) process.destroyForcibly()
+            processes.remove(process)
+            lastActive = System.currentTimeMillis()
         }
     }
 
     override fun onDestroy() {
         try { server?.close() } catch (ignored: IOException) {}
         server = null
+        endAll()
+        idle.shutdownNow()
         pool.shutdownNow()
         super.onDestroy()
     }
