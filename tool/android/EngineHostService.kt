@@ -121,6 +121,19 @@ class EngineHostService : Service() {
         }
     }
 
+    /** Command line arguments of an installed engine (GTP engines). */
+    private fun engineArgs(id: String, registry: File): List<String> {
+        if (!registry.exists()) return emptyList()
+        val engines = JSONObject(registry.readText()).optJSONArray("engines") ?: return emptyList()
+        for (i in 0 until engines.length()) {
+            val e = engines.getJSONObject(i)
+            if (e.optString("id") != id) continue
+            val a = e.optJSONArray("args") ?: return emptyList()
+            return (0 until a.length()).map { a.getString(it) }
+        }
+        return emptyList()
+    }
+
     /** Path of an installed engine; only programs inside this app's folder. */
     private fun enginePath(id: String, registry: File): File? {
         if (!registry.exists()) return null
@@ -142,7 +155,8 @@ class EngineHostService : Service() {
             return
         }
         exe.setExecutable(true, false)
-        val process = ProcessBuilder(exe.path).directory(exe.parentFile).start()
+        val process = ProcessBuilder(listOf(exe.path) + engineArgs(id, registry))
+            .directory(exe.parentFile).start()
         out.write("ok\n".toByteArray())
         out.flush()
         val pump = Thread {

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 3,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -13,7 +13,9 @@
       "about_tr": "Dünyanın en güçlü satranç motoru. Ağı içine gömülü gelir.",
       "about_en": "The strongest chess engine in the world, with its network built in.",
       "games": {
-        "chess": { "protocol": "uci" }
+        "chess": {
+          "protocol": "uci"
+        }
       },
       "files": {
         "android-arm64": "stockfish-android-arm64",
@@ -33,8 +35,15 @@
       "about_tr": "Satranç varyantları için Stockfish: shogi ve xiangqi oynar (büyük tahta sürümü).",
       "about_en": "Stockfish for chess variants: plays shogi and xiangqi (large board build).",
       "games": {
-        "shogi": { "protocol": "usi", "options": { "UCI_Variant": "shogi" } },
-        "xiangqi": { "protocol": "uciFairy" }
+        "shogi": {
+          "protocol": "usi",
+          "options": {
+            "UCI_Variant": "shogi"
+          }
+        },
+        "xiangqi": {
+          "protocol": "uciFairy"
+        }
       },
       "files": {
         "android-arm64": "fairy-stockfish-android-arm64",
@@ -56,7 +65,9 @@
       "games": {
         "xiangqi": {
           "protocol": "uciXiangqi",
-          "options": { "EvalFile": "{data:pikafish.nnue}" }
+          "options": {
+            "EvalFile": "{data:pikafish.nnue}"
+          }
         }
       },
       "files": {
@@ -67,6 +78,304 @@
       },
       "data": {
         "pikafish.nnue": "pikafish.nnue"
+      }
+    },
+    {
+      "id": "rubichess",
+      "name": "RubiChess",
+      "author": "Andreas Matthies",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://github.com/Matthies/RubiChess",
+      "source": "https://github.com/Matthies/RubiChess",
+      "about_tr": "Güçlü bir Alman NNUE satranç motoru.",
+      "about_en": "A strong German NNUE chess engine.",
+      "games": {
+        "chess": {
+          "protocol": "uci"
+        }
+      },
+      "files": {
+        "linux-x64": "rubichess-linux-x64",
+        "windows-x64": "rubichess-windows-x64.exe"
+      }
+    },
+    {
+      "id": "berserk",
+      "name": "Berserk",
+      "author": "Jay Honnold",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://github.com/jhonnold/berserk",
+      "source": "https://github.com/jhonnold/berserk",
+      "about_tr": "En güçlü açık kaynak motorlardan; NNUE ağı içinde.",
+      "about_en": "One of the strongest open source engines; NNUE network built in.",
+      "games": {
+        "chess": {
+          "protocol": "uci"
+        }
+      },
+      "files": {
+        "linux-x64": "berserk-linux-x64",
+        "windows-x64": "berserk-windows-x64.exe"
+      }
+    },
+    {
+      "id": "ethereal",
+      "name": "Ethereal",
+      "author": "Andrew Grant",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://github.com/AndyGrant/Ethereal",
+      "source": "https://github.com/AndyGrant/Ethereal",
+      "about_tr": "Köklü, güçlü bir motor (OpenBench'in yazarından).",
+      "about_en": "A long-standing strong engine (by the author of OpenBench).",
+      "games": {
+        "chess": {
+          "protocol": "uci"
+        }
+      },
+      "files": {
+        "linux-x64": "ethereal-linux-x64",
+        "windows-x64": "ethereal-windows-x64.exe"
+      }
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "author": "Gabriele Lombardo",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://github.com/gab8192/Obsidian",
+      "source": "https://github.com/gab8192/Obsidian",
+      "about_tr": "Stockfish'e yakın güçte NNUE motoru.",
+      "about_en": "An NNUE engine close to Stockfish in strength.",
+      "games": {
+        "chess": {
+          "protocol": "uci"
+        }
+      },
+      "files": {
+        "linux-x64": "obsidian-linux-x64",
+        "windows-x64": "obsidian-windows-x64.exe"
+      }
+    },
+    {
+      "id": "stormphrax",
+      "name": "Stormphrax",
+      "author": "Ciekce",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://github.com/Ciekce/Stormphrax",
+      "source": "https://github.com/Ciekce/Stormphrax",
+      "about_tr": "Çok güçlü, modern bir NNUE motoru.",
+      "about_en": "A very strong, modern NNUE engine.",
+      "games": {
+        "chess": {
+          "protocol": "uci"
+        }
+      },
+      "files": {
+        "linux-x64": "stormphrax-linux-x64",
+        "windows-x64": "stormphrax-windows-x64.exe"
+      }
+    },
+    {
+      "id": "koivisto",
+      "name": "Koivisto",
+      "author": "Kim Kåhre, Finn Eggers",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://github.com/Luecx/Koivisto",
+      "source": "https://github.com/Luecx/Koivisto",
+      "about_tr": "Güçlü NNUE motoru (Grapheus ile eğitilmiş ağ).",
+      "about_en": "A strong NNUE engine (network trained with Grapheus).",
+      "games": {
+        "chess": {
+          "protocol": "uci"
+        }
+      },
+      "files": {
+        "linux-x64": "koivisto-linux-x64",
+        "windows-x64": "koivisto-windows-x64.exe"
+      }
+    },
+    {
+      "id": "caissa",
+      "name": "Caissa",
+      "author": "Michał Witanowski",
+      "license": "MIT",
+      "kind": "open",
+      "homepage": "https://github.com/Witek902/Caissa",
+      "source": "https://github.com/Witek902/Caissa",
+      "about_tr": "MIT lisanslı güçlü NNUE motoru.",
+      "about_en": "A strong NNUE engine under the MIT licence.",
+      "games": {
+        "chess": {
+          "protocol": "uci"
+        }
+      },
+      "files": {
+        "linux-x64": "caissa-linux-x64",
+        "windows-x64": "caissa-windows-x64.exe"
+      }
+    },
+    {
+      "id": "lc0",
+      "name": "Leela Chess Zero",
+      "author": "The Lc0 authors",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://lczero.org",
+      "source": "https://github.com/LeelaChessZero/lc0",
+      "about_tr": "Satrancı kendi kendine öğrenen sinir ağı (Monte Carlo ağaç araması). CPU sürümü; küçük T1 ağıyla gelir.",
+      "about_en": "A neural network that taught itself chess (Monte Carlo tree search). CPU build, with the small T1 network.",
+      "games": {
+        "chess": {
+          "protocol": "uci",
+          "options": {
+            "WeightsFile": "{data:t1-256x10.pb.gz}"
+          }
+        }
+      },
+      "files": {
+        "linux-x64": "lc0-linux-x64"
+      },
+      "data": {
+        "t1-256x10.pb.gz": "t1-256x10.pb.gz"
+      },
+      "ai": true
+    },
+    {
+      "id": "maia-1100",
+      "name": "Maia 1100",
+      "author": "CSSLab (University of Toronto), Lc0",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://maiachess.com",
+      "source": "https://github.com/CSSLab/maia-chess",
+      "about_tr": "İnsan gibi oynayan ağ: 1100 dereceli oyuncuların hamlelerini, hatalarıyla tahmin eder (Lc0 ile).",
+      "about_en": "A network that plays like a human: it predicts the moves of 1100-rated players, mistakes included (runs on Lc0).",
+      "games": {
+        "chess": {
+          "protocol": "uci",
+          "options": {
+            "WeightsFile": "{data:maia-1100.pb.gz}"
+          }
+        }
+      },
+      "files": {
+        "linux-x64": "lc0-linux-x64"
+      },
+      "data": {
+        "maia-1100.pb.gz": "maia-1100.pb.gz"
+      },
+      "ai": true
+    },
+    {
+      "id": "maia-1500",
+      "name": "Maia 1500",
+      "author": "CSSLab (University of Toronto), Lc0",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://maiachess.com",
+      "source": "https://github.com/CSSLab/maia-chess",
+      "about_tr": "İnsan gibi oynayan ağ: 1500 dereceli oyuncuların hamlelerini, hatalarıyla tahmin eder (Lc0 ile).",
+      "about_en": "A network that plays like a human: it predicts the moves of 1500-rated players, mistakes included (runs on Lc0).",
+      "games": {
+        "chess": {
+          "protocol": "uci",
+          "options": {
+            "WeightsFile": "{data:maia-1500.pb.gz}"
+          }
+        }
+      },
+      "files": {
+        "linux-x64": "lc0-linux-x64"
+      },
+      "data": {
+        "maia-1500.pb.gz": "maia-1500.pb.gz"
+      },
+      "ai": true
+    },
+    {
+      "id": "maia-1900",
+      "name": "Maia 1900",
+      "author": "CSSLab (University of Toronto), Lc0",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://maiachess.com",
+      "source": "https://github.com/CSSLab/maia-chess",
+      "about_tr": "İnsan gibi oynayan ağ: 1900 dereceli oyuncuların hamlelerini, hatalarıyla tahmin eder (Lc0 ile).",
+      "about_en": "A network that plays like a human: it predicts the moves of 1900-rated players, mistakes included (runs on Lc0).",
+      "games": {
+        "chess": {
+          "protocol": "uci",
+          "options": {
+            "WeightsFile": "{data:maia-1900.pb.gz}"
+          }
+        }
+      },
+      "files": {
+        "linux-x64": "lc0-linux-x64"
+      },
+      "data": {
+        "maia-1900.pb.gz": "maia-1900.pb.gz"
+      },
+      "ai": true
+    },
+    {
+      "id": "katago",
+      "name": "KataGo",
+      "author": "David J. Wu (lightvector)",
+      "license": "MIT",
+      "kind": "open",
+      "ai": true,
+      "homepage": "https://katagotraining.org",
+      "source": "https://github.com/lightvector/KataGo",
+      "about_tr": "En güçlü açık go motorlarından; kendi kendine öğrenmiş sinir ağı. CPU sürümü, küçük b6 ağıyla gelir.",
+      "about_en": "One of the strongest open go engines, a self-taught neural network. CPU build with the small b6 network.",
+      "games": {
+        "go": {
+          "protocol": "gtp"
+        }
+      },
+      "args": [
+        "gtp",
+        "-model",
+        "{data:katago-b6.bin.gz}",
+        "-config",
+        "{data:katago-gtp.cfg}"
+      ],
+      "files": {
+        "linux-x64": "katago-linux-x64"
+      },
+      "data": {
+        "katago-b6.bin.gz": "katago-b6.bin.gz",
+        "katago-gtp.cfg": "katago-gtp.cfg"
+      }
+    },
+    {
+      "id": "gnugo",
+      "name": "GNU Go 3.8",
+      "author": "The GNU Go developers",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://www.gnu.org/software/gnugo/",
+      "source": "https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz",
+      "about_tr": "Klasik go programı; yeni başlayanlar için yumuşak bir rakip.",
+      "about_en": "The classic go program; a gentle opponent for beginners.",
+      "games": {
+        "go": {
+          "protocol": "gtp"
+        }
+      },
+      "args": [
+        "--mode",
+        "gtp"
+      ],
+      "files": {
+        "linux-x64": "gnugo-linux-x64"
       }
     }
   ]

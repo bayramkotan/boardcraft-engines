@@ -40,10 +40,13 @@ void main() {
           }
         }
       }
+      // Every open engine is built at least for Linux; the platforms are
+      // the ones the release makes.
       if (e.kind == 'open') {
-        for (final p in platforms) {
-          expect(e.files.containsKey(p), isTrue, reason: '${e.id} $p');
-        }
+        expect(e.files.containsKey('linux-x64'), isTrue, reason: e.id);
+      }
+      for (final p in e.files.keys) {
+        expect(platforms.contains(p), isTrue, reason: '${e.id} $p');
       }
     }
   });
@@ -62,5 +65,30 @@ void main() {
   test('version', () {
     final pub = File('pubspec.yaml').readAsStringSync();
     expect(pub.contains('version: $appVersion+'), isTrue);
+  });
+
+  test('engines that did not build are not offered', () {
+    final c = Catalog.parse(File('catalog.json').readAsStringSync());
+    final sf = c.engines.firstWhere((e) => e.id == 'stockfish');
+    expect(c.available(sf, 'linux-x64'), isTrue); // no builds.json yet
+    c.built = {'stockfish-windows-x64.exe'};
+    expect(c.available(sf, 'linux-x64'), isFalse);
+    expect(c.available(sf, 'windows-x64'), isTrue);
+    final lc0 = c.engines.firstWhere((e) => e.id == 'lc0');
+    expect(lc0.ai, isTrue);
+    expect(c.available(lc0, 'android-arm64'), isFalse);
+  });
+
+  test('arguments name data files the engine has', () {
+    final c = Catalog.parse(File('catalog.json').readAsStringSync());
+    final kata = c.engines.firstWhere((e) => e.id == 'katago');
+    expect(kata.args.first, equals('gtp'));
+    for (final e in c.engines) {
+      for (final a in e.args) {
+        for (final m in RegExp(r'\{data:([^}]+)\}').allMatches(a)) {
+          expect(e.data.containsKey(m.group(1)), isTrue, reason: e.id);
+        }
+      }
+    }
   });
 }

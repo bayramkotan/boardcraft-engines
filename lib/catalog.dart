@@ -48,6 +48,13 @@ class EngineEntry {
   /// Data file name -> asset name or URL (networks and the like).
   final Map<String, String> data;
 
+  /// A neural network that learned by itself (Lc0, Maia, KataGo...).
+  final bool ai;
+
+  /// Command line arguments; '{data:NAME}' stands for a data file's path
+  /// (KataGo: gtp -model {data:model} -config {data:cfg}).
+  final List<String> args;
+
   const EngineEntry({
     required this.id,
     required this.name,
@@ -61,6 +68,8 @@ class EngineEntry {
     required this.games,
     required this.files,
     required this.data,
+    this.ai = false,
+    this.args = const [],
   });
 
   factory EngineEntry.fromJson(Map<String, dynamic> j) {
@@ -86,6 +95,8 @@ class EngineEntry {
       },
       files: strings(j['files']),
       data: strings(j['data']),
+      ai: j['ai'] == true,
+      args: [for (final a in (j['args'] as List?) ?? const []) '$a'],
     );
   }
 
@@ -102,7 +113,41 @@ class Catalog {
   final String release;
   final List<EngineEntry> engines;
 
-  const Catalog(this.version, this.release, this.engines);
+  Catalog(this.version, this.release, this.engines);
+
+  /// Files the latest release really has (its builds.json); null until
+  /// read. An engine whose program did not build there is not offered.
+  Set<String>? built;
+
+  /// Whether [e] can be installed on [platform].
+  bool available(EngineEntry e, String platform) {
+    final asset = e.files[platform];
+    if (asset == null) return false;
+    if (asset.startsWith('http://') || asset.startsWith('https://')) {
+      return true;
+    }
+    final b = built;
+    return b == null || b.contains(asset);
+  }
+
+  /// Reads builds.json of the latest release (silently offline).
+  Future<void> loadBuilds() async {
+    try {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 8);
+      final req = await client.getUrl(Uri.parse('${release}builds.json'));
+      final resp = await req.close();
+      if (resp.statusCode == 200) {
+        final j = jsonDecode(await resp.transform(utf8.decoder).join());
+        if (j is Map && j['files'] is List) {
+          built = {for (final f in j['files'] as List) '$f'};
+        }
+      } else {
+        await resp.drain<void>();
+      }
+      client.close();
+    } catch (_) {}
+  }
 
   factory Catalog.parse(String text) {
     final j = jsonDecode(text) as Map<String, dynamic>;

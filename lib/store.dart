@@ -20,7 +20,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'catalog.dart';
 
-const String appVersion = '0.1.0';
+const String appVersion = '0.0.3';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.
@@ -200,6 +200,15 @@ class EngineStore {
       ),
   };
 
+  /// Command line arguments with data file paths filled in.
+  List<String> argsFor(EngineEntry e) => [
+    for (final a in e.args)
+      a.replaceAllMapped(
+        RegExp(r'\{data:([^}]+)\}'),
+        (m) => dataOf(e, m.group(1)!).path,
+      ),
+  ];
+
   /// Writes the list of installed engines for BoardCraft.
   Future<void> writeRegistry(Catalog catalog) async {
     final engines = <Map<String, Object>>[];
@@ -211,6 +220,7 @@ class EngineStore {
         'name': e.name,
         'path': inst.path,
         'license': e.license,
+        if (e.args.isNotEmpty) 'args': argsFor(e),
         'games': {
           for (final g in e.games.entries)
             g.key: {

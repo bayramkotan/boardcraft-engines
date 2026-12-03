@@ -114,8 +114,157 @@ for engine in stockfish fairy-stockfish pikafish; do
     SUMMARY+=("| $engine | windows-x64 | no MinGW |")
   fi
 done
+
+# ---------------------------------------------------------------------------
+# More chess engines (v0.2.0), each with its own build: the recipe gives the
+# source folder, the make arguments and the program the build leaves. Their
+# networks are fetched by their own makefiles and built into the program.
+# Linux x64 and Windows x64 (MinGW); a build that fails is skipped and the
+# app hides it (builds.json).
+# ---------------------------------------------------------------------------
+declare -A SRC_REPO=(
+  [rubichess]=Matthies/RubiChess
+  [berserk]=jhonnold/berserk
+  [ethereal]=AndyGrant/Ethereal
+  [obsidian]=gab8192/Obsidian
+  [stormphrax]=Ciekce/Stormphrax
+  [koivisto]=Luecx/Koivisto
+  [caissa]=Witek902/Caissa
+)
+
+# recipe <engine> <platform>: prints "<dir>|<make args>|<program glob>"
+recipe() {
+  local win=""
+  [ "$2" = windows-x64 ] && win="CXX=x86_64-w64-mingw32-g++ CC=x86_64-w64-mingw32-gcc OS=Windows_NT"
+  case "$1" in
+    rubichess)  echo "src|ARCH=x86-64-avx2 $win|RubiChess*" ;;
+    berserk)    echo "src|build ARCH=x86-64-avx2 ${win:-CC=clang}|berserk*" ;;
+    ethereal)   echo "src|avx2-popcnt ${win:-CC=gcc}|../dist/Ethereal*avx2*" ;;
+    obsidian)   echo ".|nopgo build=avx2 $win|Obsidian*" ;;
+    stormphrax) echo ".|avx2-bmi2 EXE=stormphrax $win|stormphrax*" ;;
+    koivisto)   echo "src_files|build DEBUG=0 NATIVE=0 PGO=0 LTO=1 STATIC=1 EXE=koivisto $win|koivisto*" ;;
+    caissa)     echo "src|avx2 EXE=caissa $win|caissa*" ;;
+  esac
+}
+
+build_more() { # engine platform
+  local engine="$1" platform="$2" ext=""
+  [ "$platform" = windows-x64 ] && ext=".exe"
+  local asset="$OUT/$engine-$platform$ext"
+  if [ -s "$asset" ]; then
+    SUMMARY+=("| $engine | $platform | $(du -h "$asset" | cut -f1) (cache) |")
+    return
+  fi
+  local src="$WORK/$engine-$platform"
+  git clone -q --depth 1 "https://github.com/${SRC_REPO[$engine]}" "$src" || {
+    SUMMARY+=("| $engine | $platform | download failed |")
+    return
+  }
+  IFS='|' read -r dir args glob <<<"$(recipe "$engine" "$platform")"
+  echo "::group::$engine $platform"
+  local ok=no made=""
+  # shellcheck disable=SC2086
+  if (cd "$src/$dir" && make -j"$JOBS" $args); then
+    for f in $(cd "$src/$dir" && ls -t $glob 2>/dev/null); do
+      case "$f" in *.o|*.d|*.h|*.cpp|*.c|*.nnue|*.bin|*.net|*.nn) continue ;; esac
+      [ -f "$src/$dir/$f" ] && { made="$src/$dir/$f"; break; }
+    done
+  fi
+  if [ -n "$made" ]; then
+    cp "$made" "$asset"
+    case "$platform" in
+      windows-*) x86_64-w64-mingw32-strip "$asset" 2>/dev/null || true ;;
+      *) strip "$asset" 2>/dev/null || true ;;
+    esac
+    chmod 755 "$asset"
+    git -C "$src" log -1 --format="$engine %H %ci" >> "$OUT/sources.txt"
+    ok=yes
+  fi
+  echo "::endgroup::"
+  if [ "$ok" = yes ]; then
+    SUMMARY+=("| $engine | $platform | $(du -h "$asset" | cut -f1) |")
+  else
+    echo "::warning::$engine for $platform failed to build"
+    SUMMARY+=("| $engine | $platform | failed |")
+  fi
+}
+
+for engine in rubichess berserk ethereal obsidian stormphrax koivisto caissa; do
+  build_more "$engine" linux-x64
+  if command -v x86_64-w64-mingw32-g++ >/dev/null; then
+    build_more "$engine" windows-x64
+  fi
+done
+
+# Leela Chess Zero (Linux, CPU with Eigen) and the Maia networks (human-like
+# play at 1100 to 1900, CSSLab/maia-chess, GPL-3) it plays with.
+if [ ! -s "$OUT/lc0-linux-x64" ]; then
+  echo "::group::lc0 linux-x64"
+  if git clone -q --depth 1 --recurse-submodules https://github.com/LeelaChessZero/lc0 "$WORK/lc0" &&
+     (cd "$WORK/lc0" && meson setup build/release --buildtype=release -Deigen=true -Dblas=false \
+        -Dopencl=false -Dcudnn=false -Dplain_cuda=false -Ddnnl=false -Donednn=false \
+        -Ddefault_library=static && ninja -C build/release lc0); then
+    cp "$WORK/lc0/build/release/lc0" "$OUT/lc0-linux-x64" && strip "$OUT/lc0-linux-x64" || true
+    git -C "$WORK/lc0" log -1 --format="lc0 %H %ci" >> "$OUT/sources.txt"
+  fi
+  echo "::endgroup::"
+fi
+if [ -s "$OUT/lc0-linux-x64" ]; then
+  SUMMARY+=("| lc0 | linux-x64 | $(du -h "$OUT/lc0-linux-x64" | cut -f1) |")
+else
+  SUMMARY+=("| lc0 | linux-x64 | failed |")
+fi
+# KataGo (go, MIT): Linux x64, CPU with Eigen; the small g170 b6 network
+# from its own repository and its example GTP settings.
+if [ ! -s "$OUT/katago-linux-x64" ]; then
+  echo "::group::katago linux-x64"
+  if git clone -q --depth 1 https://github.com/lightvector/KataGo "$WORK/katago" &&
+     (cd "$WORK/katago/cpp" && cmake . -DUSE_BACKEND=EIGEN -DNO_GIT_REVISION=1 -DNO_LIBZIP=1 \
+        -DCMAKE_BUILD_TYPE=Release && make -j"$JOBS" katago); then
+    cp "$WORK/katago/cpp/katago" "$OUT/katago-linux-x64" && strip "$OUT/katago-linux-x64" || true
+    cp "$WORK/katago/cpp/tests/models/g170-b6c96-s175395328-d26788732.bin.gz" "$OUT/katago-b6.bin.gz" || true
+    cp "$WORK/katago/cpp/configs/gtp_example.cfg" "$OUT/katago-gtp.cfg" || true
+    git -C "$WORK/katago" log -1 --format="katago %H %ci" >> "$OUT/sources.txt"
+  fi
+  echo "::endgroup::"
+fi
+[ -s "$OUT/katago-linux-x64" ] && SUMMARY+=("| katago | linux-x64 | $(du -h "$OUT/katago-linux-x64" | cut -f1) |") ||
+  SUMMARY+=("| katago | linux-x64 | failed |")
+
+# GNU Go 3.8 (go, GPL-3): Linux x64 from the GNU release.
+if [ ! -s "$OUT/gnugo-linux-x64" ]; then
+  echo "::group::gnugo linux-x64"
+  if curl -fsSL -o "$WORK/gnugo.tar.gz" https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz &&
+     tar -C "$WORK" -xzf "$WORK/gnugo.tar.gz" &&
+     (cd "$WORK/gnugo-3.8" && CFLAGS="-O2 -fcommon" ./configure --without-readline >/dev/null && make -j"$JOBS"); then
+    cp "$WORK/gnugo-3.8/interface/gnugo" "$OUT/gnugo-linux-x64" && strip "$OUT/gnugo-linux-x64" || true
+    echo "gnugo 3.8 https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz" >> "$OUT/sources.txt"
+  fi
+  echo "::endgroup::"
+fi
+[ -s "$OUT/gnugo-linux-x64" ] && SUMMARY+=("| gnugo | linux-x64 | $(du -h "$OUT/gnugo-linux-x64" | cut -f1) |") ||
+  SUMMARY+=("| gnugo | linux-x64 | failed |")
+
+# The small T1 network Lc0 comes with (distilled 256x10, good on a CPU).
+if [ ! -s "$OUT/t1-256x10.pb.gz" ]; then
+  curl -fsSL -o "$OUT/t1-256x10.pb.gz" \
+    https://storage.lczero.org/files/networks-contrib/t1-256x10-distilled-swa-2432500.pb.gz ||
+    rm -f "$OUT/t1-256x10.pb.gz"
+fi
+[ -s "$OUT/t1-256x10.pb.gz" ] && SUMMARY+=("| lc0 network (T1 256x10) | all | $(du -h "$OUT/t1-256x10.pb.gz" | cut -f1) |") ||
+  SUMMARY+=("| lc0 network (T1 256x10) | all | download failed |")
+if [ ! -s "$OUT/maia-1500.pb.gz" ]; then
+  git clone -q --depth 1 https://github.com/CSSLab/maia-chess "$WORK/maia" &&
+    cp "$WORK"/maia/maia_weights/maia-*.pb.gz "$OUT/" || true
+fi
+ls "$OUT"/maia-*.pb.gz >/dev/null 2>&1 && SUMMARY+=("| maia networks | all | $(ls "$OUT"/maia-*.pb.gz | wc -l) files |")
+
 [ -s "$OUT/pikafish.nnue" ] && SUMMARY+=("| pikafish.nnue | all | $(du -h "$OUT/pikafish.nnue" | cut -f1) |")
 [ -s "$OUT/pikafish.commit" ] && SUMMARY+=("| pikafish source | commit | $(cut -c1-12 "$OUT/pikafish.commit") |")
+
+# The files this release really has: the app hides engines that did not
+# build for a platform.
+(cd "$OUT" && ls -1 | grep -v -e '^builds.json$' | python3 -c 'import json,sys; print(json.dumps({"files": [l.strip() for l in sys.stdin if l.strip()]}, indent=1))' > builds.json)
 
 {
   echo "### Engines"

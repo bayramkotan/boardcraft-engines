@@ -60,6 +60,8 @@ class S {
   String get confirmRemove =>
       _t('Remove this engine?', 'Bu motor kaldırılsın mı?');
   String get cancel => _t('Cancel', 'Vazgeç');
+  String get search => _t('Search engines', 'Motor ara');
+  String get ai => _t('AI / neural', 'Yapay zeka');
 }
 
 String formatBytes(int b) {

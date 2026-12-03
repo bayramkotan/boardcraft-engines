@@ -24,6 +24,7 @@ class _HomePageState extends State<HomePage> {
   EngineStore? _store;
   Catalog? _catalog;
   String _filter = 'all';
+  String _query = '';
   bool _hostOn = false;
   bool _refreshing = false;
 
@@ -58,6 +59,7 @@ class _HomePageState extends State<HomePage> {
     if (store == null || current == null) return;
     setState(() => _refreshing = true);
     final c = await Catalog.refresh(store.catalogCache, current);
+    await c.loadBuilds();
     await store.writeRegistry(c);
     if (!mounted) return;
     setState(() {
@@ -161,7 +163,13 @@ class _HomePageState extends State<HomePage> {
         .toList();
     final shown = [
       for (final e in catalog.engines)
-        if (_filter == 'all' || e.games.containsKey(_filter)) e,
+        if ((_filter == 'all' ||
+                (_filter == 'ai' ? e.ai : e.games.containsKey(_filter))) &&
+            (_query.isEmpty ||
+                '${e.name} ${e.author} ${e.id}'.toLowerCase().contains(
+                  _query.toLowerCase(),
+                )))
+          e,
     ];
     final installedCount = catalog.engines
         .where((e) => store.installed(e) != null)
@@ -206,15 +214,43 @@ class _HomePageState extends State<HomePage> {
                           else
                             _PathCard(path: store.registryFile.path),
                           const SizedBox(height: 18),
+                          TextField(
+                            onChanged: (v) => setState(() => _query = v),
+                            style: TextStyle(color: p.text),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              hintText: s.search,
+                              prefixIcon: Icon(Icons.search, color: p.muted),
+                              filled: true,
+                              fillColor: p.surface,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: p.border),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: p.border),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
                           SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
-                                for (final g in ['all', ...games])
+                                for (final g in [
+                                  'all',
+                                  if (catalog.engines.any((e) => e.ai)) 'ai',
+                                  ...games,
+                                ])
                                   Padding(
                                     padding: const EdgeInsets.only(right: 8),
                                     child: _FilterChip(
-                                      label: g == 'all' ? s.all : s.game(g),
+                                      label: g == 'all'
+                                          ? s.all
+                                          : g == 'ai'
+                                          ? s.ai
+                                          : s.game(g),
                                       selected: _filter == g,
                                       onTap: () => setState(() => _filter = g),
                                     ),
@@ -241,7 +277,8 @@ class _HomePageState extends State<HomePage> {
                           entry: e,
                           installed: store.installed(e),
                           supported:
-                              platformKey != null && e.supports(platformKey!),
+                              platformKey != null &&
+                              catalog.available(e, platformKey!),
                           busy: _busy.containsKey(e.id),
                           progress: _busy[e.id],
                           note: _notes[e.id],
@@ -611,6 +648,7 @@ class _EngineCard extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
+                    if (entry.ai) _Tag(s.ai, colour: p.good),
                     for (final g in entry.games.keys)
                       _Tag(s.game(g), colour: p.accent),
                     _Tag(
