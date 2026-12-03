@@ -20,7 +20,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'catalog.dart';
 
-const String appVersion = '0.0.5';
+const String appVersion = '0.0.6';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.

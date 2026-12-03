@@ -27,6 +27,8 @@ class S {
     'tr-draughts' => _t('Turkish draughts', 'Türk daması'),
     'intl-draughts' => _t('International draughts', 'Uluslararası dama'),
     'checkers' => 'Checkers',
+    'shatranj' => _t('Shatranj', 'Şatranç'),
+    'mangala' => 'Mangala',
     _ => id,
   };
   String get install => _t('Install', 'İndir');

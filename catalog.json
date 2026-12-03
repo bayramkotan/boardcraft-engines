@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -32,8 +32,8 @@
       "kind": "open",
       "homepage": "https://fairy-stockfish.github.io",
       "source": "https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14",
-      "about_tr": "Satranç varyantları için Stockfish: shogi ve xiangqi oynar (büyük tahta sürümü).",
-      "about_en": "Stockfish for chess variants: plays shogi and xiangqi (large board build).",
+      "about_tr": "Satranç varyantları için Stockfish: shogi, xiangqi, şatranç ve makruk oynar (büyük tahta sürümü).",
+      "about_en": "Stockfish for chess variants: plays shogi, xiangqi, shatranj and makruk (large board build).",
       "games": {
         "shogi": {
           "protocol": "usi",
@@ -43,6 +43,12 @@
         },
         "xiangqi": {
           "protocol": "uciFairy"
+        },
+        "shatranj": {
+          "protocol": "uciFairy",
+          "options": {
+            "UCI_Variant": "shatranj"
+          }
         }
       },
       "files": {

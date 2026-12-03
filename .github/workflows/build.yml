@@ -1,14 +1,22 @@
 name: Build
 
-# A tag vX.Y.Z builds the engines, the Android app and the desktop apps
-# and publishes them as one release; the app downloads the engines from
-# releases/latest/download/<asset>.
-run-name: "${{ github.ref_name }}: engines, Android and desktop builds"
+# Run on the tag vX.Y.Z, it builds the engines, the Android app and the
+# desktop apps and publishes them as one release; the app downloads the
+# engines from releases/latest/download/<asset>. Run title: the version,
+# then a very short title. The release block starts it after pushing the
+# tag:
+#   gh workflow run build.yml --ref vX.Y.Z -f version=vX.Y.Z -f title="..."
+run-name: "${{ inputs.version }}: ${{ inputs.title }}"
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (the tag), e.g. v0.0.6'
+        required: true
+      title:
+        description: 'A very short title, e.g. Shatranj for Fairy-Stockfish'
+        required: true
 
 permissions:
   contents: write
