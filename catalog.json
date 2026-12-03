@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -179,8 +179,7 @@
       },
       "files": {
         "linux-x64": "stormphrax-linux-x64",
-        "windows-x64": "stormphrax-windows-x64.exe",
-        "android-arm64": "stormphrax-android-arm64"
+        "windows-x64": "stormphrax-windows-x64.exe"
       }
     },
     {
@@ -200,8 +199,7 @@
       },
       "files": {
         "linux-x64": "koivisto-linux-x64",
-        "windows-x64": "koivisto-windows-x64.exe",
-        "android-arm64": "koivisto-android-arm64"
+        "windows-x64": "koivisto-windows-x64.exe"
       }
     },
     {

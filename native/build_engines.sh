@@ -149,26 +149,43 @@ recipe() {
   local win=""
   [ "$2" = windows-x64 ] && win="CXX=x86_64-w64-mingw32-g++ CC=x86_64-w64-mingw32-gcc OS=Windows_NT"
   if [ "$2" = android-arm64 ]; then
-    # Android (arm64, NDK clang, static C++ runtime); engines whose
-    # makefiles only know x86 are not built for it.
-    local ndk="CXX=$NDK_BIN/aarch64-linux-android29-clang++ CC=$NDK_BIN/aarch64-linux-android29-clang LDFLAGS=-static-libstdc++"
+    # Android (arm64, NDK clang, static C++ runtime). Not built for it:
+    # Ethereal and Obsidian (their makefiles only know x86), Stormphrax
+    # (its build runs a network permuter compiled for the target) and
+    # Koivisto (its NEON code does not compile with clang).
+    local cc="$NDK_BIN/aarch64-linux-android29-clang"
     case "$1" in
-      rubichess)  echo "src|ARCH=armv8 COMP=clang $ndk|RubiChess*" ;;
-      berserk)    echo "src|build ARCH=arm64 $ndk|berserk*" ;;
-      stormphrax) echo ".|armv8-4 EXE=stormphrax $ndk|stormphrax*" ;;
-      koivisto)   echo "src_files|build DEBUG=0 NATIVE=0 PGO=0 LTO=0 STATIC=0 EXE=koivisto $ndk|koivisto*" ;;
-      caissa)     echo "src|neon EXE=caissa $ndk|caissa*" ;;
+      rubichess)  echo "src|build ARCH=armv8 COMP=ndk EVALFILE=default CXX=$cc++ MYCC=$cc AR=$NDK_BIN/llvm-ar|RubiChess*" ;;
+      berserk)    echo "src|build ARCH=arm64 ARM64=-march=armv8-a CC=$cc|berserk*" ;;
+      caissa)     echo "src|neon EXE=caissa CC=$cc++ LIBS= 'FLAGS=-std=c++20 -O3 -flto -fno-rtti -fno-exceptions -fomit-frame-pointer -fno-math-errno -fno-trapping-math -w -static-libstdc++'|caissa*" ;;
+    esac
+    return
+  fi
+  if [ "$2" = windows-x64 ]; then
+    case "$1" in
+      # No PGO (the instrumented program cannot run here); zlib and the
+      # embedded network built with the MinGW tools too; static.
+      rubichess)  echo "src|build ARCH=x86-64-avx2 EVALFILE=default $win MYCC=x86_64-w64-mingw32-gcc AR=x86_64-w64-mingw32-ar EXTRALDFLAGS=-static|RubiChess*" ;;
+      # Its makefile adds Linux linker flags from the build machine.
+      berserk)    echo "src|build ARCH=avx2 CC=x86_64-w64-mingw32-gcc KERNEL=Windows 'LIBS=-pthread -lm -static -Wl,--stack,8388608'|berserk*" ;;
+      ethereal)   echo "src|avx2-popcnt CC=x86_64-w64-mingw32-gcc EXT=.exe|Ethereal-avx2*" ;;
+      obsidian)   echo ".|nopgo build=avx2 $win|Obsidian*" ;;
+      # Clang only: clang for the MinGW target with lld; the network
+      # permuter comes from the Linux build (same avx2-bmi2 layout).
+      stormphrax) echo ".|avx2-bmi2 EXE=stormphrax OS=Windows_NT 'CC=clang --target=x86_64-w64-mingw32' 'CXX=clang++ --target=x86_64-w64-mingw32' 'LDFLAGS=-fuse-ld=lld -static'|stormphrax*" ;;
+      koivisto)   echo "src_files|build DEBUG=0 NATIVE=0 PGO=0 LTO=1 STATIC=1 EXE=koivisto $win|koivisto*" ;;
+      caissa)     echo "src|avx2 EXE=caissa $win|caissa*" ;;
     esac
     return
   fi
   case "$1" in
-    rubichess)  echo "src|ARCH=x86-64-avx2 $win|RubiChess*" ;;
-    berserk)    echo "src|build ARCH=x86-64-avx2 ${win:-CC=clang}|berserk*" ;;
-    ethereal)   echo "src|avx2-popcnt ${win:-CC=gcc}|../dist/Ethereal*avx2*" ;;
-    obsidian)   echo ".|nopgo build=avx2 $win|Obsidian*" ;;
-    stormphrax) echo ".|avx2-bmi2 EXE=stormphrax $win|stormphrax*" ;;
-    koivisto)   echo "src_files|build DEBUG=0 NATIVE=0 PGO=0 LTO=1 STATIC=1 EXE=koivisto $win|koivisto*" ;;
-    caissa)     echo "src|avx2 EXE=caissa $win|caissa*" ;;
+    rubichess)  echo "src|build ARCH=x86-64-avx2 EVALFILE=default|RubiChess*" ;;
+    berserk)    echo "src|build ARCH=avx2 CC=clang|berserk*" ;;
+    ethereal)   echo "src|avx2-popcnt CC=gcc|Ethereal-avx2*" ;;
+    obsidian)   echo ".|nopgo build=avx2|Obsidian*" ;;
+    stormphrax) echo ".|avx2-bmi2 EXE=stormphrax|stormphrax*" ;;
+    koivisto)   echo "src_files|build DEBUG=0 NATIVE=0 PGO=0 LTO=1 STATIC=1 EXE=koivisto|koivisto*" ;;
+    caissa)     echo "src|avx2 EXE=caissa|caissa*" ;;
   esac
 }
 
@@ -188,10 +205,30 @@ build_more() { # engine platform
   IFS='|' read -r dir args glob <<<"$(recipe "$engine" "$platform")"
   echo "::group::$engine $platform"
   local ok=no made=""
-  local cpath=""
+  local cpath="" path="$PATH"
   [ "$platform" = windows-x64 ] && cpath="$WINSHIM"
-  # shellcheck disable=SC2086
-  if (cd "$src/$dir" && CPATH="$cpath" make -j"$JOBS" $args); then
+  [ "$platform" = android-arm64 ] && path="$NDK_BIN:$PATH"
+  if [ "$engine" = rubichess ]; then
+    # RubiChess embeds its network with "ld -r -b binary": the object has
+    # to be made by the target's linker.
+    local shim="$WORK/ldshim-$platform"
+    mkdir -p "$shim"
+    case "$platform" in
+      android-arm64) printf '#!/bin/sh\nexec "%s/ld.lld" -m aarch64linux "$@"\n' "$NDK_BIN" > "$shim/ld" ;;
+      windows-x64) printf '#!/bin/sh\nexec x86_64-w64-mingw32-ld "$@"\n' > "$shim/ld" ;;
+      *) printf '#!/bin/sh\nexec /usr/bin/ld "$@"\n' > "$shim/ld" ;;
+    esac
+    chmod 755 "$shim/ld"
+    path="$shim:$path"
+  fi
+  if [ "$engine" = stormphrax ] && [ "$platform" = windows-x64 ] &&
+     [ -x "$WORK/stormphrax-linux-x64/tmp/permute-avx2-bmi2" ]; then
+    mkdir -p "$src/tmp"
+    cp "$WORK/stormphrax-linux-x64/tmp/permute-avx2-bmi2" "$src/tmp/"
+    touch "$src/tmp/permute-avx2-bmi2"
+  fi
+  # The recipe may quote arguments with spaces, so it goes through eval.
+  if (cd "$src/$dir" && eval "PATH=\"\$path\" CPATH=\"\$cpath\" make -j$JOBS $args"); then
     for f in $(cd "$src/$dir" && ls -t $glob 2>/dev/null); do
       case "$f" in *.o|*.d|*.h|*.cpp|*.c|*.nnue|*.bin|*.net|*.nn) continue ;; esac
       [ -f "$src/$dir/$f" ] && { made="$src/$dir/$f"; break; }
