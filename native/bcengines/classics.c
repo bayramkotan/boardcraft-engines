@@ -21,7 +21,7 @@
  *
  * Copyright (C) 2026 Bayram Kotan. GPL-3.0-or-later.
  */
-#define NAME "BoardCraft Classics 1.1"
+#define NAME "BoardCraft Classics 1.2"
 #include "common.h"
 
 enum { MORRIS, TAFL, ALQ, FAN, FOX, KONANE, GOMOKU, GOMOKUSTD, NGAMES };
@@ -318,23 +318,33 @@ static int fan_line(const signed char *b, int first, int d, int enemy,
   return n;
 }
 
-static char seen_ids[MAXM][160];
+/* Moves already listed, by a 64-bit key of what tells them apart (the
+   start, the path and the captured set in any order): far faster than
+   comparing their text ids. */
+static uint64_t seen_keys[MAXM];
 static int nseen;
+
+static uint64_t fan_key(int from, int to, const short *path, int np,
+                        const short *cap, int nc) {
+  uint64_t k = 1469598103934665603ull ^ (uint64_t)(from + 1);
+  k *= 1099511628211ull;
+  if (!np) k = (k ^ (uint64_t)(to + 101)) * 1099511628211ull;
+  for (int i = 0; i < np; i++)
+    k = (k ^ (uint64_t)(path[i] + 211)) * 1099511628211ull;
+  uint64_t c = 0;
+  for (int i = 0; i < nc; i++) {
+    uint64_t x = (uint64_t)(cap[i] + 1) * 0x9E3779B97F4A7C15ull;
+    c += x ^ (x >> 29);
+  }
+  return k ^ (c * 0xBF58476D1CE4E5B9ull) ^ ((uint64_t)nc << 56);
+}
 
 static void fan_add(List *l, int from, int to, const short *path, int np,
                     const short *cap, int nc) {
-  Move m;
-  m.from = (short)from;
-  m.to = (short)to;
-  m.np = (unsigned char)np;
-  m.nc = (unsigned char)nc;
-  memcpy(m.path, path, sizeof(short) * np);
-  memcpy(m.cap, cap, sizeof(short) * nc);
-  char id[160];
-  move_id(&m, id);
+  uint64_t key = fan_key(from, to, path, np, cap, nc);
   for (int i = 0; i < nseen; i++)
-    if (!strcmp(seen_ids[i], id)) return;
-  if (nseen < MAXM) strcpy(seen_ids[nseen++], id);
+    if (seen_keys[i] == key) return;
+  if (nseen < MAXM) seen_keys[nseen++] = key;
   push(l, from, to, path, np, cap, nc);
 }
 
@@ -915,14 +925,47 @@ static uint32_t move_key(const Move *m) {
   return k ? k : 1;
 }
 
+/* The positions of the game so far, in a small open-addressing set built
+   when a search starts: a repetition check costs one or two probes
+   instead of a walk over the whole game. */
+#define HSET 8192
+static uint64_t hset[HSET];
+static void hset_build(void) {
+  memset(hset, 0, sizeof hset);
+  for (int i = 0; i < hist_len; i++) {
+    uint64_t h = hist[i] | 1;
+    size_t k = (size_t)(h >> 7) & (HSET - 1);
+    while (hset[k] && hset[k] != h) k = (k + 1) & (HSET - 1);
+    hset[k] = h;
+  }
+}
+static int in_hset(uint64_t h) {
+  h |= 1;
+  size_t k = (size_t)(h >> 7) & (HSET - 1);
+  while (hset[k]) {
+    if (hset[k] == h) return 1;
+    k = (k + 1) & (HSET - 1);
+  }
+  return 0;
+}
+
 static int seen_before(uint64_t h, int ply) {
+  if (ply == 0) return 0;
   for (int i = 0; i < ply; i++)
     if (path_h[i] == h) return 1;
-  int reps = 0;
-  for (int i = 0; i < hist_len; i++)
-    if (hist[i] == h) reps++;
-  return reps >= 1 && ply > 0;
+  return in_hset(h);
 }
+
+/* Mate scores are stored relative to the node, so a mate found at one
+   depth reads right at another. */
+#define MATE_BOUND (WIN - 1000)
+static int to_tt(int s, int ply) {
+  return s > MATE_BOUND ? s + ply : s < -MATE_BOUND ? s - ply : s;
+}
+static int from_tt(int s, int ply) {
+  return s > MATE_BOUND ? s - ply : s < -MATE_BOUND ? s + ply : s;
+}
+
 
 /* Gomoku: the points worth reading (wins, blocks, the best near ones). */
 static int point_value(const signed char *b, int sq, int stone) {
@@ -1095,7 +1138,7 @@ static int negamax(const Pos *p, int depth, int alpha, int beta, int ply) {
   if (e->key == p->hash) {
     ttmove = e->best;
     if (e->depth >= depth && ply > 0) {
-      int v = e->score;
+      int v = from_tt(e->score, ply);
       if (e->flag == 0) return v;
       if (e->flag == 1 && v >= beta) return v;
       if (e->flag == 2 && v <= alpha) return v;
@@ -1149,7 +1192,7 @@ static int negamax(const Pos *p, int depth, int alpha, int beta, int ply) {
     }
   }
   e->key = p->hash;
-  e->score = best;
+  e->score = to_tt(best, ply);
   e->depth = (short)depth;
   e->flag = best <= a0 ? 2 : best >= beta ? 1 : 0;
   e->best = bkey;
@@ -1162,6 +1205,7 @@ static void *search_main(void *arg) {
   memset(killers, 0, sizeof killers);
   for (int a = 0; a <= MAXSQ; a++)
     for (int b = 0; b < MAXSQ; b++) history[a][b] /= 4;
+  hset_build();
   List root = {movebuf[MAXPLY + 1], 0};
   search_moves(&pos, &root);
   best_id[0] = 0;
@@ -1197,7 +1241,15 @@ static void *search_main(void *arg) {
       }
       if (v > alpha) alpha = v;
     }
-    if (stop_flag && depth > 1) break;
+    if (stop_flag && depth > 1) {
+      /* Time ran out inside this depth: a move that already beat the
+         previous best here (searched in full) is the better choice. */
+      if (bi != 0 && best > -WIN * 2) {
+        move_id(&root.m[bi], best_id);
+        best_score = best;
+      }
+      break;
+    }
     /* Best first for the next depth. */
     Move t = root.m[0];
     root.m[0] = root.m[bi];
@@ -1230,7 +1282,9 @@ static void *search_main(void *arg) {
       else say("info depth %d multipv %d score cp %d nodes %lld time %lld pv %s", depth, k + 1, sc, (long long)nodes, (long long)ms, id);
     }
     if (best > WIN - 1000 || best < -WIN + 1000) break;
-    if (!infinite_go && now_ms() - start_ms >= soft_ms / 2) break;
+    /* A new depth is worth starting while there is time for most of it;
+       an unfinished one still gives its best move. */
+    if (!infinite_go && now_ms() - start_ms >= soft_ms * 6 / 10) break;
     if (root.n == 1 && !infinite_go) break;
   }
   while (infinite_go && !stop_flag) {

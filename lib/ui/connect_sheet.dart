@@ -66,7 +66,7 @@ List<(String, String)> firstSession(String game, GameUse use) {
       ];
     case 'uciBoard':
       return [
-        ('uci', 'id name BoardCraft Classics 1.1  ·  uciok'),
+        ('uci', 'id name BoardCraft Classics 1.2  ·  uciok'),
         ('setoption name UCI_Variant value $game', ''),
         ('isready', 'readyok'),
         ('position startpos', ''),
@@ -75,7 +75,7 @@ List<(String, String)> firstSession(String game, GameUse use) {
       ];
     case 'uciMancala':
       return [
-        ('uci', 'id name BoardCraft Mancala 1.1  ·  uciok'),
+        ('uci', 'id name BoardCraft Mancala 1.2  ·  uciok'),
         ('setoption name UCI_Variant value mangala', ''),
         ('isready', 'readyok'),
         ('position startpos moves 3', ''),

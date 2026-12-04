@@ -29,7 +29,7 @@
  */
 #include "common.h"
 
-#define NAME "BoardCraft Mancala 1.1"
+#define NAME "BoardCraft Mancala 1.2"
 enum { TURKISH, KALAH, OWARE };
 static const char *variant_names[] = {"mangala", "kalah", "oware"};
 static int variant = TURKISH;
@@ -436,7 +436,12 @@ static int search(const Pos *p, int depth, int alpha, int beta, int ply) {
     } else {
       if (first) v = -search(&q, nd, -beta, -alpha, ply + 1);
       else {
-        v = -search(&q, nd, -alpha - 1, -alpha, ply + 1);
+        /* Late quiet moves (no capture, no extra turn) first one ply
+           shallower; searched again in full when they look better. */
+        int red = 0;
+        if (depth >= 4 && k >= 2 && took <= 0 && m[k] != tt_move) red = 1;
+        v = -search(&q, nd - red, -alpha - 1, -alpha, ply + 1);
+        if (red && v > alpha) v = -search(&q, nd, -alpha - 1, -alpha, ply + 1);
         if (v > alpha && v < beta) v = -search(&q, nd, -beta, -alpha, ply + 1);
       }
     }
@@ -536,7 +541,9 @@ static void *search_main(void *arg) {
       sel_depth = 0;
       int v = search(&root, depth, -MATE * 2, MATE * 2, 0);
       if (stop_flag) {
-        if (depth == 1 && k == 0 && pv_len[0] > 0) best = pv[0][0];
+        /* Time ran out inside this depth: the best move searched in full
+           here is kept (the previous best is searched first). */
+        if (k == 0 && pv_len[0] > 0) best = pv[0][0];
         break;
       }
       moves_k[k] = pv[0][0];
@@ -555,7 +562,7 @@ static void *search_main(void *arg) {
     if (best_score > MATE_BOUND || best_score < -MATE_BOUND) {
       if (!infinite_go) break;
     }
-    if (!infinite_go && now_ms() - start_ms > soft_ms / 2) break;
+    if (!infinite_go && now_ms() - start_ms > soft_ms * 6 / 10) break;
     (void)done_lines;
   }
   if (noise > 0) {

@@ -29,7 +29,7 @@
  */
 #include "common.h"
 
-#define NAME "BoardCraft Shatranj 1.2"
+#define NAME "BoardCraft Shatranj 1.3"
 
 enum { PAWN = 1, KNIGHT, ALFIL, ROOK, FERZ, KING, KHON };
 static int makruk = 0;
@@ -603,8 +603,12 @@ static int search(Pos *p, int depth, int alpha, int beta, int ply, int null_ok) 
       v = -search(p, depth - 1, -beta, -alpha, ply + 1, 1);
     } else {
       int red = 0;
-      if (depth >= 3 && legal > 3 && !CAPT(m[i]) && !check && m[i] != killers[ply][0])
+      if (depth >= 3 && legal > 3 && !CAPT(m[i]) && !check && m[i] != killers[ply][0]) {
         red = legal > 8 ? 2 : 1;
+        /* Deep nodes, very late moves: one ply more. */
+        if (depth >= 6 && legal > 14) red++;
+        if (pvnode && red > 1) red--;
+      }
       v = -search(p, depth - 1 - red, -alpha - 1, -alpha, ply + 1, 1);
       if (v > alpha && red) v = -search(p, depth - 1, -alpha - 1, -alpha, ply + 1, 1);
       if (v > alpha && v < beta) v = -search(p, depth - 1, -beta, -alpha, ply + 1, 1);
@@ -726,9 +730,27 @@ static void *search_main(void *arg) {
     for (k = 0; k < lines; k++) {
       sel_depth = 0;
       hist_len = root_hist_len;
-      int v = search(&p, depth, -INF, INF, 0, 1);
+      int v;
+      if (k == 0 && lines == 1 && depth >= 5 && best_score > -MATE_BOUND &&
+          best_score < MATE_BOUND) {
+        /* Aspiration: a narrow window around the last score, widened
+           when the score falls outside it. */
+        int lo = best_score - 40, hi = best_score + 40;
+        for (;;) {
+          v = search(&p, depth, lo, hi, 0, 1);
+          if (stop_flag) break;
+          if (v <= lo) lo = lo - (best_score - lo) * 2 < -INF ? -INF : lo - (best_score - lo) * 2;
+          else if (v >= hi) hi = hi + (hi - best_score) * 2 > INF ? INF : hi + (hi - best_score) * 2;
+          else break;
+          hist_len = root_hist_len;
+        }
+      } else {
+        v = search(&p, depth, -INF, INF, 0, 1);
+      }
       if (stop_flag) {
-        if (depth == 1 && k == 0 && pv_len[0] > 0) best = pv[0][0];
+        /* Time ran out inside this depth: the best move searched in full
+           here is kept (the previous best is searched first). */
+        if (k == 0 && pv_len[0] > 0) best = pv[0][0];
         break;
       }
       if (pv_len[0] == 0) break;
@@ -747,7 +769,9 @@ static void *search_main(void *arg) {
       /* A mate found: confirm it one ply deeper, then stop. */
       if (depth > (MATE - best_score) + 1) break;
     }
-    if (!inf && now_ms() - start_ms > soft_ms / 2) break;
+    /* A new depth is worth starting while there is time for most of it;
+       an unfinished one still gives its best move. */
+    if (!inf && now_ms() - start_ms > soft_ms * 6 / 10) break;
   }
   if (noise > 0 && got > 0) {
     /* Weak levels: among the lines found, a noisy pick. */

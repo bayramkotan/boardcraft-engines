@@ -266,6 +266,8 @@ Iterative-deepening alpha-beta with principal variation search, a hash
 table and history ordering; extra turns are read as the same side moving
 again, captures and extra turns are played out past the horizon
 (quiescence, since 1.1), and positions near the end are solved exactly.
+Since 1.2 late quiet moves are searched one ply shallower first, and a
+depth cut short by the clock still gives its best move.
 
 ```text
 uci
@@ -293,7 +295,9 @@ B(alfil) N R P`, makruk `K M(met) S(khon) N R P`. It knows the bare-king
 rule, stalemate as a win in shatranj and a draw in makruk, the 70-move rule
 and makruk's counting rules. PVS with a hash table, quiescence, null move,
 late move reductions, killer and history moves and check extensions; since
-1.2 also reverse futility, futility and late move pruning near the leaves.
+1.2 also reverse futility, futility and late move pruning near the leaves;
+since 1.3 aspiration windows, deeper reductions of very late moves, and a
+depth cut short by the clock still gives its best move.
 
 ### BoardCraft Classics
 
@@ -306,7 +310,11 @@ principal variation search with a hash table (compact move keys), killer
 and history moves, late move reductions and a capture quiescence search
 (morris, hnefatafl, alquerque, fox and geese) — two or three plies deeper
 than 1.0 in the same time. Gomoku reads only the points near the stones,
-wins and blocks first. `result` prints -2 (going on), -1 (drawn) or the
+wins and blocks first. Since 1.2: fanorona's moves are told apart by a
+numeric key (about four times faster), the game's earlier positions are
+looked up in a small hash set, mate scores are stored relative to the
+node, and a depth cut short by the clock still gives its best move.
+`result` prints -2 (going on), -1 (drawn) or the
 winning side, for match scripts.
 
 ```text
