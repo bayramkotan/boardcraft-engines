@@ -33,6 +33,7 @@ void main() {
       'gtp',
       'hub',
       'uciMancala',
+      'uciBoard',
     };
     expect(catalog.engines, isNotEmpty);
     final ids = <String>{};
