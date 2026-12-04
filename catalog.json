@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -33,8 +33,8 @@
       "kind": "open",
       "homepage": "https://fairy-stockfish.github.io",
       "source": "https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14",
-      "about_tr": "Satranç varyantları için Stockfish: shogi, xiangqi, janggi (Kore satrancı), İslam satrancı ve makruk oynar (büyük tahta sürümü).",
-      "about_en": "Stockfish for chess variants: plays shogi, xiangqi, janggi (Korean chess), shatranj and makruk (large board build).",
+      "about_tr": "Satranç varyantları için Stockfish: shogi, xiangqi, janggi (Kore satrancı), İslam satrancı, makruk ve çaturanga oynar (büyük tahta sürümü).",
+      "about_en": "Stockfish for chess variants: plays shogi, xiangqi, janggi (Korean chess), shatranj, makruk and chaturanga (large board build).",
       "games": {
         "shogi": {
           "protocol": "usi",
@@ -95,11 +95,11 @@
       "author": "Bayram Kotan",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "1.0",
+      "build": "1.1",
       "homepage": "https://github.com/bayramkotan/boardcraft-engines",
       "source": "https://github.com/bayramkotan/boardcraft-engines/tree/main/native/bcengines",
-      "about_tr": "BoardCraft'ın kendi İslam satrancı ve makruk motoru: çıplak şah kuralını, makruk sayma kurallarını bilir; Fairy-Stockfish'ten küçük ve hafif.",
-      "about_en": "BoardCraft's own shatranj and makruk engine: knows the bare king rule and the makruk counting rules; small and light next to Fairy-Stockfish.",
+      "about_tr": "BoardCraft'ın kendi İslam satrancı, makruk ve çaturanga motoru: çıplak şah kuralını, makruk sayma kurallarını bilir; Fairy-Stockfish'ten küçük ve hafif.",
+      "about_en": "BoardCraft's own shatranj, makruk and chaturanga engine: knows the bare king rule and the makruk counting rules; small and light next to Fairy-Stockfish.",
       "games": {
         "shatranj": {
           "protocol": "uciFairy",
@@ -114,6 +114,69 @@
         "linux-x64": "bc-shatranj-linux-x64",
         "windows-x64": "bc-shatranj-windows-x64.exe",
         "macos-arm64": "bc-shatranj-macos-arm64"
+      }
+    },
+    {
+      "id": "bc-classics",
+      "name": "BoardCraft Classics",
+      "author": "Bayram Kotan",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "build": "1.0",
+      "homepage": "https://github.com/bayramkotan/boardcraft-engines",
+      "source": "https://github.com/bayramkotan/boardcraft-engines/tree/main/native/bcengines",
+      "about_tr": "BoardCraft'ın eski oyunlar motoru: Dokuz Taş, Hnefatafl (Viking kral oyunu), Alquerque, Fanorona, Tilki ve Kazlar, Konane ve Gomoku. Kuralları BoardCraft'la birebir aynı, binlerce konumda hamle hamle denetlendi.",
+      "about_en": "BoardCraft's engine for the old games: nine men's morris, hnefatafl (the Viking king's game), alquerque, fanorona, fox and geese, konane and gomoku. Its rules are BoardCraft's own, checked move by move on thousands of positions.",
+      "games": {
+        "morris": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "morris"
+          }
+        },
+        "hnefatafl": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "hnefatafl"
+          }
+        },
+        "alquerque": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "alquerque"
+          }
+        },
+        "fanorona": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "fanorona"
+          }
+        },
+        "foxgeese": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "foxgeese"
+          }
+        },
+        "konane": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "konane"
+          }
+        },
+        "gomoku": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "gomoku"
+          }
+        }
+      },
+      "files": {
+        "android-arm64": "bc-classics-android-arm64",
+        "android-x64": "bc-classics-android-x64",
+        "linux-x64": "bc-classics-linux-x64",
+        "windows-x64": "bc-classics-windows-x64.exe",
+        "macos-arm64": "bc-classics-macos-arm64"
       }
     },
     {

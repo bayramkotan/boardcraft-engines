@@ -11,7 +11,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
 SUMMARY=()
 
-for own in "bc-mancala mancala" "bc-shatranj shatranj"; do
+for own in "bc-mancala mancala" "bc-shatranj shatranj" "bc-classics classics"; do
   read -r engine src <<<"$own"
   if clang -O2 -std=gnu11 -pthread -o "$OUT/$engine-macos-arm64" "$HERE/bcengines/$src.c"; then
     strip "$OUT/$engine-macos-arm64" 2>/dev/null || true

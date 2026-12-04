@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 /// How BoardCraft talks to an engine in one game.
 class GameUse {
   /// BoardCraft protocol id: uci (chess), usi, uciXiangqi, uciFairy,
-  /// uciMancala, ucci, gtp, hub.
+  /// uciMancala, uciBoard, ucci, gtp, hub.
   final String protocol;
 
   /// Options set before the first search; '{data:NAME}' stands for the

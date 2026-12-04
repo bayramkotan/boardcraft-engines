@@ -31,7 +31,7 @@ it by itself** — no paths, no configuration.
 - **Built here, from official sources** — every program in the releases is
   compiled by this repository's GitHub Actions from the unmodified upstream
   code, for Android, Linux and Windows.
-- **Our own engines** — BoardCraft Mancala and BoardCraft Shatranj, written
+- **Our own engines** — BoardCraft Mancala, BoardCraft Shatranj and BoardCraft Classics, written
   for games no other open engine covers well.
 - **Updates and checks** — when a newer build is published, the engine's
   card shows *Update*; every download is checked against the SHA-256 the
@@ -44,8 +44,8 @@ it by itself** — no paths, no configuration.
 - **Console** — start an engine and talk to it in its protocol: every line
   sent and received, ready-made commands, and a live readout of its
   analysis (score, depth, speed, best lines).
-- **Learn** — thirteen lessons, from what an engine is to UCI, USI, GTP and
-  the mancala protocol, reading the analysis, options, thinking time,
+- **Learn** — fourteen lessons, from what an engine is to UCI, USI, GTP and
+  the mancala and old-games protocols, reading the analysis, options, thinking time,
   networks, Android and engine matches.
 - **Other apps, step by step** — exact steps for 18 programs (Arena, Cute
   Chess, BanksiaGUI, En Croissant, Nibbler, Lucas Chess, ChessBase,
@@ -128,6 +128,8 @@ Get the latest build from
 | **Shatranj · Makruk** | [BoardCraft Shatranj](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
 | | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
 | **Mangala · Kalah · Oware** | [BoardCraft Mancala](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
+| **Chaturanga** | BoardCraft Shatranj · Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
+| **Nine men's morris · Hnefatafl · Alquerque · Fanorona · Fox and geese · Konane · Gomoku** | [BoardCraft Classics](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
 | **Go** | [KataGo](https://github.com/lightvector/KataGo) (CPU, b6 network) 🧠 | MIT | | ✅ | |
 | | [GNU Go 3.8](https://www.gnu.org/software/gnugo/) | GPL-3.0 | | ✅ | |
 
@@ -247,6 +249,7 @@ any time.
 | `uciXiangqi` | xiangqi | UCI with Pikafish's ranks 0–9 |
 | `uciFairy` | xiangqi, shatranj, makruk | UCI with `UCI_Variant` (Fairy-Stockfish, BoardCraft Shatranj) |
 | `uciMancala` | mangala, kalah, oware | BoardCraft Mancala's UCI style protocol (below) |
+| `uciBoard` | morris, hnefatafl, alquerque, fanorona, foxgeese, konane, gomoku | BoardCraft Classics: UCI words with BoardCraft's position codes and move ids (below) |
 | `gtp` | go | GTP (KataGo, GNU Go) |
 
 ## Our own engines
@@ -290,7 +293,35 @@ rule, stalemate as a win in shatranj and a draw in makruk, the 70-move rule
 and makruk's counting rules. PVS with a hash table, quiescence, null move,
 late move reductions, killer and history moves and check extensions.
 
-Both engines also answer `d` (show the board), `moves` (legal moves),
+### BoardCraft Classics
+
+Seven old games with BoardCraft's own rules: **nine men's morris**
+(flying with three men), **hnefatafl** (Fetlar rules, 11 x 11), **alquerque**,
+**fanorona** (approach and withdrawal, chains), **fox and geese** (13 geese),
+**konane** (8 x 8) and **gomoku** (freestyle and exactly five). Alpha-beta
+with a hash table; gomoku reads only the points near the stones, wins and
+blocks first.
+
+```text
+uci
+setoption name UCI_Variant value morris      # morris | hnefatafl | alquerque | fanorona | foxgeese | konane | gomoku | gomokustd
+position code 0;7/7/7/7/7/7/7;9;9 moves -1-24
+go movetime 1000
+info depth 6 multipv 1 score cp 30 nodes 52011 time 412 pv -1-22
+bestmove -1-22
+```
+
+- **Position:** `<side>;<rows>;<hand0>;<hand1>`: 0 / 1 for the side to
+  move, the rows from the top split by `/`, a piece of the first player as
+  a capital letter (A = 1, B = 2: the hnefatafl king is `b`), of the second
+  as a small one, a run of empty points as its length; morris writes the
+  men still in hand after the board.
+- **Moves:** squares numbered from the top left, row by row, from 0:
+  `<from>-<to>`, every stop of a jump (`2-12-22`), `-1` for a man placed
+  from the hand, then the taken pieces in ascending order after an `x`
+  (`x7.17`).
+
+All three engines also answer `d` (show the board), `moves` (legal moves),
 `perft <n>` and `bench` (a fixed search that reports `Nodes/second`, as
 Stockfish does).
 
@@ -320,6 +351,7 @@ Our own engines need nothing but a C compiler:
 ```bash
 gcc -O2 -pthread -o bc-mancala  native/bcengines/mancala.c
 gcc -O2 -pthread -o bc-shatranj native/bcengines/shatranj.c
+gcc -O2 -pthread -o bc-classics native/bcengines/classics.c
 ```
 
 ### Adding an engine

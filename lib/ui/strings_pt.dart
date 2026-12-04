@@ -25,6 +25,13 @@ class SPt extends S {
     'checkers' => 'Checkers',
     'shatranj' => 'Shatranj',
     'mangala' => 'Mangala',
+    'morris' => 'Trilha',
+    'hnefatafl' => 'Hnefatafl',
+    'alquerque' => 'Alquerque',
+    'fanorona' => 'Fanorona',
+    'foxgeese' => 'A raposa e os gansos',
+    'konane' => 'Konane',
+    'gomoku' => 'Gomoku',
     _ => id,
   };
 

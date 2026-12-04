@@ -698,6 +698,50 @@ const lessons = <Lesson>[
     ],
   ),
   Lesson(
+    id: 'classics',
+    icon: Icons.blur_on_rounded,
+    colour: Color(0xFF8C6A3F),
+    titleEn: 'The old games',
+    titleTr: 'Eski oyunlar',
+    subEn: 'BoardCraft Classics: morris, hnefatafl, gomoku and more',
+    subTr: 'BoardCraft Classics: Dokuz Taş, Hnefatafl, Gomoku ve dahası',
+    level: 3,
+    blocks: [
+      Para(
+        'BoardCraft Classics plays seven old games: nine men\'s morris, hnefatafl, alquerque, fanorona, fox and geese, konane and gomoku. It speaks UCI words, but its positions and moves are BoardCraft\'s own: a position is a code (side to move; the rows from the top, a capital letter for the first player\'s pieces, a small one for the second\'s, numbers for empty points; then the men in hand), a move is the square numbers it goes over.',
+        'BoardCraft Classics yedi eski oyunu oynar: Dokuz Taş, Hnefatafl, Alquerque, Fanorona, Tilki ve Kazlar, Konane ve Gomoku. UCI sözcükleri konuşur ama konumları ve hamleleri BoardCraft\'ın kendisininkidir: konum bir koddur (sırası gelen taraf; yukarıdan satırlar, birinci oyuncunun taşları büyük, ikincininki küçük harf, boş noktalar sayı; sonra eldeki taşlar), hamle de geçtiği karelerin numaralarıdır.',
+      ),
+      Talk([
+        (true, 'uci', '', ''),
+        (false, 'id name BoardCraft Classics 1.0  ·  uciok', '', ''),
+        (
+          true,
+          'setoption name UCI_Variant value morris',
+          'morris, hnefatafl, alquerque, fanorona, foxgeese, konane, gomoku, gomokustd',
+          'morris, hnefatafl, alquerque, fanorona, foxgeese, konane, gomoku, gomokustd',
+        ),
+        (
+          true,
+          'position code 0;7/7/7/7/7/7/7;9;9',
+          'An empty morris board, nine men each in hand',
+          'Boş Dokuz Taş tahtası, eldeki dokuzar taş',
+        ),
+        (true, 'go movetime 1000', '', ''),
+        (
+          false,
+          'info depth 6 score cp 30 pv -1-24',
+          '-1: a man from the hand onto point 24',
+          '-1: elden 24. noktaya bir taş',
+        ),
+        (false, 'bestmove -1-24', '', ''),
+      ]),
+      Para(
+        'Squares are numbered from the top left, row by row, from 0. A jump lists every stop ("2-12-22"), and the pieces it takes follow an x ("x7.17"). "moves" prints every legal move of the position, "d" the board.',
+        'Kareler sol üstten başlayarak, satır satır, 0\'dan numaralanır. Bir atlama her durağı sıralar ("2-12-22"), aldığı taşlar x\'ten sonra gelir ("x7.17"). "moves" konumun bütün yasal hamlelerini, "d" tahtayı yazar.',
+      ),
+    ],
+  ),
+  Lesson(
     id: 'android',
     icon: Icons.phone_android_rounded,
     colour: Color(0xFFE0A84A),

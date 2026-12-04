@@ -25,6 +25,13 @@ class SDe extends S {
     'checkers' => 'Checkers',
     'shatranj' => 'Shatranj',
     'mangala' => 'Mangala',
+    'morris' => 'Mühle',
+    'hnefatafl' => 'Hnefatafl',
+    'alquerque' => 'Alquerque',
+    'fanorona' => 'Fanorona',
+    'foxgeese' => 'Fuchs und Gänse',
+    'konane' => 'Konane',
+    'gomoku' => 'Gomoku',
     _ => id,
   };
 

@@ -81,6 +81,13 @@ class S {
     'checkers' => 'Checkers',
     'shatranj' => _t('Shatranj', 'İslam Satrancı'),
     'mangala' => 'Mangala',
+    'morris' => _t('Nine men\'s morris', 'Dokuz Taş'),
+    'hnefatafl' => 'Hnefatafl',
+    'alquerque' => 'Alquerque',
+    'fanorona' => 'Fanorona',
+    'foxgeese' => _t('Fox and geese', 'Tilki ve Kazlar'),
+    'konane' => 'Konane',
+    'gomoku' => 'Gomoku',
     _ => id,
   };
   String get install => _t('Install', 'İndir');

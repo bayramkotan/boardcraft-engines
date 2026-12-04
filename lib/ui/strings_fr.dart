@@ -25,6 +25,13 @@ class SFr extends S {
     'checkers' => 'Checkers',
     'shatranj' => 'Shatranj',
     'mangala' => 'Mangala',
+    'morris' => 'Jeu du moulin',
+    'hnefatafl' => 'Hnefatafl',
+    'alquerque' => 'Alquerque',
+    'fanorona' => 'Fanorona',
+    'foxgeese' => 'Le renard et les oies',
+    'konane' => 'Konane',
+    'gomoku' => 'Gomoku',
     _ => id,
   };
 

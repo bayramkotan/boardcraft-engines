@@ -64,6 +64,15 @@ List<(String, String)> firstSession(String game, GameUse use) {
         ('genmove W', '= D4'),
         ('quit', '='),
       ];
+    case 'uciBoard':
+      return [
+        ('uci', 'id name BoardCraft Classics 1.0  ·  uciok'),
+        ('setoption name UCI_Variant value $game', ''),
+        ('isready', 'readyok'),
+        ('position startpos', ''),
+        ('go movetime 1000', 'info depth 6 … pv -1-24  ·  bestmove -1-24'),
+        ('quit', ''),
+      ];
     case 'uciMancala':
       return [
         ('uci', 'id name BoardCraft Mancala 1.0  ·  uciok'),
@@ -107,6 +116,7 @@ List<(String, String)> otherGuis(String game, String protocol) {
         ('KaTrain', 'https://github.com/sanderland/katrain'),
       ];
     case 'uciMancala':
+    case 'uciBoard':
       return const [];
     case 'uciXiangqi':
     case 'uciFairy':

@@ -20,7 +20,7 @@
  * check extensions. Evaluation: material, piece squares, king safety, the
  * bare king chase and driving a lone king to the edge.
  *
- * UCI options: UCI_Variant (shatranj, makruk), MultiPV, Skill Level
+ * UCI options: UCI_Variant (shatranj, makruk, chaturanga), MultiPV, Skill Level
  * (0-20; Fairy-Stockfish's negative levels count as 0), Hash. FEN as
  * Fairy-Stockfish writes it: shatranj K Q(firzan) B(alfil) N R P, makruk
  * K M(met) S(khon) N R P. Extra commands: d, perft <n>, moves.
@@ -33,6 +33,9 @@
 
 enum { PAWN = 1, KNIGHT, ALFIL, ROOK, FERZ, KING, KHON };
 static int makruk = 0;
+/* Chaturanga (as Fairy-Stockfish plays it): shatranj without the bare
+ * king rule. */
+static int chaturanga = 0;
 
 #define MATE 32000
 #define MATE_BOUND (MATE - 1000)
@@ -267,7 +270,7 @@ static int legal_moves(Pos *p, Move *out) {
 /* Bare king (shatranj): 0 play on, 1 the side to move is bared and has
  * lost, 2 both kings bare (draw). */
 static int bare_state(Pos *p) {
-  if (makruk) return 0;
+  if (makruk || chaturanga) return 0;
   int own = p->count[p->side], their = p->count[1 - p->side];
   if (own != 0) return 0;
   if (their == 0) return 2;
@@ -388,7 +391,8 @@ static int evaluate(const Pos *p) {
     int other = p->count[1 - side], mine = p->count[side];
     int sgn = side == 0 ? 1 : -1;
     /* Shatranj: baring the king wins; chase a thin side's last pieces. */
-    if (!makruk && mine > other && other <= 2) score += sgn * (3 - other) * 60;
+    if (!makruk && !chaturanga && mine > other && other <= 2)
+      score += sgn * (3 - other) * 60;
     /* A lone king (makruk, or no bare-king win in sight): drive it to the
      * edge and bring the own king close. */
     if (other == 0 && mine > 0 && pawns[1 - side] == 0) {
@@ -851,7 +855,8 @@ static void show(const Pos *p) {
     putchar('\n');
   }
   printf("%s to move, %s, quiet %d, check %d\n", p->side ? "black" : "white",
-         makruk ? "makruk" : "shatranj", p->quiet, in_check(p));
+         makruk ? "makruk" : chaturanga ? "chaturanga" : "shatranj", p->quiet,
+         in_check(p));
   fflush(stdout);
 }
 
@@ -871,7 +876,8 @@ int main(void) {
     if (!strcmp(cmd, "uci")) {
       say("id name " NAME);
       say("id author Bayram Kotan");
-      say("option name UCI_Variant type combo default shatranj var shatranj var makruk");
+      say("option name UCI_Variant type combo default shatranj var shatranj "
+          "var makruk var chaturanga");
       say("option name MultiPV type spin default 1 min 1 max 8");
       say("option name Skill Level type spin default 20 min -20 max 20");
       say("option name Hash type spin default 32 min 1 max 2048");
@@ -886,9 +892,10 @@ int main(void) {
       if (!parse_setoption(line, name, sizeof name, value, sizeof value)) continue;
       stop_search();
       if (ieq(name, "UCI_Variant")) {
-        int mk = ieq(value, "makruk");
-        if (mk != makruk) {
+        int mk = ieq(value, "makruk"), ch = ieq(value, "chaturanga");
+        if (mk != makruk || ch != chaturanga) {
           makruk = mk;
+          chaturanga = ch;
           tt_clear();
         }
         set_start(&pos);

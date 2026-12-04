@@ -24,6 +24,13 @@ class SJa extends S {
     'checkers' => 'Checkers',
     'shatranj' => 'シャトランジ',
     'mangala' => 'Mangala',
+    'morris' => 'ナイン・メンズ・モリス',
+    'hnefatafl' => 'Hnefatafl',
+    'alquerque' => 'Alquerque',
+    'fanorona' => 'Fanorona',
+    'foxgeese' => 'キツネとガチョウ',
+    'konane' => 'Konane',
+    'gomoku' => 'Gomoku',
     _ => id,
   };
 

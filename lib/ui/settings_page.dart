@@ -512,7 +512,19 @@ class _AddEngineDialogState extends State<AddEngineDialog> {
   bool _checking = false;
 
   static const _protocolGames = {
-    'uci': ['chess', 'xiangqi', 'shatranj', 'mangala'],
+    'uci': [
+      'chess',
+      'xiangqi',
+      'shatranj',
+      'mangala',
+      'morris',
+      'hnefatafl',
+      'alquerque',
+      'fanorona',
+      'foxgeese',
+      'konane',
+      'gomoku',
+    ],
     'usi': ['shogi'],
     'ucci': ['xiangqi'],
     'gtp': ['go'],

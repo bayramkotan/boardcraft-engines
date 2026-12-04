@@ -105,6 +105,7 @@ void main() {
     for (final (id, src, game) in const [
       ('bc-mancala', 'mancala', 'mangala'),
       ('bc-shatranj', 'shatranj', 'shatranj'),
+      ('bc-classics', 'classics', 'morris'),
     ]) {
       final e = c.engines.firstWhere((x) => x.id == id);
       expect(e.files.length, greaterThanOrEqualTo(4), reason: id);
@@ -249,6 +250,7 @@ void main() {
     );
     expect(appsFor(e('katago')).map((a) => a.name), contains('Sabaki'));
     expect(appsFor(e('bc-mancala')), isEmpty);
+    expect(appsFor(e('bc-classics')), isEmpty);
   });
 
   test('engines added by hand keep their program and protocol', () {

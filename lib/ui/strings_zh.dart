@@ -24,6 +24,13 @@ class SZh extends S {
     'checkers' => 'Checkers',
     'shatranj' => '沙特兰兹',
     'mangala' => 'Mangala',
+    'morris' => '九子棋',
+    'hnefatafl' => 'Hnefatafl',
+    'alquerque' => 'Alquerque',
+    'fanorona' => 'Fanorona',
+    'foxgeese' => '狐狸与鹅',
+    'konane' => 'Konane',
+    'gomoku' => 'Gomoku',
     _ => id,
   };
 

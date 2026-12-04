@@ -25,6 +25,13 @@ class SRu extends S {
     'checkers' => 'Checkers',
     'shatranj' => 'Шатрандж',
     'mangala' => 'Mangala',
+    'morris' => 'Мельница',
+    'hnefatafl' => 'Hnefatafl',
+    'alquerque' => 'Alquerque',
+    'fanorona' => 'Fanorona',
+    'foxgeese' => 'Лиса и гуси',
+    'konane' => 'Konane',
+    'gomoku' => 'Gomoku',
     _ => id,
   };
 

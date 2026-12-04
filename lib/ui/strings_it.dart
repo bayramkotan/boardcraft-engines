@@ -25,6 +25,13 @@ class SIt extends S {
     'checkers' => 'Checkers',
     'shatranj' => 'Shatranj',
     'mangala' => 'Mangala',
+    'morris' => 'Filetto',
+    'hnefatafl' => 'Hnefatafl',
+    'alquerque' => 'Alquerque',
+    'fanorona' => 'Fanorona',
+    'foxgeese' => 'La volpe e le oche',
+    'konane' => 'Konane',
+    'gomoku' => 'Gomoku',
     _ => id,
   };
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the engines BoardCraft Engines hosts in its releases: its own
-# (native/bcengines: BoardCraft Mancala, BoardCraft Shatranj) and the open
+# (native/bcengines: BoardCraft Mancala, BoardCraft Shatranj, BoardCraft
+# Classics) and the open
 # source ones from their unmodified official sources:
 #   Stockfish 19        official-stockfish/Stockfish        tag sf_19
 #   Fairy-Stockfish 14  fairy-stockfish/Fairy-Stockfish     tag fairy_sf_14 (largeboards)
@@ -107,7 +108,9 @@ build() { # engine platform make-args...
 # ---------------------------------------------------------------------------
 # BoardCraft's own engines, from this repository (native/bcengines, GPL-3):
 # BoardCraft Mancala (mangala, kalah, oware) and BoardCraft Shatranj
-# (shatranj, makruk). Small C programs: built fresh every time, never taken
+# (shatranj, makruk, chaturanga) and BoardCraft Classics (morris,
+# hnefatafl, alquerque, fanorona, fox and geese, konane, gomoku). Small C
+# programs: built fresh every time, never taken
 # from the cache, for all four platforms.
 # ---------------------------------------------------------------------------
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -136,7 +139,7 @@ build_own() { # engine source platform
   fi
   echo "::endgroup::"
 }
-for own in "bc-mancala mancala" "bc-shatranj shatranj"; do
+for own in "bc-mancala mancala" "bc-shatranj shatranj" "bc-classics classics"; do
   read -r engine src <<<"$own"
   for platform in android-arm64 android-x64 linux-x64 windows-x64; do
     build_own "$engine" "$src" "$platform"

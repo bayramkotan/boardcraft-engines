@@ -25,6 +25,13 @@ class SEs extends S {
     'checkers' => 'Checkers',
     'shatranj' => 'Shatranj',
     'mangala' => 'Mangala',
+    'morris' => 'Juego del molino',
+    'hnefatafl' => 'Hnefatafl',
+    'alquerque' => 'Alquerque',
+    'fanorona' => 'Fanorona',
+    'foxgeese' => 'El zorro y las ocas',
+    'konane' => 'Konane',
+    'gomoku' => 'Gomoku',
     _ => id,
   };
 
