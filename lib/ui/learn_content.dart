@@ -163,7 +163,7 @@ const lessons = <Lesson>[
         (
           'UCI',
           'Chess, and through UCI_Variant many variants (xiangqi, shatranj, makruk).',
-          'Satranç ve UCI_Variant ile birçok varyant (xiangqi, İslam satrancı, makruk).',
+          'Satranç ve UCI_Variant ile birçok varyant (xiangqi, Arap satrancı (şatranç), makruk).',
         ),
         (
           'USI',
@@ -589,7 +589,7 @@ const lessons = <Lesson>[
       ),
       Para(
         'BoardCraft Shatranj plays shatranj and makruk with their old rules: the firzan, the leaping alfil, baring the king, the counting rules of makruk.',
-        'BoardCraft Shatranj İslam satrancını ve makruku eski kurallarıyla oynar: firzan, sıçrayan alfil, şahı yalnız bırakma, makrukun sayma kuralları.',
+        'BoardCraft Shatranj Arap satrancını (şatranç) ve makruku eski kurallarıyla oynar: firzan, sıçrayan alfil, şahı yalnız bırakma, makrukun sayma kuralları.',
       ),
     ],
   ),
@@ -660,7 +660,7 @@ const lessons = <Lesson>[
       ),
       Talk([
         (true, 'uci', '', ''),
-        (false, 'id name BoardCraft Mancala 1.0  ·  uciok', '', ''),
+        (false, 'id name BoardCraft Mancala 1.1  ·  uciok', '', ''),
         (
           true,
           'setoption name UCI_Variant value mangala',
@@ -713,12 +713,12 @@ const lessons = <Lesson>[
       ),
       Talk([
         (true, 'uci', '', ''),
-        (false, 'id name BoardCraft Classics 1.0  ·  uciok', '', ''),
+        (false, 'id name BoardCraft Classics 1.1  ·  uciok', '', ''),
         (
           true,
           'setoption name UCI_Variant value morris',
-          'morris, hnefatafl, alquerque, fanorona, foxgeese, konane, gomoku, gomokustd',
-          'morris, hnefatafl, alquerque, fanorona, foxgeese, konane, gomoku, gomokustd',
+          'morris, hnefatafl, tablut, brandubh, alquerque, fanorona, foxgeese, foxgeese17, konane, gomoku, gomokustd',
+          'morris, hnefatafl, tablut, brandubh, alquerque, fanorona, foxgeese, foxgeese17, konane, gomoku, gomokustd',
         ),
         (
           true,

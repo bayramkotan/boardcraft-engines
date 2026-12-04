@@ -82,7 +82,7 @@ const List<GuiApp> guiApps = [
     tr: [
       'Tools → Settings → Engines, sonra "+" düğmesi.',
       'Name: istediğiniz ad. Command: yukarıdaki program (argümanları arkasına). Working directory: programın klasörü. Protocol: UCI.',
-      'Bir varyant için (xiangqi, İslam satrancı, makruk) Game → New içinde varyantı seçin; Cute Chess UCI_Variant\'ı kendisi gönderir.',
+      'Bir varyant için (xiangqi, Arap satrancı (şatranç), makruk) Game → New içinde varyantı seçin; Cute Chess UCI_Variant\'ı kendisi gönderir.',
       'Game → New: motoru bir ya da iki oyuncu olarak seçin; motor maçları için Tools → Tournament.',
     ],
     noteEn: 'Its command-line twin, cutechess-cli, runs engine tournaments in a terminal.',
@@ -295,7 +295,7 @@ const List<GuiApp> guiApps = [
     tr: [
       'Edit → Engines, sonra New.',
       'Yukarıdaki programı seçin; PyChess seçeneklerini okur.',
-      'İslam satrancı ve makruk gibi varyantlar yeni oyun başlarken seçilir.',
+      'Arap satrancı (şatranç) ve makruk gibi varyantlar yeni oyun başlarken seçilir.',
     ],
   ),
   GuiApp(

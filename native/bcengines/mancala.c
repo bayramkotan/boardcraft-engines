@@ -29,7 +29,7 @@
  */
 #include "common.h"
 
-#define NAME "BoardCraft Mancala 1.0"
+#define NAME "BoardCraft Mancala 1.1"
 enum { TURKISH, KALAH, OWARE };
 static const char *variant_names[] = {"mangala", "kalah", "oware"};
 static int variant = TURKISH;
@@ -353,6 +353,32 @@ static int order_moves(const Pos *p, int *m, int n, int tt_move) {
   return n;
 }
 
+/* At the horizon: captures and extra turns are played out (a few plies),
+   so a line does not stop just before a big capture. */
+static int qsearch(const Pos *p, int alpha, int beta, int ply, int qply) {
+  pv_len[ply] = ply;
+  if ((++nodes & 1023) == 0 && time_up()) return 0;
+  if (stop_flag) return 0;
+  if (game_over(p)) return terminal_score(p, ply);
+  int stand = evaluate(p);
+  if (stand >= beta || qply >= 4 || ply >= MAX_PLY - 1) return stand;
+  if (stand > alpha) alpha = stand;
+  int m[6];
+  int n = gen_moves(p, m);
+  for (int k = 0; k < n; k++) {
+    Pos q;
+    int took;
+    int again = sow(p, m[k], &q, &took);
+    if (!again && took <= 0) continue;
+    int v = again ? qsearch(&q, alpha, beta, ply + 1, qply + 1)
+                  : -qsearch(&q, -beta, -alpha, ply + 1, qply + 1);
+    if (stop_flag) return 0;
+    if (v >= beta) return v;
+    if (v > alpha) alpha = v;
+  }
+  return alpha;
+}
+
 static int search(const Pos *p, int depth, int alpha, int beta, int ply) {
   pv_len[ply] = ply;
   if ((++nodes & 1023) == 0 && time_up()) return 0;
@@ -371,7 +397,7 @@ static int search(const Pos *p, int depth, int alpha, int beta, int ply) {
   }
   path[ply] = h;
   if (ply >= MAX_PLY - 1) return evaluate(p);
-  if (depth <= 0) return evaluate(p);
+  if (depth <= 0) return qsearch(p, alpha, beta, ply, 0);
 
   TT *e = &tt[h & tt_mask];
   int tt_move = -1;

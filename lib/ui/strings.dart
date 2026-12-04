@@ -79,7 +79,7 @@ class S {
     'tr-draughts' => _t('Turkish draughts', 'Türk daması'),
     'intl-draughts' => _t('International draughts', 'Uluslararası dama'),
     'checkers' => 'Checkers',
-    'shatranj' => _t('Shatranj', 'İslam Satrancı'),
+    'shatranj' => _t('Shatranj', 'Arap Satrancı (Şatranç)'),
     'mangala' => 'Mangala',
     'morris' => _t('Nine men\'s morris', 'Dokuz Taş'),
     'hnefatafl' => 'Hnefatafl',
@@ -419,7 +419,7 @@ class S {
   String get about => _t('About', 'Hakkında');
   String get aboutBody => _t(
     'Downloads, tests and keeps the engines of chess, shogi, xiangqi, go, shatranj and mangala, and runs them for BoardCraft and any other program. Free software under the GPL.',
-    'Satranç, shogi, xiangqi, go, İslam satrancı ve mangala motorlarını indirir, dener ve güncel tutar; onları BoardCraft ve başka her program için çalıştırır. GPL lisanslı özgür yazılım.',
+    'Satranç, shogi, xiangqi, go, Arap satrancı (şatranç) ve mangala motorlarını indirir, dener ve güncel tutar; onları BoardCraft ve başka her program için çalıştırır. GPL lisanslı özgür yazılım.',
   );
 }
 

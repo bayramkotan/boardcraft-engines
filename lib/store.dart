@@ -36,7 +36,7 @@ class ChecksumMismatch implements Exception {
   String toString() => 'checksum mismatch: $file';
 }
 
-const String appVersion = '0.1.2';
+const String appVersion = '0.1.3';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.

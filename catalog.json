@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -33,7 +33,7 @@
       "kind": "open",
       "homepage": "https://fairy-stockfish.github.io",
       "source": "https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14",
-      "about_tr": "Satranç varyantları için Stockfish: shogi, xiangqi, janggi (Kore satrancı), İslam satrancı, makruk ve çaturanga oynar (büyük tahta sürümü).",
+      "about_tr": "Satranç varyantları için Stockfish: shogi, xiangqi, janggi (Kore satrancı), Arap satrancı (şatranç), makruk ve çaturanga oynar (büyük tahta sürümü).",
       "about_en": "Stockfish for chess variants: plays shogi, xiangqi, janggi (Korean chess), shatranj, makruk and chaturanga (large board build).",
       "games": {
         "shogi": {
@@ -71,7 +71,7 @@
       "author": "Bayram Kotan",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "1.0",
+      "build": "1.1",
       "homepage": "https://github.com/bayramkotan/boardcraft-engines",
       "source": "https://github.com/bayramkotan/boardcraft-engines/tree/main/native/bcengines",
       "about_tr": "BoardCraft'ın kendi mangala motoru: Türk mangalası, Kalah ve Oware. Tekrar oynama hamlelerini ve oyun sonunu sonuna kadar okur; az taş kalınca sonucu kesin bulur.",
@@ -95,10 +95,10 @@
       "author": "Bayram Kotan",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "1.1",
+      "build": "1.2",
       "homepage": "https://github.com/bayramkotan/boardcraft-engines",
       "source": "https://github.com/bayramkotan/boardcraft-engines/tree/main/native/bcengines",
-      "about_tr": "BoardCraft'ın kendi İslam satrancı, makruk ve çaturanga motoru: çıplak şah kuralını, makruk sayma kurallarını bilir; Fairy-Stockfish'ten küçük ve hafif.",
+      "about_tr": "BoardCraft'ın kendi Arap satrancı (şatranç), makruk ve çaturanga motoru: çıplak şah kuralını, makruk sayma kurallarını bilir; Fairy-Stockfish'ten küçük ve hafif.",
       "about_en": "BoardCraft's own shatranj, makruk and chaturanga engine: knows the bare king rule and the makruk counting rules; small and light next to Fairy-Stockfish.",
       "games": {
         "shatranj": {
@@ -122,11 +122,11 @@
       "author": "Bayram Kotan",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "1.0",
+      "build": "1.1",
       "homepage": "https://github.com/bayramkotan/boardcraft-engines",
       "source": "https://github.com/bayramkotan/boardcraft-engines/tree/main/native/bcengines",
-      "about_tr": "BoardCraft'ın eski oyunlar motoru: Dokuz Taş, Hnefatafl (Viking kral oyunu), Alquerque, Fanorona, Tilki ve Kazlar, Konane ve Gomoku. Kuralları BoardCraft'la birebir aynı, binlerce konumda hamle hamle denetlendi.",
-      "about_en": "BoardCraft's engine for the old games: nine men's morris, hnefatafl (the Viking king's game), alquerque, fanorona, fox and geese, konane and gomoku. Its rules are BoardCraft's own, checked move by move on thousands of positions.",
+      "about_tr": "BoardCraft'ın eski oyunlar motoru: Dokuz Taş, Hnefatafl (Viking kral oyunu; tablut ve brandubh da), Alquerque, Fanorona, Tilki ve Kazlar (13 ya da 17 kaz), Konane ve Gomoku. Kuralları BoardCraft'la birebir aynı, binlerce konumda hamle hamle denetlendi.",
+      "about_en": "BoardCraft's engine for the old games: nine men's morris, hnefatafl (the Viking king's game; also tablut and brandubh), alquerque, fanorona, fox and geese (13 or 17 geese), konane and gomoku. Its rules are BoardCraft's own, checked move by move on thousands of positions.",
       "games": {
         "morris": {
           "protocol": "uciBoard",

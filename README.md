@@ -264,7 +264,8 @@ Turkish **mangala** (Turkish Intelligence and Mind Games Federation rules),
 **Kalah** (6 pits, 4 stones) and **Oware / Awale** (Abapa rules).
 Iterative-deepening alpha-beta with principal variation search, a hash
 table and history ordering; extra turns are read as the same side moving
-again, and positions near the end are solved exactly.
+again, captures and extra turns are played out past the horizon
+(quiescence, since 1.1), and positions near the end are solved exactly.
 
 ```text
 uci
@@ -286,25 +287,31 @@ bestmove 6
 
 ### BoardCraft Shatranj
 
-**Shatranj** (the chess of the Islamic world) and **makruk** (Thai chess)
+**Shatranj** (medieval Arabic chess) and **makruk** (Thai chess)
 over UCI, with Fairy-Stockfish's FEN letters — shatranj `K Q(firzan)
 B(alfil) N R P`, makruk `K M(met) S(khon) N R P`. It knows the bare-king
 rule, stalemate as a win in shatranj and a draw in makruk, the 70-move rule
 and makruk's counting rules. PVS with a hash table, quiescence, null move,
-late move reductions, killer and history moves and check extensions.
+late move reductions, killer and history moves and check extensions; since
+1.2 also reverse futility, futility and late move pruning near the leaves.
 
 ### BoardCraft Classics
 
 Seven old games with BoardCraft's own rules: **nine men's morris**
-(flying with three men), **hnefatafl** (Fetlar rules, 11 x 11), **alquerque**,
-**fanorona** (approach and withdrawal, chains), **fox and geese** (13 geese),
-**konane** (8 x 8) and **gomoku** (freestyle and exactly five). Alpha-beta
-with a hash table; gomoku reads only the points near the stones, wins and
-blocks first.
+(flying with three men), **hnefatafl** (Fetlar rules on 11 x 11, and the
+same rules on tablut's 9 x 9 and brandubh's 7 x 7), **alquerque**,
+**fanorona** (approach and withdrawal, chains), **fox and geese** (13 or 17 geese),
+**konane** (8 x 8) and **gomoku** (freestyle and exactly five). Since 1.1:
+principal variation search with a hash table (compact move keys), killer
+and history moves, late move reductions and a capture quiescence search
+(morris, hnefatafl, alquerque, fox and geese) — two or three plies deeper
+than 1.0 in the same time. Gomoku reads only the points near the stones,
+wins and blocks first. `result` prints -2 (going on), -1 (drawn) or the
+winning side, for match scripts.
 
 ```text
 uci
-setoption name UCI_Variant value morris      # morris | hnefatafl | alquerque | fanorona | foxgeese | konane | gomoku | gomokustd
+setoption name UCI_Variant value morris      # morris | hnefatafl | tablut | brandubh | alquerque | fanorona | foxgeese | foxgeese17 | konane | gomoku | gomokustd
 position code 0;7/7/7/7/7/7/7;9;9 moves -1-24
 go movetime 1000
 info depth 6 multipv 1 score cp 30 nodes 52011 time 412 pv -1-22

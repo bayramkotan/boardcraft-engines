@@ -29,7 +29,7 @@
  */
 #include "common.h"
 
-#define NAME "BoardCraft Shatranj 1.0"
+#define NAME "BoardCraft Shatranj 1.2"
 
 enum { PAWN = 1, KNIGHT, ALFIL, ROOK, FERZ, KING, KHON };
 static int makruk = 0;
@@ -542,6 +542,12 @@ static int search(Pos *p, int depth, int alpha, int beta, int ply, int null_ok) 
     }
   }
   int pvnode = beta - alpha > 1;
+  int stand = -INF;
+  if (!pvnode && !check && ply > 0 && depth <= 3) {
+    stand = evaluate(p);
+    /* Reverse futility: far above beta near the leaves. */
+    if (stand - 110 * depth >= beta && beta < MATE_BOUND && beta > -MATE_BOUND) return stand;
+  }
   /* Null move: never in check, and only with pieces besides pawns (the
    * slow pieces of shatranj know zugzwang). */
   if (null_ok && !pvnode && !check && depth >= 3 && p->count[p->side] >= 3 && ply > 0) {
@@ -580,6 +586,17 @@ static int search(Pos *p, int depth, int alpha, int beta, int ply, int null_ok) 
       continue;
     }
     legal++;
+    /* Quiet moves that do not check, near the leaves of a null-window
+       node: dropped when even a good gain cannot lift them to alpha
+       (futility), or when they come late (late move pruning). */
+    if (!pvnode && !check && legal > 1 && !CAPT(m[i]) && depth <= 3 &&
+        m[i] != killers[ply][0] && m[i] != killers[ply][1] &&
+        alpha > -MATE_BOUND && !attacked(p, p->king[p->side], 1 - p->side)) {
+      if ((stand > -INF && stand + 130 * depth <= alpha) || legal > 4 + depth * depth * 2) {
+        unmake(p, m[i], &u);
+        continue;
+      }
+    }
     hist[hist_len++] = p->hash;
     int v;
     if (legal == 1) {

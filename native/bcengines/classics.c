@@ -6,8 +6,8 @@
  *
  * Protocol: UCI with BoardCraft's own position codes and move ids, the
  * same the app writes:
- *   setoption name UCI_Variant value morris|hnefatafl|alquerque|fanorona|
- *             foxgeese|konane|gomoku|gomokustd
+ *   setoption name UCI_Variant value morris|hnefatafl|tablut|brandubh|alquerque|fanorona|
+ *             foxgeese|foxgeese17|konane|gomoku|gomokustd
  *   position code <side>;<rows>;<hand0>;<hand1> [moves <id> ...]
  *   position startpos [moves <id> ...]
  *   go movetime <ms> | depth <n> | wtime ... | infinite
@@ -21,7 +21,7 @@
  *
  * Copyright (C) 2026 Bayram Kotan. GPL-3.0-or-later.
  */
-#define NAME "BoardCraft Classics 1.0"
+#define NAME "BoardCraft Classics 1.1"
 #include "common.h"
 
 enum { MORRIS, TAFL, ALQ, FAN, FOX, KONANE, GOMOKU, GOMOKUSTD, NGAMES };
@@ -29,6 +29,12 @@ static const char *game_names[NGAMES] = {
     "morris", "hnefatafl", "alquerque", "fanorona",
     "foxgeese", "konane", "gomoku", "gomokustd"};
 static int game = MORRIS;
+/* Fox and geese with 17 geese (UCI_Variant foxgeese17): the fox starts
+   in the middle and wins when 8 geese are left. */
+static int fox17 = 0;
+#define FOX_WINS_AT (fox17 ? 8 : 4)
+/* Hnefatafl's board: 11 (Fetlar), 9 (tablut) or 7 (brandubh). */
+static int tn = 11;
 static int W = 7, H = 7, N = 49;
 
 #define MAXSQ 225
@@ -158,7 +164,7 @@ static void set_game(int g) {
   game = g;
   switch (g) {
     case MORRIS: W = H = 7; break;
-    case TAFL: W = H = 11; break;
+    case TAFL: W = H = tn; break;
     case ALQ: W = H = 5; break;
     case FAN: W = 9; H = 5; break;
     case FOX: W = H = 7; break;
@@ -273,7 +279,7 @@ static int geese_left(const Pos *p) {
 
 static void gen_fox(const Pos *p, List *l) {
   if (p->side == 0) {
-    if (geese_left(p) <= 4) return;
+    if (geese_left(p) <= FOX_WINS_AT) return;
     static const int gd[5] = {0, 1, 2, 6, 7};
     for (int sq = 0; sq < 49; sq++) {
       if (p->b[sq] != 1) continue;
@@ -469,13 +475,16 @@ static void gen_morris(const Pos *p, List *l) {
 }
 
 /* Hnefatafl. */
-#define THRONE 60
-static int is_corner(int sq) { return sq == 0 || sq == 10 || sq == 110 || sq == 120; }
+#define THRONE (tn * tn / 2)
+static int is_corner(int sq) {
+  return sq == 0 || sq == tn - 1 || sq == tn * (tn - 1) || sq == tn * tn - 1;
+}
 static int restricted(int sq) { return sq == THRONE || is_corner(sq); }
 static const int TR[4] = {-1, 0, 1, 0}, TC[4] = {0, 1, 0, -1};
 
 static int king_on_corner(const Pos *p) {
-  return p->b[0] == -2 || p->b[10] == -2 || p->b[110] == -2 || p->b[120] == -2;
+  return p->b[0] == -2 || p->b[tn - 1] == -2 || p->b[tn * (tn - 1)] == -2 ||
+         p->b[tn * tn - 1] == -2;
 }
 
 static int hostile_to(const signed char *b, int sq, int victim_sign) {
@@ -486,10 +495,10 @@ static int hostile_to(const signed char *b, int sq, int victim_sign) {
 }
 
 static int king_captured(const signed char *b, int k) {
-  int r = k / 11, c = k % 11;
-  if (r == 0 || r == 10 || c == 0 || c == 10) return 0;
+  int r = k / tn, c = k % tn;
+  if (r == 0 || r == tn - 1 || c == 0 || c == tn - 1) return 0;
   for (int d = 0; d < 4; d++) {
-    int sq = (r + TR[d]) * 11 + c + TC[d];
+    int sq = (r + TR[d]) * tn + c + TC[d];
     if (b[sq] == 1) continue;
     if (sq == THRONE && b[sq] == 0) continue;
     return 0;
@@ -498,26 +507,26 @@ static int king_captured(const signed char *b, int k) {
 }
 
 static void tafl_add(const Pos *p, List *l, int from, int to, int piece) {
-  signed char b[121];
-  memcpy(b, p->b, 121);
+  signed char b[MAXSQ];
+  memcpy(b, p->b, (size_t)N);
   b[to] = (signed char)piece;
   b[from] = 0;
   int sign = piece > 0 ? 1 : -1;
   short caps[4];
   int nc = 0;
-  int r = to / 11, c = to % 11;
+  int r = to / tn, c = to % tn;
   for (int d = 0; d < 4; d++) {
     int r1 = r + TR[d], c1 = c + TC[d];
-    if (r1 < 0 || r1 > 10 || c1 < 0 || c1 > 10) continue;
-    int victim = r1 * 11 + c1, v = b[victim];
+    if (r1 < 0 || r1 >= tn || c1 < 0 || c1 >= tn) continue;
+    int victim = r1 * tn + c1, v = b[victim];
     if (!v || (v > 0 ? 1 : -1) == sign) continue;
     if (v == -2) {
       if (king_captured(b, victim)) caps[nc++] = (short)victim;
       continue;
     }
     int r2 = r1 + TR[d], c2 = c1 + TC[d];
-    if (r2 < 0 || r2 > 10 || c2 < 0 || c2 > 10) continue;
-    if (hostile_to(b, r2 * 11 + c2, v > 0 ? 1 : -1)) caps[nc++] = (short)victim;
+    if (r2 < 0 || r2 >= tn || c2 < 0 || c2 >= tn) continue;
+    if (hostile_to(b, r2 * tn + c2, v > 0 ? 1 : -1)) caps[nc++] = (short)victim;
   }
   push(l, from, to, NULL, 0, caps, nc);
 }
@@ -525,14 +534,14 @@ static void tafl_add(const Pos *p, List *l, int from, int to, int piece) {
 static void gen_tafl(const Pos *p, List *l) {
   if (p->king_taken || king_on_corner(p)) return;
   int sign = p->side == 0 ? 1 : -1;
-  for (int from = 0; from < 121; from++) {
+  for (int from = 0; from < N; from++) {
     int pc = p->b[from];
     if (!pc || (pc > 0 ? 1 : -1) != sign) continue;
-    int king = pc == -2, r0 = from / 11, c0 = from % 11;
+    int king = pc == -2, r0 = from / tn, c0 = from % tn;
     for (int d = 0; d < 4; d++) {
       int r = r0 + TR[d], c = c0 + TC[d];
-      while (r >= 0 && r < 11 && c >= 0 && c < 11) {
-        int to = r * 11 + c;
+      while (r >= 0 && r < tn && c >= 0 && c < tn) {
+        int to = r * tn + c;
         if (p->b[to]) break;
         if (!king && restricted(to)) break;
         tafl_add(p, l, from, to, pc);
@@ -691,7 +700,7 @@ static int result_of(const Pos *p, int nmoves) {
       if (!nmoves) return 1 - p->side;
       return -2;
     case FOX:
-      if (geese_left(p) <= 4) return 1;
+      if (geese_left(p) <= FOX_WINS_AT) return 1;
       if (!nmoves) return 1 - p->side;
       if (p->quiet >= 120) return -1;
       return -2;
@@ -740,17 +749,17 @@ static int eval_gomoku(const Pos *p) {
 
 static int eval_tafl(const Pos *p) {
   int k = -1, att = 0, def = 0;
-  for (int sq = 0; sq < 121; sq++) {
+  for (int sq = 0; sq < N; sq++) {
     if (p->b[sq] == -2) k = sq;
     if (p->b[sq] == 1) att++;
     if (p->b[sq] == -1) def++;
   }
   if (k < 0) return p->side == 0 ? 50000 : -50000;
-  int kr = k / 11, kc = k % 11, open = 0, near = 99, squeeze = 0, guards = 0;
+  int kr = k / tn, kc = k % tn, open = 0, near = 99, squeeze = 0, guards = 0;
   for (int d = 0; d < 4; d++) {
     int r = kr + TR[d], c = kc + TC[d], clear = 1;
-    while (r >= 0 && r < 11 && c >= 0 && c < 11) {
-      if (p->b[r * 11 + c]) {
+    while (r >= 0 && r < tn && c >= 0 && c < tn) {
+      if (p->b[r * tn + c]) {
         clear = 0;
         break;
       }
@@ -760,15 +769,20 @@ static int eval_tafl(const Pos *p) {
     open += clear;
     r = kr + TR[d];
     c = kc + TC[d];
-    if (r >= 0 && r < 11 && c >= 0 && c < 11 && p->b[r * 11 + c] == 1) squeeze++;
+    if (r >= 0 && r < tn && c >= 0 && c < tn && p->b[r * tn + c] == 1) squeeze++;
   }
-  static const int corners[4] = {0, 10, 110, 120};
+  const int corners[4] = {0, tn - 1, tn * (tn - 1), tn * tn - 1};
   for (int i = 0; i < 4; i++) {
-    int d = abs(corners[i] / 11 - kr) + abs(corners[i] % 11 - kc);
+    int cr = corners[i] / tn, cc = corners[i] % tn;
+    int d = abs(cr - kr) + abs(cc - kc);
     if (d < near) near = d;
+    /* Attackers on the squares next to the corner and diagonally in front
+       of it. */
+    int sr = cr == 0 ? 1 : -1, sc = cc == 0 ? 1 : -1;
+    guards += p->b[cr * tn + cc + sc] == 1;
+    guards += p->b[(cr + sr) * tn + cc] == 1;
+    guards += p->b[(cr + sr) * tn + cc + sc] == 1;
   }
-  static const int g[12] = {1, 11, 9, 21, 99, 111, 109, 119, 12, 20, 100, 108};
-  for (int i = 0; i < 12; i++) guards += p->b[g[i]] == 1;
   int ds = def * 100 - att * 70 + open * 140 + (20 - near) * 12 - squeeze * 60 -
            guards * 15;
   return p->side == 1 ? ds : -ds;
@@ -839,7 +853,7 @@ static int evaluate(const Pos *p, int nmoves) {
         }
         shape += (6 - sq / 7) * 2;
       }
-      int gs = (geese - 4) * 120 - fm * 25 - fj * 90 + shape;
+      int gs = (geese - FOX_WINS_AT) * 120 - fm * 25 - fj * 90 + shape;
       return p->side == 0 ? gs : -gs;
     }
     default:
@@ -863,7 +877,7 @@ typedef struct {
   int score;
   short depth;
   unsigned char flag;
-  char best[24];
+  uint32_t best;  /* move_key of the best move, 0 none */
 } TT;
 static TT *tt;
 static size_t tt_size;
@@ -880,10 +894,26 @@ static uint64_t hist[4096];
 static int hist_len;
 static uint64_t path_h[MAXPLY + 8];
 static Move movebuf[MAXPLY + 2][MAXM];
+static Move qbuf[MAXPLY + 2][MAXM];
 static int multipv = 1, skill = 20;
 static int64_t nodes;
 static char best_id[160];
 static int best_score, done_depth;
+
+/* Move ordering: killers per ply, history per from/to. */
+static uint32_t killers[MAXPLY + 8][2];
+static int history[MAXSQ + 1][MAXSQ];
+
+/* A number that tells moves apart (the captured set in any order). */
+static uint32_t move_key(const Move *m) {
+  uint32_t k = (uint32_t)(m->from + 2) * 2654435761u;
+  k = (k ^ (uint32_t)(m->to + 1)) * 2246822519u;
+  for (int i = 0; i < m->np; i++) k = (k ^ (uint32_t)(m->path[i] + 7)) * 3266489917u;
+  uint32_t c = 0;
+  for (int i = 0; i < m->nc; i++) c += (uint32_t)(m->cap[i] + 3) * 668265263u;
+  k ^= c;
+  return k ? k : 1;
+}
 
 static int seen_before(uint64_t h, int ply) {
   for (int i = 0; i < ply; i++)
@@ -981,16 +1011,18 @@ static void search_moves(const Pos *p, List *l) {
   else generate(p, l);
 }
 
-static void order(List *l, const char *first) {
-  /* Captures first (the most taken first), the hash move before all. */
+static void order(List *l, uint32_t first, int ply) {
+  /* The hash move, then captures (the most taken first), killers, and
+     the quiet moves by their history. */
   int key[MAXM];
-  char id[160];
   for (int i = 0; i < l->n; i++) {
-    key[i] = l->m[i].nc * 10;
-    if (first && first[0]) {
-      move_id(&l->m[i], id);
-      if (!strcmp(id, first)) key[i] = 1 << 20;
-    }
+    const Move *m = &l->m[i];
+    uint32_t mk = move_key(m);
+    if (first && mk == first) key[i] = 1 << 30;
+    else if (m->nc) key[i] = (1 << 26) + m->nc * 1000;
+    else if (ply < MAXPLY && mk == killers[ply][0]) key[i] = (1 << 25) + 1;
+    else if (ply < MAXPLY && mk == killers[ply][1]) key[i] = 1 << 25;
+    else key[i] = history[m->from + 1][m->to];
   }
   for (int i = 1; i < l->n; i++)
     for (int j = i; j > 0 && key[j - 1] < key[j]; j--) {
@@ -1001,6 +1033,38 @@ static void order(List *l, const char *first) {
       l->m[j] = l->m[j - 1];
       l->m[j - 1] = tm;
     }
+}
+
+/* Captures matter in these games and are not forced on every move. */
+static int quiet_game(void) {
+  return game == TAFL || game == MORRIS || game == ALQ || game == FOX;
+}
+
+static int qsearch(const Pos *p, int alpha, int beta, int ply, int qply) {
+  nodes++;
+  if ((nodes & 1023) == 0 && time_up()) return 0;
+  if (stop_flag) return 0;
+  List l = {qbuf[ply < MAXPLY ? ply : MAXPLY], 0};
+  generate(p, &l);
+  int res = result_of(p, l.n);
+  if (res != -2) return res == -1 ? 0 : (res == p->side ? WIN - ply : -WIN + ply);
+  int stand = evaluate(p, l.n);
+  if (stand >= beta || qply >= 6 || ply >= MAXPLY) return stand;
+  if (stand > alpha) alpha = stand;
+  int n = 0;
+  for (int i = 0; i < l.n; i++)
+    if (l.m[i].nc) l.m[n++] = l.m[i];
+  l.n = n;
+  order(&l, 0, MAXPLY);
+  for (int i = 0; i < l.n; i++) {
+    Pos q;
+    play(p, &l.m[i], &q);
+    int v = -qsearch(&q, -beta, -alpha, ply + 1, qply + 1);
+    if (stop_flag) return 0;
+    if (v >= beta) return v;
+    if (v > alpha) alpha = v;
+  }
+  return alpha;
 }
 
 static int negamax(const Pos *p, int depth, int alpha, int beta, int ply) {
@@ -1020,10 +1084,14 @@ static int negamax(const Pos *p, int depth, int alpha, int beta, int ply) {
   int res = result_of(p, l.n);
   if (res != -2) return res == -1 ? 0 : (res == p->side ? WIN - ply : -WIN + ply);
   if (seen_before(p->hash, ply)) return 0;
-  if (depth <= 0 || ply >= MAXPLY) return evaluate(p, l.n);
+  if (ply >= MAXPLY) return evaluate(p, l.n);
+  if (depth <= 0) {
+    if (quiet_game()) return qsearch(p, alpha, beta, ply, 0);
+    return evaluate(p, l.n);
+  }
   if (gomoku) gomoku_candidates(p, &l);
   TT *e = &tt[p->hash % tt_size];
-  const char *ttmove = NULL;
+  uint32_t ttmove = 0;
   if (e->key == p->hash) {
     ttmove = e->best;
     if (e->depth >= depth && ply > 0) {
@@ -1033,34 +1101,67 @@ static int negamax(const Pos *p, int depth, int alpha, int beta, int ply) {
       if (e->flag == 2 && v <= alpha) return v;
     }
   }
-  order(&l, ttmove);
+  order(&l, ttmove, ply);
   int a0 = alpha, best = -WIN * 2;
-  char bid[160] = "";
+  uint32_t bkey = 0;
   path_h[ply] = p->hash;
   for (int i = 0; i < l.n; i++) {
+    const Move *m = &l.m[i];
+    uint32_t mk = move_key(m);
     Pos q;
-    play(p, &l.m[i], &q);
-    int v = -negamax(&q, depth - 1, -beta, -alpha, ply + 1);
+    play(p, m, &q);
+    int v;
+    if (i == 0) {
+      v = -negamax(&q, depth - 1, -beta, -alpha, ply + 1);
+    } else {
+      /* Late quiet moves first at a reduced depth, all with a null
+         window; searched again when they might be better. */
+      int r = (depth >= 3 && i >= 3 && !m->nc && mk != killers[ply][0] &&
+               mk != killers[ply][1] && !gomoku)
+                  ? (i >= 8 && depth >= 5 ? 2 : 1)
+                  : 0;
+      v = -negamax(&q, depth - 1 - r, -alpha - 1, -alpha, ply + 1);
+      if (r && v > alpha && !stop_flag)
+        v = -negamax(&q, depth - 1, -alpha - 1, -alpha, ply + 1);
+      if (v > alpha && v < beta && !stop_flag)
+        v = -negamax(&q, depth - 1, -beta, -alpha, ply + 1);
+    }
     if (stop_flag) return 0;
     if (v > best) {
       best = v;
-      move_id(&l.m[i], bid);
+      bkey = mk;
     }
     if (v > alpha) alpha = v;
-    if (alpha >= beta) break;
+    if (alpha >= beta) {
+      if (!m->nc && ply < MAXPLY) {
+        if (killers[ply][0] != mk) {
+          killers[ply][1] = killers[ply][0];
+          killers[ply][0] = mk;
+        }
+        int *h = &history[m->from + 1][m->to];
+        *h += depth * depth;
+        if (*h > (1 << 24)) {
+          for (int a = 0; a <= MAXSQ; a++)
+            for (int b = 0; b < MAXSQ; b++) history[a][b] /= 2;
+        }
+      }
+      break;
+    }
   }
   e->key = p->hash;
   e->score = best;
   e->depth = (short)depth;
   e->flag = best <= a0 ? 2 : best >= beta ? 1 : 0;
-  strncpy(e->best, bid, sizeof e->best - 1);
-  e->best[sizeof e->best - 1] = 0;
+  e->best = bkey;
   return best;
 }
 
 static void *search_main(void *arg) {
   (void)arg;
   nodes = 0;
+  memset(killers, 0, sizeof killers);
+  for (int a = 0; a <= MAXSQ; a++)
+    for (int b = 0; b < MAXSQ; b++) history[a][b] /= 4;
   List root = {movebuf[MAXPLY + 1], 0};
   search_moves(&pos, &root);
   best_id[0] = 0;
@@ -1078,7 +1179,15 @@ static void *search_main(void *arg) {
     for (int i = 0; i < root.n; i++) {
       Pos q;
       play(&pos, &root.m[i], &q);
-      int v = -negamax(&q, depth - 1, -WIN * 2, multipv > 1 || skill < 20 ? WIN * 2 : -alpha, 1);
+      int v;
+      if (multipv > 1 || skill < 20 || i == 0) {
+        v = -negamax(&q, depth - 1, -WIN * 2, multipv > 1 || skill < 20 ? WIN * 2 : -alpha, 1);
+      } else {
+        /* The first move is the best so far: the others only have to be
+           shown worse, with a null window. */
+        v = -negamax(&q, depth - 1, -alpha - 1, -alpha, 1);
+        if (v > alpha && !stop_flag) v = -negamax(&q, depth - 1, -WIN * 2, -alpha, 1);
+      }
       if (stop_flag) break;
       if (skill < 20) v += (int)(rng64() % (unsigned)(1 + (20 - skill) * 12)) - (20 - skill) * 6;
       scores[i] = v;
@@ -1142,14 +1251,30 @@ static void set_start(Pos *p) {
       p->hand[0] = p->hand[1] = 9;
       break;
     case TAFL: {
-      for (int i = 3; i <= 7; i++) {
-        p->b[i] = p->b[110 + i] = p->b[i * 11] = p->b[i * 11 + 10] = 1;
+      int m = tn / 2;
+      if (tn == 11) {
+        for (int i = 3; i <= 7; i++) {
+          p->b[i] = p->b[110 + i] = p->b[i * 11] = p->b[i * 11 + 10] = 1;
+        }
+        p->b[16] = p->b[104] = p->b[56] = p->b[64] = 1;
+        static const int d[12][2] = {{3, 5}, {4, 4}, {4, 5}, {4, 6}, {5, 3}, {5, 4},
+                                     {5, 6}, {5, 7}, {6, 4}, {6, 5}, {6, 6}, {7, 5}};
+        for (int i = 0; i < 12; i++) p->b[d[i][0] * 11 + d[i][1]] = -1;
+      } else {
+        /* Tablut and brandubh: a cross of attackers, defenders around
+           the king. */
+        int arm = tn == 9 ? 1 : 0, reach = tn == 9 ? 2 : 1;
+        for (int k = -arm; k <= arm; k++) {
+          p->b[m + k] = p->b[(tn - 1) * tn + m + k] = 1;
+          p->b[(m + k) * tn] = p->b[(m + k) * tn + tn - 1] = 1;
+        }
+        p->b[tn + m] = p->b[(tn - 2) * tn + m] = p->b[m * tn + 1] = p->b[m * tn + tn - 2] = 1;
+        for (int k = 1; k <= reach; k++) {
+          p->b[(m - k) * tn + m] = p->b[(m + k) * tn + m] = -1;
+          p->b[m * tn + m - k] = p->b[m * tn + m + k] = -1;
+        }
       }
-      p->b[16] = p->b[104] = p->b[56] = p->b[64] = 1;
-      static const int d[12][2] = {{3, 5}, {4, 4}, {4, 5}, {4, 6}, {5, 3}, {5, 4},
-                                   {5, 6}, {5, 7}, {6, 4}, {6, 5}, {6, 6}, {7, 5}};
-      for (int i = 0; i < 12; i++) p->b[d[i][0] * 11 + d[i][1]] = -1;
-      p->b[60] = -2;
+      p->b[m * tn + m] = -2;
       break;
     }
     case ALQ:
@@ -1167,7 +1292,14 @@ static void set_start(Pos *p) {
       for (int c = 0; c < 7; c++) p->b[28 + c] = 1;
       for (int r = 5; r <= 6; r++)
         for (int c = 2; c <= 4; c++) p->b[r * 7 + c] = 1;
-      p->b[3] = -1;
+      if (fox17) {
+        /* Four more geese at the ends of the middle row; the fox in the
+           middle. */
+        p->b[21] = p->b[22] = p->b[26] = p->b[27] = 1;
+        p->b[24] = -1;
+      } else {
+        p->b[3] = -1;
+      }
       break;
     case KONANE:
       for (int sq = 0; sq < 64; sq++) p->b[sq] = ((sq / 8 + sq % 8) & 1) ? -1 : 1;
@@ -1269,7 +1401,7 @@ static void print_board(const Pos *p) {
     }
     putchar('\n');
   }
-  printf("%s, %s to move, hands %d %d\n", game_names[game], p->side ? "second" : "first",
+  printf("%s, %s to move, hands %d %d\n", (game == FOX && fox17) ? "foxgeese17" : (game == TAFL && tn != 11) ? (tn == 9 ? "tablut" : "brandubh") : game_names[game], p->side ? "second" : "first",
          p->hand[0], p->hand[1]);
   fflush(stdout);
 }
@@ -1292,7 +1424,7 @@ int main(void) {
       say("id name " NAME);
       say("id author Bayram Kotan");
       say("option name UCI_Variant type combo default morris var morris var hnefatafl "
-          "var alquerque var fanorona var foxgeese var konane var gomoku var gomokustd");
+          "var alquerque var fanorona var foxgeese var foxgeese17 var konane var gomoku var gomokustd");
       say("option name MultiPV type spin default 1 min 1 max 8");
       say("option name Skill Level type spin default 20 min 0 max 20");
       say("option name Hash type spin default 32 min 1 max 1024");
@@ -1310,9 +1442,21 @@ int main(void) {
       if (ieq(name, "UCI_Variant")) {
         for (int g = 0; g < NGAMES; g++)
           if (ieq(value, game_names[g])) {
+            fox17 = 0;
+            tn = 11;
             set_game(g);
             tt_clear();
           }
+        if (ieq(value, "foxgeese17")) {
+          fox17 = 1;
+          set_game(FOX);
+          tt_clear();
+        }
+        if (ieq(value, "tablut") || ieq(value, "brandubh")) {
+          tn = ieq(value, "tablut") ? 9 : 7;
+          set_game(TAFL);
+          tt_clear();
+        }
         set_start(&pos);
         hist_len = 0;
       } else if (ieq(name, "MultiPV")) {
@@ -1372,6 +1516,11 @@ int main(void) {
       }
       printf("\n");
       fflush(stdout);
+    } else if (!strcmp(cmd, "result")) {
+      /* -2 going on, -1 drawn, 0 / 1 the winner (for match scripts). */
+      List l = {movebuf[0], 0};
+      generate(&pos, &l);
+      say("result %d", result_of(&pos, l.n));
     } else if (!strcmp(cmd, "d")) {
       print_board(&pos);
     } else if (!strcmp(cmd, "perft")) {
