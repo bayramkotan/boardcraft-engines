@@ -167,7 +167,9 @@ class Catalog {
       final req = await client.getUrl(Uri.parse('${release}builds.json'));
       final resp = await req.close();
       if (resp.statusCode == 200) {
-        final j = jsonDecode(await resp.transform(utf8.decoder).join());
+        final j = jsonDecode(
+          await resp.transform(const Utf8Decoder(allowMalformed: true)).join(),
+        );
         if (j is Map && j['files'] is List) {
           built = {for (final f in j['files'] as List) '$f'};
         }
@@ -237,7 +239,9 @@ class Catalog {
       final req = await client.getUrl(Uri.parse(remoteUrl));
       final resp = await req.close();
       if (resp.statusCode == 200) {
-        final text = await resp.transform(utf8.decoder).join();
+        final text = await resp
+            .transform(const Utf8Decoder(allowMalformed: true))
+            .join();
         final c = Catalog.parse(text);
         if (c.version >= best.version) {
           best = c;

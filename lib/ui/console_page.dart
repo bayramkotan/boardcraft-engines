@@ -85,6 +85,7 @@ class _ConsolePageState extends State<ConsolePage> {
 
   Future<void> _choose(String id) async {
     await _stop();
+    if (!mounted) return;
     final e = m.byId(id);
     setState(() {
       _engineId = id;
@@ -106,6 +107,11 @@ class _ConsolePageState extends State<ConsolePage> {
     if (e == null || _session != null) return;
     try {
       final session = await store.startSession(e);
+      // The page was closed while the engine was starting: stop it again.
+      if (!mounted) {
+        await session.stop(quit: 'quit');
+        return;
+      }
       _sub = session.lines.listen(
         _onLine,
         onDone: () {
@@ -123,6 +129,7 @@ class _ConsolePageState extends State<ConsolePage> {
         _add(SessionLine(LineKind.note, s.consoleStarted(e.name)));
       });
     } catch (err) {
+      if (!mounted) return;
       setState(() => _add(SessionLine(LineKind.error, s.failed('$err'))));
     }
   }
@@ -202,7 +209,7 @@ class _ConsolePageState extends State<ConsolePage> {
     if (e == null) return;
     if (_session == null) await _start();
     final session = _session;
-    if (session == null) return;
+    if (session == null || !mounted) return;
     final use = e.games[_game] ?? e.games.values.first;
     setState(() {
       _lines.clear();
@@ -239,6 +246,7 @@ class _ConsolePageState extends State<ConsolePage> {
         session.send(opt.command(proto, o.value));
       }
       await session.ask('isready', (l) => l == 'readyok');
+      if (!mounted) return;
       session.send(switch (proto) {
         'usi' => 'usinewgame',
         'ucci' => 'setoption newgame',
@@ -248,6 +256,7 @@ class _ConsolePageState extends State<ConsolePage> {
       setState(() => _searching = true);
       session.send('go infinite');
     } catch (err) {
+      if (!mounted) return;
       setState(() => _add(SessionLine(LineKind.error, s.failed('$err'))));
     }
     _toEnd();

@@ -37,7 +37,7 @@ class ChecksumMismatch implements Exception {
   String toString() => 'checksum mismatch: $file';
 }
 
-const String appVersion = '0.1.5';
+const String appVersion = '0.1.6';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.
@@ -533,9 +533,20 @@ class EngineStore {
       ..userAgent = 'boardcraft-engines/$appVersion';
     try {
       final have = part.existsSync() ? part.lengthSync() : 0;
-      final req = await client.getUrl(Uri.parse(url));
+      final req = await client
+          .getUrl(Uri.parse(url))
+          .timeout(const Duration(seconds: 60));
       if (have > 0) req.headers.set(HttpHeaders.rangeHeader, 'bytes=$have-');
-      final resp = await req.close();
+      // A server that takes the request and never answers is a dead
+      // connection too.
+      final resp = await req.close().timeout(const Duration(seconds: 60));
+      if (have > 0 && resp.statusCode == 416) {
+        // Everything was received already (the size check failed on a
+        // connection closed at the very end): start over.
+        await resp.drain<void>();
+        part.deleteSync();
+        throw const SocketException('range not satisfiable');
+      }
       final resumed = have > 0 && resp.statusCode == 206;
       if (resp.statusCode != 200 && !resumed) {
         await resp.drain<void>();
@@ -688,7 +699,9 @@ class EngineStore {
           final dir = workDirOf(e);
           String text;
           if (Platform.isWindows) {
-            String q(String s) => '"${s.replaceAll('"', '""')}"';
+            // cmd expands %VAR% even inside quotes.
+            String q(String s) =>
+                '"${s.replaceAll('"', '""').replaceAll('%', '%%')}"';
             text =
                 '@echo off\r\n'
                 'rem ${e.name} - BoardCraft Engines launcher\r\n'
@@ -745,11 +758,11 @@ class EngineStore {
     }
 
     final a = p.stdout
-        .transform(utf8.decoder)
+        .transform(const Utf8Decoder(allowMalformed: true))
         .transform(const LineSplitter())
         .listen(line);
     final b = p.stderr
-        .transform(utf8.decoder)
+        .transform(const Utf8Decoder(allowMalformed: true))
         .transform(const LineSplitter())
         .listen(line);
     p.stdin.done.catchError((Object _) {});
@@ -791,7 +804,7 @@ class EngineStore {
     var name = e.name;
     final answer = Completer<String>();
     final sub = p.stdout
-        .transform(utf8.decoder)
+        .transform(const Utf8Decoder(allowMalformed: true))
         .transform(const LineSplitter())
         .listen((line) {
           final l = line.trim();

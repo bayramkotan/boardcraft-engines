@@ -278,21 +278,29 @@ class EngineSession {
       workingDirectory: workingDirectory,
     );
     final s = EngineSession._(p);
-    p.stdout
-        .transform(utf8.decoder)
+    final out = p.stdout
+        .transform(const Utf8Decoder(allowMalformed: true))
         .transform(const LineSplitter())
-        .listen((l) => s._add(LineKind.received, l));
-    p.stderr
-        .transform(utf8.decoder)
+        .listen((l) => s._add(LineKind.received, l))
+        .asFuture<void>()
+        .catchError((Object _) {});
+    final err = p.stderr
+        .transform(const Utf8Decoder(allowMalformed: true))
         .transform(const LineSplitter())
-        .listen((l) => s._add(LineKind.error, l));
+        .listen((l) => s._add(LineKind.error, l))
+        .asFuture<void>()
+        .catchError((Object _) {});
     p.stdin.done.catchError((Object _) {});
     unawaited(
-      p.exitCode.then((code) {
-        s.exitCode = code;
+      p.exitCode.then((code) async {
         s._closed = true;
+        // The last lines (often why an engine stopped) come after the
+        // exit code: wait for both pipes before closing.
+        await Future.wait([out, err])
+            .timeout(const Duration(seconds: 2), onTimeout: () => const []);
+        s.exitCode = code;
         s._add(LineKind.note, 'exit $code');
-        s._lines.close();
+        await s._lines.close();
       }),
     );
     return s;

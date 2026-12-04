@@ -190,7 +190,7 @@ class EngineHostService : Service() {
                         out.write(text.toByteArray(Charsets.UTF_8))
                         out.flush()
                     }
-                    first.startsWith("run ") -> run(first.substring(4).trim(), registry, input, out)
+                    first.startsWith("run ") -> run(first.substring(4).trim(), registry, c, input, out)
                     else -> {
                         out.write("error unknown command\n".toByteArray())
                         out.flush()
@@ -229,7 +229,7 @@ class EngineHostService : Service() {
         return null
     }
 
-    private fun run(id: String, registry: File, input: BufferedReader, out: OutputStream) {
+    private fun run(id: String, registry: File, client: Socket, input: BufferedReader, out: OutputStream) {
         val exe = enginePath(id, registry)
         if (exe == null) {
             out.write("error no engine $id\n".toByteArray())
@@ -237,8 +237,17 @@ class EngineHostService : Service() {
             return
         }
         exe.setExecutable(true, false)
-        val process = ProcessBuilder(listOf(exe.path) + engineArgs(id, registry))
-            .directory(exe.parentFile).start()
+        // A program that cannot run here (another processor, a broken
+        // download) answers with the reason instead of a silent hang.
+        val process = try {
+            ProcessBuilder(listOf(exe.path) + engineArgs(id, registry))
+                .directory(exe.parentFile).start()
+        } catch (e: Exception) {
+            val why = (e.message ?: e.javaClass.simpleName).replace('\n', ' ')
+            out.write("error cannot start $id: $why\n".toByteArray(Charsets.UTF_8))
+            out.flush()
+            return
+        }
         processes.add(process)
         out.write("ok\n".toByteArray())
         out.flush()
@@ -256,6 +265,9 @@ class EngineHostService : Service() {
                 }
             } catch (ignored: IOException) {
             }
+            // The engine has ended (or crashed): the caller sees the end of
+            // the stream instead of waiting for lines that never come.
+            try { client.shutdownOutput() } catch (ignored: IOException) {}
         }
         pump.isDaemon = true
         pump.start()
