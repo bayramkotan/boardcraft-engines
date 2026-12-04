@@ -234,6 +234,7 @@ class S {
   String themeName(String t) => switch (t) {
     'dark' => _t('dark', 'koyu'),
     'light' => _t('light', 'açık'),
+    'black' => _t('black', 'siyah'),
     _ => _t('system', 'sistem'),
   };
 
@@ -382,6 +383,9 @@ class S {
     'violet' => _t('Violet', 'Menekşe'),
     'coral' => _t('Coral', 'Mercan'),
     'slate' => _t('Slate', 'Arduvaz'),
+    'rose' => _t('Rose', 'Gül'),
+    'teal' => _t('Teal', 'Deniz mavisi'),
+    'amber' => _t('Amber', 'Kehribar'),
     _ => _t('Brass', 'Pirinç'),
   };
   String get engineServer => _t('Engine server', 'Motor sunucusu');
@@ -401,6 +405,84 @@ class S {
   String get addEngine => _t('Add an engine', 'Motor ekle');
   String get nameLabel => _t('Name', 'Ad');
   String get protocolLabel => _t('Protocol', 'Protokol');
+  String get useElsewhere =>
+      _t('Use in other programs', 'Başka programlarda kullan');
+  String get useElsewhereDesktop => _t(
+    'Choose the launcher below as the engine program in any GUI (Arena, Cute Chess, Sabaki, BanksiaGUI...). Its path stays the same when the engine is updated, and it starts the engine with its folder and arguments.',
+    'Herhangi bir arayüzde (Arena, Cute Chess, Sabaki, BanksiaGUI...) motor programı olarak aşağıdaki başlatıcıyı seçin. Motor güncellense de yolu değişmez; motoru kendi klasörü ve argümanlarıyla başlatır.',
+  );
+  String get useElsewhereAndroid => _t(
+    'Other apps reach the engine through the engine server: connect to the address below and send the command; from then on the connection talks to the engine.',
+    'Başka uygulamalar motora motor sunucusu üzerinden ulaşır: aşağıdaki adrese bağlanıp komutu gönderin; ondan sonra bağlantı doğrudan motorla konuşur.',
+  );
+  String get launcher => _t('Launcher', 'Başlatıcı');
+  String get noConnection => _t(
+    'no internet connection (tried four times)',
+    'internet bağlantısı yok (dört kez denendi)',
+  );
+  String get secureFailed => _t(
+    'the secure connection could not be made (check the date and time)',
+    'güvenli bağlantı kurulamadı (tarih ve saati kontrol edin)',
+  );
+  String get fileMissing => _t(
+    'the file is not on the server yet (try Refresh later)',
+    'dosya henüz sunucuda yok (bir süre sonra Yenile\'yi deneyin)',
+  );
+  String diskProblem(String why) =>
+      _t('could not write to the disk: $why', 'diske yazılamadı: $why');
+  String get serverAddress => _t('Address', 'Adres');
+  String get serverCommand => _t('Command', 'Komut');
+  String get launchersTitle =>
+      _t('Launchers for other programs', 'Başka programlar için başlatıcılar');
+  String get launchersBody => _t(
+    'One small launcher per installed engine in one folder, with a path that never changes.',
+    'Her kurulu motor için bir klasörde, yolu hiç değişmeyen küçük bir başlatıcı.',
+  );
+  String get launcherFolder => _t('Launcher folder', 'Başlatıcı klasörü');
+  String get textSize => _t('Text size', 'Yazı boyutu');
+  String textSizeName(String id) => switch (id) {
+    'small' => _t('Small', 'Küçük'),
+    'large' => _t('Large', 'Büyük'),
+    'larger' => _t('Larger', 'Daha büyük'),
+    _ => _t('Normal', 'Normal'),
+  };
+  String get densityLabel => _t('Density', 'Sıklık');
+  String densityName(String id) =>
+      id == 'compact' ? _t('Compact', 'Sık') : _t('Comfortable', 'Rahat');
+  String get behaviour => _t('Behaviour', 'Davranış');
+  String get catalogAtStart =>
+      _t('Fetch the catalogue at start', 'Açılışta kataloğu indir');
+  String get catalogAtStartSub => _t(
+    'Off: the copy from last time is used until you press Refresh.',
+    'Kapalı: Yenile\'ye basana kadar geçen seferki kopya kullanılır.',
+  );
+  String get showClosed =>
+      _t('Show closed-source engines', 'Kapalı kaynak motorları göster');
+  String get showClosedSub => _t(
+    'Free engines downloaded from their authors\' sites.',
+    'Yazarlarının sitesinden indirilen ücretsiz motorlar.',
+  );
+  String get engineDefaults => _t('Engine defaults', 'Motor varsayılanları');
+  String get engineDefaultsSub => _t(
+    'Every engine that has the option gets these, unless you set its own value on its options page.',
+    'Bu seçeneği olan her motor bunları alır; seçenekler sayfasında kendi değerini verdiyseniz o geçerli.',
+  );
+  String get threadsLabel => _t('Threads', 'İş parçacığı');
+  String get hashLabel => _t('Hash (MB)', 'Hash (MB)');
+  String get engineOwnDefault => _t('Engine default', 'Motorun kendi değeri');
+  String deviceCores(int n) =>
+      _t('This device: $n logical cores', 'Bu cihaz: $n mantıksal çekirdek');
+  String get consoleLabel => _t('Console', 'Konsol');
+  String get consoleFontLabel => _t('Text size', 'Yazı boyutu');
+  String get consoleTimesLabel =>
+      _t('Time before every line', 'Her satırın önünde saat');
+  String get resetSettings =>
+      _t('Reset all settings', 'Bütün ayarları sıfırla');
+  String get resetSettingsSub => _t(
+    'Look, behaviour, engine defaults and console go back to their defaults (language and lessons stay).',
+    'Görünüm, davranış, motor varsayılanları ve konsol varsayılana döner (dil ve dersler kalır).',
+  );
+  String get resetDone => _t('Settings reset', 'Ayarlar sıfırlandı');
   String get gamesLabel => _t('Games', 'Oyunlar');
   String get optionalLabel => _t('optional', 'isteğe bağlı');
   String get noSuchFile =>

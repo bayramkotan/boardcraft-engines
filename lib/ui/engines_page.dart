@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../catalog.dart';
 import '../host.dart';
+import '../prefs.dart';
 import 'engine_page.dart';
 import 'model.dart';
 import 'palette.dart';
@@ -51,6 +52,11 @@ class _EnginesPageState extends State<EnginesPage> {
     final shown = [
       for (final e in all)
         if ((!_installedOnly || store.installed(e) != null) &&
+            // Closed-source engines can be hidden in the settings (an
+            // installed one always shows).
+            (Prefs.instance.showClosed ||
+                e.kind != 'free' ||
+                store.installed(e) != null) &&
             (_filter == 'all' ||
                 (_filter == 'ai' ? e.ai : e.games.containsKey(_filter))) &&
             (q.isEmpty ||

@@ -20,6 +20,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'catalog.dart';
 import 'engine_protocol.dart';
+import 'prefs.dart';
 import 'sha256.dart';
 
 /// A download stopped by the user.
@@ -36,7 +37,7 @@ class ChecksumMismatch implements Exception {
   String toString() => 'checksum mismatch: $file';
 }
 
-const String appVersion = '0.1.4';
+const String appVersion = '0.1.5';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.
@@ -74,6 +75,19 @@ class EngineStore {
         ? await getApplicationSupportDirectory()
         : Directory(_desktopRoot());
     dir.createSync(recursive: true);
+    // Folders left by an install that stopped halfway (app closed during
+    // a download or a swap).
+    try {
+      final engines = Directory('${dir.path}${Platform.pathSeparator}engines');
+      if (engines.existsSync()) {
+        for (final x in engines.listSync()) {
+          if (x is Directory &&
+              (x.path.endsWith('.new') || x.path.endsWith('.old'))) {
+            x.deleteSync(recursive: true);
+          }
+        }
+      }
+    } catch (_) {}
     return EngineStore._(dir);
   }
 
@@ -389,11 +403,21 @@ class EngineStore {
     final key = platformKey;
     final asset = key == null ? null : e.files[key];
     if (asset == null) throw StateError('no build for this device');
-    final dir = engineDir(e.id)..createSync(recursive: true);
+    final dir = engineDir(e.id);
+    // Everything goes into a fresh folder first; the engine already
+    // installed (an update) keeps working until the new one is complete
+    // and checked, and stays if anything goes wrong.
+    final stage = Directory('${dir.path}.new');
+    try {
+      if (stage.existsSync()) stage.deleteSync(recursive: true);
+    } catch (_) {}
+    stage.createSync(recursive: true);
+    File inStage(File f) =>
+        File('${stage.path}$_sep${f.uri.pathSegments.last}');
     final jobs = <(String, File, String)>[
-      (catalog.url(asset), exeOf(e), asset),
+      (catalog.url(asset), inStage(exeOf(e)), asset),
       for (final d in e.data.entries)
-        (catalog.url(d.value), dataOf(e, d.key), d.value),
+        (catalog.url(d.value), inStage(dataOf(e, d.key)), d.value),
     ];
     // One progress bar over all files, weighted by their sizes as they
     // become known.
@@ -421,54 +445,124 @@ class EngineStore {
         }
       }
       if (!Platform.isWindows) {
-        await Process.run('chmod', ['755', exeOf(e).path]);
+        await Process.run('chmod', ['755', inStage(exeOf(e)).path]);
       }
-      if (e.build.isNotEmpty) _buildStamp(e).writeAsStringSync(e.build);
+      if (e.build.isNotEmpty) {
+        File('${stage.path}${_sep}build.txt').writeAsStringSync(e.build);
+      }
+      // Swap the folders: the old one aside, the new one in, the old one
+      // away (back again if the swap fails).
+      final old = Directory('${dir.path}.old');
+      if (old.existsSync()) old.deleteSync(recursive: true);
+      final hadOld = dir.existsSync();
+      if (hadOld) dir.renameSync(old.path);
+      try {
+        stage.renameSync(dir.path);
+      } catch (_) {
+        if (hadOld) old.renameSync(dir.path);
+        rethrow;
+      }
+      if (hadOld) {
+        try {
+          old.deleteSync(recursive: true);
+        } catch (_) {}
+      }
     } catch (_) {
       try {
-        dir.deleteSync(recursive: true);
+        if (stage.existsSync()) stage.deleteSync(recursive: true);
       } catch (_) {}
       rethrow;
     }
     await writeRegistry(catalog);
   }
 
+  /// Downloads [url] to [to] through a ".part" file. A dropped or stalled
+  /// connection is tried again up to three more times, going on from the
+  /// bytes already received when the server allows it.
   Future<void> _download(
     String url,
     File to,
     void Function(int got, int? size) onBytes, [
     bool Function()? cancelled,
   ]) async {
+    final part = File('${to.path}.part');
+    try {
+      if (part.existsSync()) part.deleteSync();
+    } catch (_) {}
+    Object? lastError;
+    for (var attempt = 0; attempt < 4; attempt++) {
+      if (attempt > 0) {
+        await Future<void>.delayed(Duration(seconds: 2 * attempt));
+      }
+      try {
+        await _downloadOnce(url, part, onBytes, cancelled);
+        if (to.existsSync()) to.deleteSync();
+        part.renameSync(to.path);
+        return;
+      } on DownloadCancelled {
+        try {
+          part.deleteSync();
+        } catch (_) {}
+        rethrow;
+      } on HttpException catch (err) {
+        // A missing file will not appear by trying again.
+        if (err.message.startsWith('HTTP 4')) rethrow;
+        lastError = err;
+      } on SocketException catch (err) {
+        lastError = err;
+      } on TimeoutException catch (err) {
+        lastError = err;
+      } on HandshakeException catch (err) {
+        lastError = err;
+      }
+    }
+    try {
+      part.deleteSync();
+    } catch (_) {}
+    throw lastError ?? StateError('download failed');
+  }
+
+  Future<void> _downloadOnce(
+    String url,
+    File part,
+    void Function(int got, int? size) onBytes,
+    bool Function()? cancelled,
+  ) async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 20)
       ..userAgent = 'boardcraft-engines/$appVersion';
     try {
+      final have = part.existsSync() ? part.lengthSync() : 0;
       final req = await client.getUrl(Uri.parse(url));
+      if (have > 0) req.headers.set(HttpHeaders.rangeHeader, 'bytes=$have-');
       final resp = await req.close();
-      if (resp.statusCode != 200) {
+      final resumed = have > 0 && resp.statusCode == 206;
+      if (resp.statusCode != 200 && !resumed) {
         await resp.drain<void>();
         throw HttpException('HTTP ${resp.statusCode}', uri: Uri.parse(url));
       }
-      final size = resp.contentLength >= 0 ? resp.contentLength : null;
-      final part = File('${to.path}.part');
-      final sink = part.openWrite();
-      var got = 0;
-      onBytes(0, size);
-      await for (final chunk in resp) {
-        if (cancelled != null && cancelled()) {
-          await sink.close();
-          try {
-            part.deleteSync();
-          } catch (_) {}
-          throw DownloadCancelled();
+      final rest = resp.contentLength >= 0 ? resp.contentLength : null;
+      final start = resumed ? have : 0;
+      final size = rest == null ? null : start + rest;
+      final sink = part.openWrite(
+        mode: resumed ? FileMode.append : FileMode.write,
+      );
+      var got = start;
+      onBytes(got, size);
+      try {
+        // No byte for a minute: the connection is dead, try again.
+        await for (final chunk in resp.timeout(const Duration(seconds: 60))) {
+          if (cancelled != null && cancelled()) throw DownloadCancelled();
+          sink.add(chunk);
+          got += chunk.length;
+          onBytes(got, size);
         }
-        sink.add(chunk);
-        got += chunk.length;
-        onBytes(got, size);
+      } finally {
+        await sink.close();
       }
-      await sink.close();
-      if (to.existsSync()) to.deleteSync();
-      part.renameSync(to.path);
+      if (size != null && got < size) {
+        throw const SocketException('connection closed early');
+      }
     } finally {
       client.close(force: true);
     }
@@ -518,7 +612,11 @@ class EngineStore {
               'protocol': g.value.protocol,
               // The game's own options (variant, network) win over the
               // ones chosen in the app.
-              'options': {..._chosenOptions(e), ...optionsFor(e, g.value)},
+              'options': {
+                ..._defaultOptions(e),
+                ..._chosenOptions(e),
+                ...optionsFor(e, g.value),
+              },
             },
         },
       });
@@ -531,6 +629,96 @@ class EngineStore {
     final tmp = File('${registryFile.path}.tmp')..writeAsStringSync(text);
     if (registryFile.existsSync()) registryFile.deleteSync();
     tmp.renameSync(registryFile.path);
+    writeLaunchers(catalog);
+  }
+
+  /// Threads and Hash from the settings for an engine that has them
+  /// (as it said last time it was asked) and no value of its own.
+  Map<String, String> _defaultOptions(EngineEntry e) {
+    final prefs = Prefs.instance;
+    if (!hasOptions(e)) return const {};
+    if (prefs.defaultThreads <= 0 && prefs.defaultHash <= 0) return const {};
+    final names = {
+      for (final o in cachedInfo(e)?.options ?? const <EngineOption>[]) o.name,
+    };
+    return {
+      if (prefs.defaultThreads > 0 && names.contains('Threads'))
+        'Threads': '${prefs.defaultThreads}',
+      if (prefs.defaultHash > 0 && names.contains('Hash'))
+        'Hash': '${prefs.defaultHash}',
+      if (prefs.defaultHash > 0 &&
+          !names.contains('Hash') &&
+          names.contains('USI_Hash'))
+        'USI_Hash': '${prefs.defaultHash}',
+    };
+  }
+
+  // ------------------------------------------------ launchers (desktop)
+
+  /// One small program per installed engine for other programs (Arena,
+  /// Cute Chess, Sabaki, BanksiaGUI...): its path never changes when the
+  /// engine is updated, and it starts the engine in its own folder with
+  /// the arguments it needs (KataGo's network and configuration).
+  Directory get launcherDir => Directory('${root.path}${_sep}bin');
+
+  /// The launcher of [e] (it may not exist yet).
+  File launcherOf(EngineEntry e) => File(
+    '${launcherDir.path}$_sep${e.id}${Platform.isWindows ? '.cmd' : ''}',
+  );
+
+  /// Launchers are made on desktop computers (Android runs engines only
+  /// through the engine server).
+  static bool get launchersSupported =>
+      Platform.isLinux || Platform.isWindows || Platform.isMacOS;
+
+  /// Writes a launcher for every installed engine and removes the ones of
+  /// engines no longer installed (all of them when turned off).
+  void writeLaunchers(Catalog catalog) {
+    if (!launchersSupported) return;
+    try {
+      final want = <String>{};
+      if (Prefs.instance.launchers) {
+        launcherDir.createSync(recursive: true);
+        for (final e in allEngines(catalog)) {
+          final inst = installed(e);
+          if (inst == null) continue;
+          final f = launcherOf(e);
+          want.add(f.path);
+          final args = argsFor(e);
+          final dir = workDirOf(e);
+          String text;
+          if (Platform.isWindows) {
+            String q(String s) => '"${s.replaceAll('"', '""')}"';
+            text =
+                '@echo off\r\n'
+                'rem ${e.name} - BoardCraft Engines launcher\r\n'
+                'cd /d ${q(dir)}\r\n'
+                '${[q(inst.path), ...args.map(q)].join(' ')} %*\r\n';
+          } else {
+            String q(String s) => "'${s.replaceAll("'", "'\\''")}'";
+            text =
+                '#!/bin/sh\n'
+                '# ${e.name} - BoardCraft Engines launcher\n'
+                'cd ${q(dir)} || exit 1\n'
+                'exec ${[q(inst.path), ...args.map(q)].join(' ')} "\$@"\n';
+          }
+          final old = f.existsSync() ? f.readAsStringSync() : null;
+          if (old != text) {
+            f.writeAsStringSync(text);
+            if (!Platform.isWindows) {
+              Process.runSync('chmod', ['755', f.path]);
+            }
+          }
+        }
+      }
+      if (launcherDir.existsSync()) {
+        for (final x in launcherDir.listSync()) {
+          if (x is File && !want.contains(x.path)) x.deleteSync();
+        }
+      }
+    } catch (_) {
+      // Launchers are a convenience; the registry is what BoardCraft uses.
+    }
   }
 
   /// The options chosen in this app, for the registry.

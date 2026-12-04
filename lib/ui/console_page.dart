@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../catalog.dart';
 import '../engine_protocol.dart';
+import '../prefs.dart';
 import '../store.dart';
 import 'model.dart';
 import 'palette.dart';
@@ -584,12 +585,26 @@ class _ConsolePageState extends State<ConsolePage> {
           LineKind.error => (const Color(0xFFE5675C), '!'),
           LineKind.note => (const Color(0xFF5BC48D), '•'),
         };
+        final size = Prefs.instance.consoleFont;
+        String two(int v) => v.toString().padLeft(2, '0');
+        final at = l.at;
+        final time =
+            '${two(at.hour)}:${two(at.minute)}:${two(at.second)}.'
+            '${(at.millisecond ~/ 10).toString().padLeft(2, '0')} ';
         return Text.rich(
           TextSpan(
             children: [
+              if (Prefs.instance.consoleTimes)
+                TextSpan(
+                  text: time,
+                  style: monoStyle.copyWith(
+                    color: const Color(0xFF6E7681),
+                    fontSize: size - 1,
+                  ),
+                ),
               TextSpan(
                 text: '$mark ',
-                style: monoStyle.copyWith(color: colour, fontSize: 12),
+                style: monoStyle.copyWith(color: colour, fontSize: size),
               ),
               TextSpan(
                 text: l.text,
@@ -597,7 +612,7 @@ class _ConsolePageState extends State<ConsolePage> {
                   color: l.kind == LineKind.received
                       ? const Color(0xFFBFC6CE)
                       : colour,
-                  fontSize: 12,
+                  fontSize: size,
                 ),
               ),
             ],

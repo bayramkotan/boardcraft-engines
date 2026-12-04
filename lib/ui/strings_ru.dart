@@ -7,8 +7,7 @@ class SRu extends S {
   const SRu() : super('ru');
 
   @override
-  String get subtitle =>
-      'Движки для BoardCraft. Установите движок, и BoardCraft сам его найдёт.';
+  String get subtitle => 'Движки для BoardCraft. Установите движок, и BoardCraft сам его найдёт.';
 
   @override
   String get all => 'Все';
@@ -54,7 +53,8 @@ class SRu extends S {
   String get installed => 'Установлен';
 
   @override
-  String get notForDevice => 'Нет сборки для этого устройства';
+  String get notForDevice =>
+      'Нет сборки для этого устройства';
 
   @override
   String get downloading => 'Загрузка';
@@ -66,17 +66,19 @@ class SRu extends S {
   String failed(String why) => 'Ошибка: $why';
 
   @override
-  String get serverOn => 'Сервер движков работает';
+  String get serverOn =>
+      'Сервер движков работает';
 
   @override
-  String get serverOff => 'Сервер движков остановлен';
+  String get serverOff =>
+      'Сервер движков остановлен';
 
   @override
-  String get serverAsk => 'Запустить сервер движков?';
+  String get serverAsk =>
+      'Запустить сервер движков?';
 
   @override
-  String get serverAskBody =>
-      'Он нужен BoardCraft, чтобы играть с установленными здесь движками. Он работает в фоне с уведомлением, пока вы его не остановите.';
+  String get serverAskBody => 'Он нужен BoardCraft, чтобы играть с установленными здесь движками. Он работает в фоне с уведомлением, пока вы его не остановите.';
 
   @override
   String get rememberChoice => 'Запомнить выбор';
@@ -101,12 +103,10 @@ class SRu extends S {
   };
 
   @override
-  String get serverHint =>
-      'BoardCraft играет с установленными движками через этот сервер.';
+  String get serverHint => 'BoardCraft играет с установленными движками через этот сервер.';
 
   @override
-  String get desktopHint =>
-      'BoardCraft на этом компьютере читает установленные движки отсюда:';
+  String get desktopHint => 'BoardCraft на этом компьютере читает установленные движки отсюда:';
 
   @override
   String get source => 'Исходники';
@@ -118,7 +118,8 @@ class SRu extends S {
   String get refresh => 'Обновить каталог';
 
   @override
-  String engineCount(int n, int inst) => 'Движков: $n · установлено: $inst';
+  String engineCount(int n, int inst) =>
+      'Движков: $n · установлено: $inst';
 
   @override
   String get openSource => 'Открытый код';
@@ -127,7 +128,8 @@ class SRu extends S {
   String get freeware => 'Бесплатный, закрытый код';
 
   @override
-  String get confirmRemove => 'Удалить этот движок?';
+  String get confirmRemove =>
+      'Удалить этот движок?';
 
   @override
   String get cancel => 'Отмена';
@@ -145,27 +147,22 @@ class SRu extends S {
   String get connectTitle => 'Подключение';
 
   @override
-  String get connectSub =>
-      'как он запускается и как с ним говорит любая оболочка';
+  String get connectSub => 'как он запускается и как с ним говорит любая оболочка';
 
   @override
   String get connectHow => 'Как это работает';
 
   @override
-  String connectStep1(String f) =>
-      'Движок — это программа без окна. Оболочка запускает его и пишет ему на вход команды $f, по одной в строке.';
+  String connectStep1(String f) => 'Движок — это программа без окна. Оболочка запускает его и пишет ему на вход команды $f, по одной в строке.';
 
   @override
-  String get connectStep2 =>
-      'Движок отвечает в свой вывод: имя, параметры, затем анализ и выбранный ход.';
+  String get connectStep2 => 'Движок отвечает в свой вывод: имя, параметры, затем анализ и выбранный ход.';
 
   @override
-  String get connectStep3 =>
-      'Перед первым поиском оболочка задаёт параметры ниже; без них движок может играть в другую игру или не найти свою сеть.';
+  String get connectStep3 => 'Перед первым поиском оболочка задаёт параметры ниже; без них движок может играть в другую игру или не найти свою сеть.';
 
   @override
-  String connectStep4(String f) =>
-      'Любая оболочка, понимающая $f, может его использовать: укажите программу и выберите $f.';
+  String connectStep4(String f) => 'Любая оболочка, понимающая $f, может его использовать: укажите программу и выберите $f.';
 
   @override
   String get connectStart => 'Запуск';
@@ -177,51 +174,45 @@ class SRu extends S {
   String get connectCommand => 'Командная строка (попробуйте в терминале)';
 
   @override
-  String get connectArgs =>
-      'Эти аргументы — часть команды: укажите их и в поле «аргументы» оболочки.';
+  String get connectArgs => 'Эти аргументы — часть команды: укажите их и в поле «аргументы» оболочки.';
 
   @override
-  String get connectInstallFirst =>
-      'Сначала установите движок; программа появится по этому пути.';
+  String get connectInstallFirst => 'Сначала установите движок; программа появится по этому пути.';
 
   @override
   String get connectOptions => 'Параметры для установки';
 
   @override
-  String get connectAndroid =>
-      'Android разрешает запускать скачанные программы только этому приложению, поэтому их запускает его сервер движков: подключитесь к 127.0.0.1:$hostPort на этом устройстве и отправьте «run <id>»; после «ok» соединение и есть движок.';
+  String get connectAndroid => 'Android разрешает запускать скачанные программы только этому приложению, поэтому их запускает его сервер движков: подключитесь к 127.0.0.1:$hostPort на этом устройстве и отправьте «run <id>»; после «ok» соединение и есть движок.';
 
   @override
-  String get connectAndroidShell => 'в Termux, при запущенном сервере';
+  String get connectAndroidShell =>
+      'в Termux, при запущенном сервере';
 
   @override
-  String get connectAndroidApps =>
-      'Оболочка на Android может сделать то же через сокет («list» отдаёт все установленные движки в JSON). BoardCraft делает именно так.';
+  String get connectAndroidApps => 'Оболочка на Android может сделать то же через сокет («list» отдаёт все установленные движки в JSON). BoardCraft делает именно так.';
 
   @override
-  String get connectMacos =>
-      'Сборки для macOS пока нет. Движок собирается из исходников обычным make и компилятором C/C++:';
+  String get connectMacos => 'Сборки для macOS пока нет. Движок собирается из исходников обычным make и компилятором C/C++:';
 
   @override
-  String connectSession(String f) => 'Первый сеанс $f';
+  String connectSession(String f) =>
+      'Первый сеанс $f';
 
   @override
   String get connectOtherGuis => 'В других оболочках';
 
   @override
-  String connectGuiHow(String f) =>
-      'В менеджере движков оболочки: добавьте движок, выберите программу выше, протокол $f, добавьте аргументы и параметры, если есть. Нажмите на название, чтобы скопировать адрес.';
+  String connectGuiHow(String f) => 'В менеджере движков оболочки: добавьте движок, выберите программу выше, протокол $f, добавьте аргументы и параметры, если есть. Нажмите на название, чтобы скопировать адрес.';
 
   @override
-  String get connectNoGui =>
-      'Другие оболочки пока не играют в манкалу с движками. Протокол — простой текст (см. выше): им может управлять короткий скрипт.';
+  String get connectNoGui => 'Другие оболочки пока не играют в манкалу с движками. Протокол — простой текст (см. выше): им может управлять короткий скрипт.';
 
   @override
   String get connectBoardCraft => 'BoardCraft';
 
   @override
-  String get connectBoardCraftBody =>
-      'BoardCraft ничего из этого не нужно: он сам находит установленные движки (registry.json на компьютере, сервер движков на Android) и показывает их в выборе движков.';
+  String get connectBoardCraftBody => 'BoardCraft ничего из этого не нужно: он сам находит установленные движки (registry.json на компьютере, сервер движков на Android) и показывает их в выборе движков.';
 
   @override
   String get copy => 'Копировать';
@@ -230,8 +221,7 @@ class SRu extends S {
   String get copied => 'Скопировано';
 
   @override
-  String get checksumFailed =>
-      'Загрузка повреждена (контрольная сумма не совпадает); движок не установлен.';
+  String get checksumFailed => 'Загрузка повреждена (контрольная сумма не совпадает); движок не установлен.';
 
   @override
   String get benchTitle => 'Тест скорости';
@@ -240,7 +230,8 @@ class SRu extends S {
   String get benchRunning => 'Идёт тест скорости…';
 
   @override
-  String get benchNone => 'У этого движка нет теста скорости.';
+  String get benchNone =>
+      'У этого движка нет теста скорости.';
 
   @override
   String benchResult(int nps) {
@@ -260,6 +251,7 @@ class SRu extends S {
   String themeName(String t) => switch (t) {
     'dark' => 'тёмная',
     'light' => 'светлая',
+    'black' => 'чёрная',
     _ => 'системная',
   };
 
@@ -287,11 +279,11 @@ class SRu extends S {
   String get updateAll => 'Обновить все';
 
   @override
-  String get ownEngine => 'Добавлен с этого компьютера';
+  String get ownEngine =>
+      'Добавлен с этого компьютера';
 
   @override
-  String get confirmRemoveOwn =>
-      'Убрать из списка? Сама программа останется на месте.';
+  String get confirmRemoveOwn => 'Убрать из списка? Сама программа останется на месте.';
 
   @override
   String get notInstalled => 'Не установлен';
@@ -303,16 +295,20 @@ class SRu extends S {
   String get options => 'Параметры';
 
   @override
-  String get optionsSub => 'Все настройки движка';
+  String get optionsSub =>
+      'Все настройки движка';
 
   @override
-  String optionsChanged(int n) => 'Изменено параметров: $n';
+  String optionsChanged(int n) =>
+      'Изменено параметров: $n';
 
   @override
-  String get noOptionsShort => 'В этом протоколе нет параметров';
+  String get noOptionsShort =>
+      'В этом протоколе нет параметров';
 
   @override
-  String get consoleSub => 'Говорите с ним, смотрите, как он думает';
+  String get consoleSub =>
+      'Говорите с ним, смотрите, как он думает';
 
   @override
   String get otherApps => 'Другие приложения';
@@ -339,18 +335,20 @@ class SRu extends S {
   String get stepByStep => 'Пошаговые инструкции';
 
   @override
-  String get optionsHint =>
-      'Прочитаны из самого движка. Изменённые значения хранятся в реестре: BoardCraft и другие программы, читающие его, запускают движок с ними. Вариант и сеть каждой игры задаются за вас.';
+  String get optionsHint => 'Прочитаны из самого движка. Изменённые значения хранятся в реестре: BoardCraft и другие программы, читающие его, запускают движок с ними. Вариант и сеть каждой игры задаются за вас.';
 
   @override
-  String get optionsSaved => 'Параметры сохранены в реестре';
+  String get optionsSaved =>
+      'Параметры сохранены в реестре';
 
   @override
-  String saveOptions(int n) =>
-      n == 0 ? 'Сохранить: вернуть по умолчанию' : 'Сохранить изменения: $n';
+  String saveOptions(int n) => n == 0
+      ? 'Сохранить: вернуть по умолчанию'
+      : 'Сохранить изменения: $n';
 
   @override
-  String get unsavedTitle => 'Выйти без сохранения?';
+  String get unsavedTitle =>
+      'Выйти без сохранения?';
 
   @override
   String get unsavedBody => 'Сделанные здесь изменения пропадут.';
@@ -362,7 +360,8 @@ class SRu extends S {
   String get keepEditing => 'Продолжить';
 
   @override
-  String get readAgain => 'Перечитать параметры';
+  String get readAgain =>
+      'Перечитать параметры';
 
   @override
   String get resetAll => 'Всё по умолчанию';
@@ -374,7 +373,8 @@ class SRu extends S {
   String get searchOptions => 'Поиск параметров';
 
   @override
-  String get noOptions => 'У этого движка нет параметров.';
+  String get noOptions =>
+      'У этого движка нет параметров.';
 
   @override
   String get commonOptions => 'Самые нужные';
@@ -389,8 +389,7 @@ class SRu extends S {
   String get empty => 'пусто';
 
   @override
-  String get consoleIntro =>
-      'Запустите движок и говорите с ним на его протоколе.';
+  String get consoleIntro => 'Запустите движок и говорите с ним на его протоколе.';
 
   @override
   String consoleStarted(String name) => '$name запущен';
@@ -417,12 +416,10 @@ class SRu extends S {
   String get startFirst => 'Сначала запустите движок';
 
   @override
-  String get consoleEmpty =>
-      'Нажмите «Анализ» для готового старта или «Запустить» и вводите команды сами. Ваши строки золотые, ответы движка серые.';
+  String get consoleEmpty => 'Нажмите «Анализ» для готового старта или «Запустить» и вводите команды сами. Ваши строки золотые, ответы движка серые.';
 
   @override
-  String get consoleNoEngine =>
-      'Движков пока нет. Установите движок на странице «Движки» и возвращайтесь поговорить с ним.';
+  String get consoleNoEngine => 'Движков пока нет. Установите движок на странице «Движки» и возвращайтесь поговорить с ним.';
 
   @override
   String get analyse => 'Анализ';
@@ -446,15 +443,13 @@ class SRu extends S {
   String bestMove(String m) => 'Лучший ход: $m';
 
   @override
-  String get appsIntro =>
-      'Каждый движок здесь работает и в других программах. Откройте приложение, чтобы увидеть точные шаги; программу и аргументы можно сразу скопировать.';
+  String get appsIntro => 'Каждый движок здесь работает и в других программах. Откройте приложение, чтобы увидеть точные шаги; программу и аргументы можно сразу скопировать.';
 
   @override
   String get thisEngine => 'Этот движок';
 
   @override
-  String get learnIntro =>
-      'Как думают движки и как программы с ними говорят — от первой идеи до управления движком своими руками.';
+  String get learnIntro => 'Как думают движки и как программы с ними говорят — от первой идеи до управления движком своими руками.';
 
   @override
   String learnLevel(int level) => switch (level) {
@@ -479,7 +474,8 @@ class SRu extends S {
   String get continueLearning => 'СЛЕДУЮЩИЙ УРОК';
 
   @override
-  String lessonsDone(int done, int all) => 'Прочитано уроков: $done из $all';
+  String lessonsDone(int done, int all) =>
+      'Прочитано уроков: $done из $all';
 
   @override
   String minutes(int n) => '$n мин';
@@ -509,6 +505,9 @@ class SRu extends S {
     'violet' => 'Фиалка',
     'coral' => 'Коралл',
     'slate' => 'Сланец',
+    'rose' => 'Розовый',
+    'teal' => 'Бирюзовый',
+    'amber' => 'Янтарный',
     _ => 'Латунь',
   };
 
@@ -516,19 +515,16 @@ class SRu extends S {
   String get engineServer => 'Сервер движков';
 
   @override
-  String get serverIdleNote =>
-      'Он сам останавливается через десять минут без работающих движков; BoardCraft запускает его снова, когда нужно.';
+  String get serverIdleNote => 'Он сам останавливается через десять минут без работающих движков; BoardCraft запускает его снова, когда нужно.';
 
   @override
   String get ownEngines => 'Свои движки';
 
   @override
-  String get ownEnginesHint =>
-      'Можно добавить любую программу-движок с этого компьютера: она попадёт в реестр, и BoardCraft и консоль тоже смогут её использовать.';
+  String get ownEnginesHint => 'Можно добавить любую программу-движок с этого компьютера: она попадёт в реестр, и BoardCraft и консоль тоже смогут её использовать.';
 
   @override
-  String get ownEnginesAndroid =>
-      'На Android работают только движки, скачанные этим приложением; добавлять свои можно в Windows, Linux и macOS.';
+  String get ownEnginesAndroid => 'На Android работают только движки, скачанные этим приложением; добавлять свои можно в Windows, Linux и macOS.';
 
   @override
   String get addEngine => 'Добавить движок';
@@ -540,13 +536,130 @@ class SRu extends S {
   String get protocolLabel => 'Протокол';
 
   @override
+  String get useElsewhere =>
+      'Использовать в других программах';
+
+  @override
+  String get useElsewhereDesktop => 'Выберите запускатель ниже как программу движка в любой оболочке (Arena, Cute Chess, Sabaki, BanksiaGUI...). Его путь не меняется при обновлении движка, и он запускает движок с его папкой и аргументами.';
+
+  @override
+  String get useElsewhereAndroid => 'Другие приложения обращаются к движку через сервер движков: подключитесь к адресу ниже и отправьте команду; дальше соединение говорит прямо с движком.';
+
+  @override
+  String get launcher => 'Запускатель';
+
+  @override
+  String get noConnection => 'нет подключения к интернету (четыре попытки)';
+
+  @override
+  String get secureFailed => 'не удалось установить защищённое соединение (проверьте дату и время)';
+
+  @override
+  String get fileMissing => 'файла пока нет на сервере (попробуйте «Обновить» позже)';
+
+  @override
+  String diskProblem(String why) =>
+      'не удалось записать на диск: $why';
+
+  @override
+  String get serverAddress => 'Адрес';
+
+  @override
+  String get serverCommand => 'Команда';
+
+  @override
+  String get launchersTitle =>
+      'Запускатели для других программ';
+
+  @override
+  String get launchersBody => 'Небольшой запускатель для каждого установленного движка в одной папке, с путём, который никогда не меняется.';
+
+  @override
+  String get launcherFolder => 'Папка запускателей';
+
+  @override
+  String get textSize => 'Размер текста';
+
+  @override
+  String textSizeName(String id) => switch (id) {
+    'small' => 'Мелкий',
+    'large' => 'Крупный',
+    'larger' => 'Ещё крупнее',
+    _ => 'Обычный',
+  };
+
+  @override
+  String get densityLabel => 'Плотность';
+
+  @override
+  String densityName(String id) =>
+      id == 'compact' ? 'Плотная' : 'Свободная';
+
+  @override
+  String get behaviour => 'Поведение';
+
+  @override
+  String get catalogAtStart =>
+      'Загружать каталог при запуске';
+
+  @override
+  String get catalogAtStartSub => 'Выключено: используется прошлая копия, пока вы не нажмёте «Обновить».';
+
+  @override
+  String get showClosed =>
+      'Показывать движки с закрытым кодом';
+
+  @override
+  String get showClosedSub => 'Бесплатные движки, загружаемые с сайтов их авторов.';
+
+  @override
+  String get engineDefaults => 'Настройки движков по умолчанию';
+
+  @override
+  String get engineDefaultsSub => 'Каждый движок с такой опцией получает эти значения, если вы не задали ему своё на странице опций.';
+
+  @override
+  String get threadsLabel => 'Потоки';
+
+  @override
+  String get hashLabel => 'Хеш (МБ)';
+
+  @override
+  String get engineOwnDefault => 'Значение движка';
+
+  @override
+  String deviceCores(int n) =>
+      'Это устройство: $n логических ядер';
+
+  @override
+  String get consoleLabel => 'Консоль';
+
+  @override
+  String get consoleFontLabel => 'Размер текста';
+
+  @override
+  String get consoleTimesLabel =>
+      'Время перед каждой строкой';
+
+  @override
+  String get resetSettings =>
+      'Сбросить все настройки';
+
+  @override
+  String get resetSettingsSub => 'Внешний вид, поведение, значения движков и консоль возвращаются к исходным (язык и уроки сохраняются).';
+
+  @override
+  String get resetDone => 'Настройки сброшены';
+
+  @override
   String get gamesLabel => 'Игры';
 
   @override
   String get optionalLabel => 'необязательно';
 
   @override
-  String get noSuchFile => 'По этому пути нет файла.';
+  String get noSuchFile =>
+      'По этому пути нет файла.';
 
   @override
   String get storage => 'Хранилище';
@@ -555,22 +668,22 @@ class SRu extends S {
   String get appFolder => 'Папка приложения';
 
   @override
-  String get usedSpace => 'Место, занятое движками';
+  String get usedSpace =>
+      'Место, занятое движками';
 
   @override
-  String get registryNote =>
-      'Список, который читает BoardCraft; нажмите, чтобы скопировать путь';
+  String get registryNote => 'Список, который читает BoardCraft; нажмите, чтобы скопировать путь';
 
   @override
   String get catalogue => 'Каталог';
 
   @override
-  String catalogueVersion(int v, int n) => 'Версия $v · движков: $n';
+  String catalogueVersion(int v, int n) =>
+      'Версия $v · движков: $n';
 
   @override
   String get about => 'О приложении';
 
   @override
-  String get aboutBody =>
-      'Скачивает, проверяет и обновляет движки для шахмат, сёги, сянци, го, шатранджа и мангалы и запускает их для BoardCraft и любых других программ. Свободное ПО под GPL.';
+  String get aboutBody => 'Скачивает, проверяет и обновляет движки для шахмат, сёги, сянци, го, шатранджа и мангалы и запускает их для BoardCraft и любых других программ. Свободное ПО под GPL.';
 }

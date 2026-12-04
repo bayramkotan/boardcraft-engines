@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 
 import '../catalog.dart';
 import '../host.dart';
+import '../prefs.dart';
 import '../store.dart';
 import 'strings.dart';
 
@@ -79,7 +80,18 @@ class EnginesModel extends ChangeNotifier {
         if (start) await setHost(true);
       }
     }
-    await refresh();
+    // The newest catalogue at start; with that turned off in the settings
+    // only the copy kept from last time (no network until Refresh).
+    if (Prefs.instance.catalogAtStart) {
+      await refresh();
+    } else {
+      final kept = Catalog.cached(store.catalogCache, c);
+      if (kept != c) {
+        catalog = kept;
+        await store.writeRegistry(kept);
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> refresh() async {
@@ -92,6 +104,14 @@ class EnginesModel extends ChangeNotifier {
     await store.writeRegistry(c);
     catalog = c;
     refreshing = false;
+    notifyListeners();
+  }
+
+  /// Writes the registry (and the launchers) again after a setting that
+  /// goes into them changed.
+  Future<void> saveRegistry() async {
+    final c = catalog;
+    if (c != null) await store.writeRegistry(c);
     notifyListeners();
   }
 
@@ -157,10 +177,24 @@ class EnginesModel extends ChangeNotifier {
       busy.remove(e.id);
       _note(
         e,
-        err is ChecksumMismatch ? s.checksumFailed : s.failed('$err'),
+        err is ChecksumMismatch ? s.checksumFailed : s.failed(_why(err)),
         false,
       );
     }
+  }
+
+  /// A plain reason for a failed download.
+  String _why(Object err) {
+    if (err is SocketException || err is TimeoutException) {
+      return s.noConnection;
+    }
+    if (err is HandshakeException) return s.secureFailed;
+    if (err is HttpException) {
+      if (err.message.contains('404')) return s.fileMissing;
+      return err.message;
+    }
+    if (err is FileSystemException) return s.diskProblem(err.message);
+    return '$err';
   }
 
   void cancel(EngineEntry e) {

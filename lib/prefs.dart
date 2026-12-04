@@ -1,5 +1,8 @@
-// The app's own settings: language, light or dark look and accent colour.
-// Kept in prefs.json in the app folder; every screen listens to it.
+// The app's own settings: language, look (theme, accent, text size,
+// density), what the app does on its own (catalogue at start, engine
+// updates), the defaults every engine gets (threads, hash), launchers for
+// other programs and the console. Kept in prefs.json in the app folder;
+// every screen listens to it.
 
 import 'dart:convert';
 import 'dart:io';
@@ -16,11 +19,47 @@ class Prefs extends ChangeNotifier {
   /// 'system' or a language code (en, tr, de, es, fr, it, pt, ru, ja, zh).
   String language = 'system';
 
-  /// 'system', 'dark' or 'light'.
+  /// 'system', 'dark', 'light' or 'black' (dark with true black, for
+  /// OLED screens).
   String theme = 'system';
 
   /// One of [accents].
   String accent = 'brass';
+
+  /// Text size: one of [textScales].
+  String textScale = 'normal';
+
+  /// 'comfortable' or 'compact' (tighter lists and buttons).
+  String density = 'comfortable';
+
+  /// Fetch the newest catalogue when the app opens.
+  bool catalogAtStart = true;
+
+  /// Show the free closed-source engines (downloaded from their authors).
+  bool showClosed = true;
+
+  /// Threads and hash (MB) every engine gets unless it has its own value
+  /// (0: the engine's own default).
+  int defaultThreads = 0;
+  int defaultHash = 0;
+
+  /// Desktop: a launcher for every installed engine in one folder, so
+  /// other programs can use a path that never changes.
+  bool launchers = true;
+
+  /// Console: text size and the time in front of every line.
+  double consoleFont = 12;
+  bool consoleTimes = false;
+
+  static const Map<String, double> textScales = {
+    'small': 0.9,
+    'normal': 1.0,
+    'large': 1.15,
+    'larger': 1.3,
+  };
+
+  /// The text size as a factor.
+  double get textFactor => textScales[textScale] ?? 1.0;
 
   /// Lessons of Learn already opened.
   Set<String> read = {};
@@ -33,6 +72,9 @@ class Prefs extends ChangeNotifier {
     'violet': (0xFFA98BF5, 0xFF6B4BC8),
     'coral': (0xFFF0806A, 0xFFC4513B),
     'slate': (0xFFAEB8C4, 0xFF4F5B69),
+    'rose': (0xFFF07AA4, 0xFFC03B6E),
+    'teal': (0xFF4FC9C2, 0xFF13857F),
+    'amber': (0xFFF5C451, 0xFFA8770A),
   };
 
   Future<void> load(Directory root) async {
@@ -45,6 +87,17 @@ class Prefs extends ChangeNotifier {
         theme = '${j['theme'] ?? theme}';
         accent = '${j['accent'] ?? accent}';
         read = {for (final x in (j['read'] as List?) ?? const []) '$x'};
+        textScale = '${j['textScale'] ?? textScale}';
+        density = '${j['density'] ?? density}';
+        catalogAtStart = j['catalogAtStart'] != false;
+        showClosed = j['showClosed'] != false;
+        defaultThreads = _int(j['defaultThreads']);
+        defaultHash = _int(j['defaultHash']);
+        launchers = j['launchers'] != false;
+        consoleFont = (j['consoleFont'] is num)
+            ? (j['consoleFont'] as num).toDouble().clamp(9, 20)
+            : 12;
+        consoleTimes = j['consoleTimes'] == true;
       }
     } catch (_) {
       // Older versions kept only the theme, in its own file.
@@ -55,8 +108,12 @@ class Prefs extends ChangeNotifier {
       } catch (_) {}
     }
     if (!accents.containsKey(accent)) accent = 'brass';
-    if (theme != 'dark' && theme != 'light') theme = 'system';
+    if (!const {'dark', 'light', 'black'}.contains(theme)) theme = 'system';
+    if (!textScales.containsKey(textScale)) textScale = 'normal';
+    if (density != 'compact') density = 'comfortable';
   }
+
+  static int _int(Object? v) => v is num ? v.toInt().clamp(0, 65536) : 0;
 
   void _save() {
     try {
@@ -66,6 +123,15 @@ class Prefs extends ChangeNotifier {
           'theme': theme,
           'accent': accent,
           'read': read.toList(),
+          'textScale': textScale,
+          'density': density,
+          'catalogAtStart': catalogAtStart,
+          'showClosed': showClosed,
+          'defaultThreads': defaultThreads,
+          'defaultHash': defaultHash,
+          'launchers': launchers,
+          'consoleFont': consoleFont,
+          'consoleTimes': consoleTimes,
         }),
       );
     } catch (_) {}
@@ -88,6 +154,28 @@ class Prefs extends ChangeNotifier {
 
   void setAccent(String v) {
     accent = v;
+    _save();
+  }
+
+  /// Changes one setting by name and saves (the settings page).
+  void set(void Function(Prefs p) change) {
+    change(this);
+    _save();
+  }
+
+  /// Every setting back to its default (language and lessons stay).
+  void reset() {
+    theme = 'system';
+    accent = 'brass';
+    textScale = 'normal';
+    density = 'comfortable';
+    catalogAtStart = true;
+    showClosed = true;
+    defaultThreads = 0;
+    defaultHash = 0;
+    launchers = true;
+    consoleFont = 12;
+    consoleTimes = false;
     _save();
   }
 

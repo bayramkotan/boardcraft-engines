@@ -116,6 +116,11 @@ class SettingsPage extends StatelessWidget {
                                       ),
                                       label: Text(s.themeName('light')),
                                     ),
+                                    ButtonSegment(
+                                      value: 'black',
+                                      icon: const Icon(Icons.contrast_rounded),
+                                      label: Text(s.themeName('black')),
+                                    ),
                                   ],
                                   selected: {prefs.theme},
                                   onSelectionChanged: (v) =>
@@ -147,8 +152,242 @@ class SettingsPage extends StatelessWidget {
                                     ),
                                 ],
                               ),
+                              const SizedBox(height: 16),
+                              _Label(s.textSize),
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
+                                child: SegmentedButton<String>(
+                                  showSelectedIcon: false,
+                                  segments: [
+                                    for (final id in Prefs.textScales.keys)
+                                      ButtonSegment(
+                                        value: id,
+                                        label: Text(
+                                          'Aa',
+                                          style: TextStyle(
+                                            fontSize:
+                                                14 * Prefs.textScales[id]!,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        tooltip: s.textSizeName(id),
+                                      ),
+                                  ],
+                                  selected: {prefs.textScale},
+                                  onSelectionChanged: (v) =>
+                                      prefs.set((x) => x.textScale = v.first),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              _Label(s.densityLabel),
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
+                                child: SegmentedButton<String>(
+                                  showSelectedIcon: false,
+                                  segments: [
+                                    for (final (id, icon) in const [
+                                      (
+                                        'comfortable',
+                                        Icons.view_agenda_outlined,
+                                      ),
+                                      ('compact', Icons.view_headline_rounded),
+                                    ])
+                                      ButtonSegment(
+                                        value: id,
+                                        icon: Icon(icon),
+                                        label: Text(s.densityName(id)),
+                                      ),
+                                  ],
+                                  selected: {prefs.density},
+                                  onSelectionChanged: (v) =>
+                                      prefs.set((x) => x.density = v.first),
+                                ),
+                              ),
                             ],
                           ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SectionTitle(s.behaviour, icon: Icons.tune_rounded),
+                  Panel(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          secondary: Icon(
+                            Icons.cloud_sync_outlined,
+                            color: p.accent,
+                          ),
+                          title: Text(s.catalogAtStart),
+                          subtitle: Text(s.catalogAtStartSub),
+                          value: prefs.catalogAtStart,
+                          onChanged: (v) =>
+                              prefs.set((x) => x.catalogAtStart = v),
+                        ),
+                        Divider(height: 1, color: p.border),
+                        SwitchListTile(
+                          secondary: Icon(
+                            Icons.lock_outline_rounded,
+                            color: p.accent,
+                          ),
+                          title: Text(s.showClosed),
+                          subtitle: Text(s.showClosedSub),
+                          value: prefs.showClosed,
+                          onChanged: (v) {
+                            prefs.set((x) => x.showClosed = v);
+                            model.saveRegistry();
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  SectionTitle(s.engineDefaults, icon: Icons.memory_rounded),
+                  Panel(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.engineDefaultsSub,
+                          style: TextStyle(
+                            color: p.muted,
+                            fontSize: 12.5,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _NumberChoice(
+                          label: s.threadsLabel,
+                          note: s.deviceCores(Platform.numberOfProcessors),
+                          value: prefs.defaultThreads,
+                          values: [
+                            0,
+                            for (
+                              var n = 1;
+                              n <= Platform.numberOfProcessors.clamp(1, 64);
+                              n++
+                            )
+                              n,
+                          ],
+                          zero: s.engineOwnDefault,
+                          onChanged: (v) {
+                            prefs.set((x) => x.defaultThreads = v);
+                            model.saveRegistry();
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                        _NumberChoice(
+                          label: s.hashLabel,
+                          value: prefs.defaultHash,
+                          values: [
+                            0,
+                            16,
+                            32,
+                            64,
+                            128,
+                            256,
+                            if (!Platform.isAndroid) ...[512, 1024, 2048, 4096],
+                          ],
+                          zero: s.engineOwnDefault,
+                          onChanged: (v) {
+                            prefs.set((x) => x.defaultHash = v);
+                            model.saveRegistry();
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (EngineStore.launchersSupported) ...[
+                    SectionTitle(
+                      s.launchersTitle,
+                      icon: Icons.ios_share_rounded,
+                    ),
+                    Panel(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            secondary: Icon(
+                              Icons.rocket_launch_outlined,
+                              color: p.accent,
+                            ),
+                            title: Text(s.launchersTitle),
+                            subtitle: Text(s.launchersBody),
+                            value: prefs.launchers,
+                            onChanged: (v) {
+                              prefs.set((x) => x.launchers = v);
+                              model.saveRegistry();
+                            },
+                          ),
+                          if (prefs.launchers) ...[
+                            Divider(height: 1, color: p.border),
+                            ListTile(
+                              leading: Icon(
+                                Icons.folder_open_rounded,
+                                color: p.accent,
+                              ),
+                              title: Text(s.launcherFolder),
+                              subtitle: Text(
+                                store.launcherDir.path,
+                                style: monoStyle.copyWith(
+                                  color: p.muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              trailing: Icon(
+                                Icons.copy_rounded,
+                                size: 18,
+                                color: p.muted,
+                              ),
+                              onTap: () =>
+                                  copyText(context, store.launcherDir.path),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                  SectionTitle(s.consoleLabel, icon: Icons.terminal_rounded),
+                  Panel(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                          child: Row(
+                            children: [
+                              Expanded(child: _Label(s.consoleFontLabel)),
+                              Text(
+                                '${prefs.consoleFont.round()} pt',
+                                style: monoStyle.copyWith(
+                                  color: p.accent,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Slider(
+                          value: prefs.consoleFont,
+                          min: 9,
+                          max: 20,
+                          divisions: 11,
+                          label: '${prefs.consoleFont.round()}',
+                          onChanged: (v) => prefs.set((x) => x.consoleFont = v),
+                        ),
+                        Divider(height: 1, color: p.border),
+                        SwitchListTile(
+                          secondary: Icon(
+                            Icons.schedule_rounded,
+                            color: p.accent,
+                          ),
+                          title: Text(s.consoleTimesLabel),
+                          value: prefs.consoleTimes,
+                          onChanged: (v) =>
+                              prefs.set((x) => x.consoleTimes = v),
                         ),
                       ],
                     ),
@@ -379,6 +618,21 @@ class SettingsPage extends StatelessWidget {
                           ),
                         ],
                       ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Panel(
+                    padding: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: Icon(Icons.restart_alt_rounded, color: p.bad),
+                      title: Text(s.resetSettings),
+                      subtitle: Text(s.resetSettingsSub),
+                      onTap: () {
+                        prefs.reset();
+                        model.saveRegistry();
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(SnackBar(content: Text(s.resetDone)));
+                      },
                     ),
                   ),
                   SectionTitle(s.about, icon: Icons.info_outline_rounded),
@@ -700,6 +954,73 @@ class _AddEngineDialogState extends State<AddEngineDialog> {
           child: Text(_checking ? '…' : s.test),
         ),
         FilledButton(onPressed: _ok ? _add : null, child: Text(s.addEngine)),
+      ],
+    );
+  }
+}
+
+/// A small bold label over a setting.
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: TextStyle(
+      fontWeight: FontWeight.w600,
+      color: Palette.of(context).text,
+    ),
+  );
+}
+
+/// A number picked from a short list (0 shown as [zero]).
+class _NumberChoice extends StatelessWidget {
+  const _NumberChoice({
+    required this.label,
+    required this.value,
+    required this.values,
+    required this.zero,
+    required this.onChanged,
+    this.note,
+  });
+
+  final String label;
+  final String? note;
+  final int value;
+  final List<int> values;
+  final String zero;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final list = values.contains(value) ? values : [...values, value];
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Label(label),
+              if (note != null)
+                Text(note!, style: TextStyle(color: p.muted, fontSize: 12)),
+            ],
+          ),
+        ),
+        DropdownButton<int>(
+          value: value,
+          underline: const SizedBox(),
+          borderRadius: BorderRadius.circular(12),
+          items: [
+            for (final v in list)
+              DropdownMenuItem(value: v, child: Text(v == 0 ? zero : '$v')),
+          ],
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+        ),
       ],
     );
   }

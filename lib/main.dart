@@ -31,12 +31,33 @@ class EnginesApp extends StatelessWidget {
         title: 'BoardCraft Engines',
         debugShowCheckedModeBanner: false,
         navigatorKey: screenshotNavigator,
-        theme: buildTheme(Brightness.light, prefs.accent),
-        darkTheme: buildTheme(Brightness.dark, prefs.accent),
+        theme: buildTheme(
+          Brightness.light,
+          prefs.accent,
+          false,
+          prefs.density == 'compact',
+        ),
+        darkTheme: buildTheme(
+          Brightness.dark,
+          prefs.accent,
+          prefs.theme == 'black',
+          prefs.density == 'compact',
+        ),
         themeMode: screenshotDir == null
             ? themeModeOf(prefs.theme)
             : screenshotTheme.value,
-        builder: (context, child) => screenshotFrame(context, child!),
+        // The text size chosen in the settings, on top of the system's.
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          final factor = (mq.textScaler.scale(1) * prefs.textFactor).clamp(
+            0.8,
+            2.2,
+          );
+          return MediaQuery(
+            data: mq.copyWith(textScaler: TextScaler.linear(factor)),
+            child: screenshotFrame(context, child!),
+          );
+        },
         home: Shell(model: model),
       ),
     );

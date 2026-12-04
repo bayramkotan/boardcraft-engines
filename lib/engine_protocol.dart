@@ -404,3 +404,15 @@ class EngineInfo {
     }
   }
 }
+
+/// The name other programs know a protocol by.
+String protocolTitle(String protocol) => switch (protocol) {
+  'uci' || 'uciXiangqi' || 'uciFairy' => 'UCI',
+  'uciMancala' => 'UCI (mancala)',
+  'uciBoard' => 'UCI (BoardCraft board games)',
+  'usi' => 'USI',
+  'ucci' => 'UCCI',
+  'gtp' => 'GTP',
+  'hub' => 'Hub',
+  _ => protocol,
+};

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../prefs.dart';
 
 ThemeMode themeModeOf(String v) => switch (v) {
-  'dark' => ThemeMode.dark,
+  'dark' || 'black' => ThemeMode.dark,
   'light' => ThemeMode.light,
   _ => ThemeMode.system,
 };
@@ -62,6 +62,20 @@ class Palette extends ThemeExtension<Palette> {
     bad: Color(0xFFC6443A),
   );
 
+  /// Dark with true black behind everything (OLED screens).
+  static const black = Palette(
+    bg: Color(0xFF000000),
+    surface: Color(0xFF0B0C0E),
+    raised: Color(0xFF131518),
+    border: Color(0xFF22262C),
+    text: Color(0xFFECEFF2),
+    muted: Color(0xFF8C95A1),
+    accent: Color(0xFFE0A84A),
+    onAccent: Color(0xFF1A1206),
+    good: Color(0xFF5BC48D),
+    bad: Color(0xFFE5675C),
+  );
+
   static Palette of(BuildContext context) =>
       Theme.of(context).extension<Palette>()!;
 
@@ -92,8 +106,15 @@ Color accentColour(String name, Brightness b) {
   return Color(b == Brightness.dark ? d : l);
 }
 
-ThemeData buildTheme(Brightness b, [String accent = 'brass']) {
-  final base = b == Brightness.dark ? Palette.dark : Palette.light;
+ThemeData buildTheme(
+  Brightness b, [
+  String accent = 'brass',
+  bool black = false,
+  bool compact = false,
+]) {
+  final base = b == Brightness.dark
+      ? (black ? Palette.black : Palette.dark)
+      : Palette.light;
   final a = accentColour(accent, b);
   final p = base.withAccent(
     a,
@@ -106,6 +127,7 @@ ThemeData buildTheme(Brightness b, [String accent = 'brass']) {
   return ThemeData(
     useMaterial3: true,
     brightness: b,
+    visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
     colorScheme: scheme,
     scaffoldBackgroundColor: p.bg,
     extensions: [p],

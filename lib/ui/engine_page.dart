@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../catalog.dart';
 import '../engine_protocol.dart';
+import '../host.dart';
 import '../store.dart';
 import 'apps_guide.dart';
 import 'connect_sheet.dart';
@@ -357,6 +358,57 @@ class EnginePage extends StatelessWidget {
                       );
                     },
                   ),
+                  if (inst != null) ...[
+                    // The quickest way into any other program.
+                    SectionTitle(s.useElsewhere, icon: Icons.ios_share_rounded),
+                    Panel(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                            child: Text(
+                              EngineStore.launchersSupported
+                                  ? s.useElsewhereDesktop
+                                  : s.useElsewhereAndroid,
+                              style: TextStyle(
+                                color: Palette.of(context).muted,
+                                fontSize: 13,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                          if (EngineStore.launchersSupported &&
+                              store.launcherOf(entry).existsSync())
+                            _InfoRow(
+                              label: s.launcher,
+                              value: store.launcherOf(entry).path,
+                              mono: true,
+                            ),
+                          _InfoRow(
+                            label: s.protocolLabel,
+                            value: {
+                              for (final g in entry.games.values)
+                                protocolTitle(g.protocol),
+                            }.join(', '),
+                          ),
+                          if (!EngineStore.launchersSupported) ...[
+                            _InfoRow(
+                              label: s.serverAddress,
+                              value: '127.0.0.1:$hostPort',
+                              mono: true,
+                            ),
+                            _InfoRow(
+                              label: s.serverCommand,
+                              value: 'run ${entry.id}',
+                              mono: true,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                   SectionTitle(s.details, icon: Icons.info_outline_rounded),
                   Panel(
                     padding: const EdgeInsets.symmetric(vertical: 4),

@@ -148,6 +148,15 @@ protocol can use it. In the app, an engine's page has **Connect** (its
 exact path, command line, options and a first session, with copy buttons)
 and **Other apps** (step-by-step guides for 18 programs).
 
+**The quickest way: launchers (since 0.1.5).** On Linux, Windows and
+macOS the app keeps one small launcher per installed engine in a single
+folder: `bin/<id>` (`bin\<id>.cmd` on Windows) next to the `engines`
+folder. Point any GUI at the launcher: its path never changes when the
+engine is updated, and it starts the engine in its own folder with the
+arguments it needs (KataGo's network and configuration). The engine's
+page shows the launcher under **Use in other programs**, with a copy
+button; Settings shows the folder and can turn launchers off.
+
 **1. Find the program**
 
 | System | Path |
@@ -208,6 +217,21 @@ uci
 
 `list` returns `registry.json`. Any Android GUI can do the same over a
 socket — BoardCraft does exactly this.
+
+## Settings
+
+Language (ten languages or the system's), theme (system, light, dark or
+black for OLED screens), accent colour (nine), text size, density; whether
+the catalogue is fetched at start and whether closed-source engines are
+shown; **engine defaults** (Threads and Hash for every engine that has
+them, unless it has its own value on its options page; they go into
+`registry.json` for BoardCraft); launchers for other programs; the
+console's text size and time stamps; and a reset of all of them.
+
+Downloads go into a fresh folder and replace the installed engine only
+when they are complete and checked, so a failed update leaves the old
+engine working; a dropped connection is tried again (and resumed where
+the server allows it).
 
 ## How it works
 

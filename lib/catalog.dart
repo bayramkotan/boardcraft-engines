@@ -209,6 +209,18 @@ class Catalog {
   static Future<Catalog> bundled() async =>
       Catalog.parse(await rootBundle.loadString('catalog.json'));
 
+  /// The copy fetched last time when it is newer than [current] (no
+  /// network).
+  static Catalog cached(File cache, Catalog current) {
+    try {
+      if (cache.existsSync()) {
+        final c = Catalog.parse(cache.readAsStringSync());
+        if (c.version > current.version) return c;
+      }
+    } catch (_) {}
+    return current;
+  }
+
   /// The newest catalogue: the copy fetched last time, then the one in
   /// the repository; [cache] keeps it for offline starts.
   static Future<Catalog> refresh(File cache, Catalog current) async {
