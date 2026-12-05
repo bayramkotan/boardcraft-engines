@@ -21,7 +21,7 @@
  *
  * Copyright (C) 2026 Bayram Kotan. GPL-3.0-or-later.
  */
-#define NAME "BoardCraft Classics 1.2"
+#define NAME "BoardCraft Classics 1.3"
 #include "common.h"
 
 enum { MORRIS, TAFL, ALQ, FAN, FOX, KONANE, GOMOKU, GOMOKUSTD, NGAMES };
@@ -754,7 +754,53 @@ static int eval_gomoku(const Pos *p) {
       }
   }
   int v = p->side == 0 ? black * 11 / 10 - white : white * 11 / 10 - black;
-  return v / 4;
+  v /= 4;
+  /* Threats: a side to move with four in a window wins next move; two
+     separate winning points of the other side cannot both be blocked; an
+     open three of the side to move becomes an open four. */
+  int me = p->side == 0 ? 1 : -1;
+  int my4 = 0, their_pts[4], nt = 0, my3 = 0, their3 = 0;
+  for (int i = 0; i < 4; i++) {
+    int dr = GL[i][0], dc = GL[i][1];
+    for (int r = 0; r < 15; r++)
+      for (int c = 0; c < 15; c++) {
+        int r4 = r + dr * 4, c4 = c + dc * 4;
+        if (r4 < 0 || r4 >= 15 || c4 < 0 || c4 >= 15) continue;
+        int mine = 0, theirs = 0, empty = -1;
+        for (int k = 0; k < 5; k++) {
+          int sq = (r + dr * k) * 15 + c + dc * k;
+          int x = p->b[sq];
+          if (x == me) mine++;
+          else if (x) theirs++;
+          else empty = sq;
+        }
+        if (mine == 4 && !theirs) my4 = 1;
+        if (theirs == 4 && !mine && nt < 4) {
+          int seen = 0;
+          for (int j = 0; j < nt; j++) seen |= their_pts[j] == empty;
+          if (!seen) their_pts[nt++] = empty;
+        }
+        /* An open three: three in the middle of a six-long window whose
+           ends are empty (_XXX_ inside _ _ X X X _ _ or split). */
+        if ((mine == 3 && !theirs) || (theirs == 3 && !mine)) {
+          int r5 = r + dr * 5, c5 = c + dc * 5, rm = r - dr, cm = c - dc;
+          int lo_ok = rm >= 0 && rm < 15 && cm >= 0 && cm < 15 && !p->b[rm * 15 + cm];
+          int hi_ok = r5 >= 0 && r5 < 15 && c5 >= 0 && c5 < 15 && !p->b[r5 * 15 + c5];
+          int ends = !p->b[r * 15 + c] && !p->b[r4 * 15 + c4];
+          if (ends && (lo_ok || hi_ok)) {
+            if (mine == 3) my3 = 1;
+            else their3 = 1;
+          }
+        }
+      }
+  }
+  {
+    if (my4) return 30000;
+    if (nt >= 2) return -30000;
+    if (nt == 0 && my3) v += 4000;
+    else if (nt == 0 && their3) v -= 600;
+  }
+  return v;
 }
 
 static int eval_tafl(const Pos *p) {
@@ -1032,10 +1078,26 @@ static void gomoku_candidates(const Pos *p, List *l) {
     if (w) push(l, -1, near[i], NULL, 0, NULL, 0);
   }
   if (l->n) return;
-  int score[225];
-  for (int i = 0; i < nn; i++)
-    score[i] = point_value(p->b, near[i], mine) +
-               point_value(p->b, near[i], -mine) * 9 / 10;
+  int score[225], mv[225], tv[225], their_open = 0;
+  for (int i = 0; i < nn; i++) {
+    mv[i] = point_value(p->b, near[i], mine);
+    tv[i] = point_value(p->b, near[i], -mine);
+    if (tv[i] >= 20000) their_open = 1;
+  }
+  /* The other side threatens an open four (an open three now): only
+     blocks and own fours (which force an answer) are worth reading. */
+  if (their_open) {
+    int k = 0;
+    for (int i = 0; i < nn; i++)
+      if (tv[i] >= 3000 || mv[i] >= 3000) {
+        near[k] = near[i];
+        mv[k] = mv[i];
+        tv[k] = tv[i];
+        k++;
+      }
+    if (k) nn = k;
+  }
+  for (int i = 0; i < nn; i++) score[i] = mv[i] + tv[i] * 9 / 10;
   for (int k = 0; k < 12 && k < nn; k++) {
     int bi = k;
     for (int i = k + 1; i < nn; i++)

@@ -29,7 +29,7 @@
  */
 #include "common.h"
 
-#define NAME "BoardCraft Mancala 1.2"
+#define NAME "BoardCraft Mancala 1.3"
 enum { TURKISH, KALAH, OWARE };
 static const char *variant_names[] = {"mangala", "kalah", "oware"};
 static int variant = TURKISH;
@@ -312,6 +312,17 @@ static int terminal_score(const Pos *p, int ply) {
   return d > 0 ? MATE - ply * 2 : -MATE + ply * 2;
 }
 
+/* A store holding more than half of all stones has won: stores only
+ * grow. 0 when nothing is decided yet. */
+static int decided(const Pos *p, int ply) {
+  int total = 0;
+  for (int i = 0; i < 14; i++) total += p->b[i];
+  int me = p->b[store_of(p->side)], you = p->b[store_of(1 - p->side)];
+  if (me * 2 > total) return MATE - ply * 2 - 1;
+  if (you * 2 > total) return -MATE + ply * 2 + 1;
+  return 0;
+}
+
 /* ------------------------------------------------------------- search */
 
 static int64_t nodes;
@@ -360,6 +371,8 @@ static int qsearch(const Pos *p, int alpha, int beta, int ply, int qply) {
   if ((++nodes & 1023) == 0 && time_up()) return 0;
   if (stop_flag) return 0;
   if (game_over(p)) return terminal_score(p, ply);
+  int dec = decided(p, ply);
+  if (dec) return dec;
   int stand = evaluate(p);
   if (stand >= beta || qply >= 4 || ply >= MAX_PLY - 1) return stand;
   if (stand > alpha) alpha = stand;
@@ -385,6 +398,10 @@ static int search(const Pos *p, int depth, int alpha, int beta, int ply) {
   if (stop_flag) return 0;
   if (ply > sel_depth) sel_depth = ply;
   if (game_over(p)) return terminal_score(p, ply);
+  if (ply > 0) {
+    int dec = decided(p, ply);
+    if (dec) return dec;
+  }
   uint64_t h = hash_of(p);
   if (variant == OWARE && ply > 0) {
     for (int k = ply - 2; k >= 0; k--)
