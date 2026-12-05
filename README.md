@@ -124,6 +124,11 @@ x86 paths and Koivisto's ARM path is unfinished, and their code is not
 changed here. Android x64 (emulators, Chromebooks) has the engines that
 build for it; the app shows only those.
 
+RubiChess is built from its latest release (20240817), the version the
+rating lists know. GNU Go gets one fix in its own sort routine (sorting no
+elements made its end pointer wrap): built with clang, as on Android, it
+otherwise stopped at its first move with "You stepped on a bug".
+
 Every release carries `builds.json` (the files that really built — the app
 only offers those) and `sources.txt` (the commit each engine came from).
 Engines whose licence does not allow redistribution are never put in the
@@ -132,7 +137,10 @@ releases; the catalogue points to their authors' own downloads.
 ## Using the engines in other GUIs
 
 Every engine is an ordinary console program: any GUI that speaks its
-protocol can use it. In the app, an engine's page has **Connect** (its
+protocol can use it. In the app, **Assistant** on the Engines page asks
+which program you use and which engine, then shows that program's steps
+with the engine's path ready to copy; **Compare engines** shows the
+engines' ratings, the difference between any two and the expected score. In the app, an engine's page has **Connect** (its
 exact path, command line, options and a first session, with copy buttons)
 and **Other apps** (step-by-step guides for 18 programs).
 

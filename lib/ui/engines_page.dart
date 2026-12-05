@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../catalog.dart';
 import '../host.dart';
 import '../prefs.dart';
+import 'assistant_page.dart';
 import 'engine_page.dart';
 import 'model.dart';
 import 'palette.dart';
@@ -99,6 +100,36 @@ class _EnginesPageState extends State<EnginesPage> {
                           onUpdate: m.updateAll,
                         ),
                       ],
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _QuickCard(
+                              icon: Icons.assistant_rounded,
+                              title: s.assistant,
+                              sub: s.assistantSub,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => AssistantPage(model: m),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _QuickCard(
+                              icon: Icons.leaderboard_rounded,
+                              title: s.compareEngines,
+                              sub: s.compareSub,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => RatingsPage(model: m),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 18),
                       TextField(
                         onChanged: (v) => setState(() => _query = v),
@@ -670,6 +701,62 @@ class NoteBar extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(text, style: TextStyle(fontSize: 12.5, color: c)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A wide button with an icon, a title and one line under it.
+class _QuickCard extends StatelessWidget {
+  const _QuickCard({
+    required this.icon,
+    required this.title,
+    required this.sub,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title, sub;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Panel(
+      onTap: onTap,
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: p.accent.withAlpha(40),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, color: p.accent, size: 21),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w800, color: p.text),
+                ),
+                Text(
+                  sub,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11.5, color: p.muted, height: 1.3),
+                ),
+              ],
+            ),
           ),
         ],
       ),

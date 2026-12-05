@@ -449,6 +449,78 @@ class SFr extends S {
   String get thisEngine => 'Ce moteur';
 
   @override
+  String get assistant => 'Assistant';
+
+  @override
+  String get assistantTitle => 'Utiliser un moteur dans un autre programme';
+
+  @override
+  String get assistantSub => 'Arena, Cute Chess, DroidFish, Sabaki… pas à pas';
+
+  @override
+  String get assistantIntro => 'Choisissez le programme où vous jouez ou analysez et l\'un de vos moteurs : vous obtenez les étapes exactes pour ce programme, avec le chemin et les arguments du moteur prêts à copier.';
+
+  @override
+  String get assistantWhichApp => 'Quel programme ?';
+
+  @override
+  String get assistantWhichEngine => 'Quel moteur ?';
+
+  @override
+  String assistantDoThis(String app) =>
+      'Dans $app, faites ceci';
+
+  @override
+  String get assistantAllApps => 'Afficher aussi les programmes d\'autres appareils';
+
+  @override
+  String get assistantThisDevice =>
+      'Seulement les programmes de cet appareil';
+
+  @override
+  String assistantNoEngine(String app) => 'Aucun de vos moteurs installés ne joue encore dans $app. Installez-en un qui joue à ce jeu depuis la page Moteurs.';
+
+  @override
+  String get assistantAndroidNote => 'Sous Android, une autre application ne peut pas lancer elle-même un programme de cette application : laissez le serveur de moteurs allumé (Réglages, Serveur) et connectez-vous-y, ou utilisez l\'import de moteurs de cette application s\'il existe.';
+
+  @override
+  String get compareEngines => 'Comparer les moteurs';
+
+  @override
+  String get compareSub => 'Elo, écarts et scores attendus';
+
+  @override
+  String get compareTitle =>
+      'Quelle est la force de chaque moteur ?';
+
+  @override
+  String get compareIntro => 'Touchez un moteur pour comparer les autres avec lui : l\'écart Elo et le score prévu dans un match.';
+
+  @override
+  String get ratingsChess => 'Échecs (CCRL)';
+
+  @override
+  String get ratingsOwn => 'Moteurs BoardCraft';
+
+  @override
+  String get ratingsChessSource => 'CCRL Blitz (2 min + 1 s), meilleure version de chaque moteur, 5 décembre 2026. Les moteurs ici peuvent être d\'autres versions.';
+
+  @override
+  String get ratingsOwnSource => 'Mesuré par BoardCraft : chaque version contre la précédente, la première version mesurée = 1500. Non comparable avec la liste des échecs.';
+
+  @override
+  String get ratingsNotes => 'Les classements sont sur plusieurs cœurs ; sur un téléphone chaque moteur est plus faible, à peu près d\'autant. Leela Chess Zero y figure avec une carte graphique et un grand réseau : ici il tourne sur le processeur avec un petit réseau et il est bien plus faible. Maia joue comme un humain de son classement (1100, 1500, 1900) et n\'est pas dans cette liste.';
+
+  @override
+  String compareHow(String name) => 'Comparé à $name : + plus fort, − plus faible ; le pourcentage est le score attendu contre lui.';
+
+  @override
+  String get reference => 'référence';
+
+  @override
+  String get ratingGpu => '(carte graphique)';
+
+  @override
   String get learnIntro => 'Comment pensent les moteurs et comment les programmes leur parlent — de la première idée à en piloter un vous-même.';
 
   @override

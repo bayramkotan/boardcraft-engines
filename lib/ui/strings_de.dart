@@ -449,6 +449,78 @@ class SDe extends S {
   String get thisEngine => 'Diese Engine';
 
   @override
+  String get assistant => 'Assistent';
+
+  @override
+  String get assistantTitle => 'Eine Engine in einem anderen Programm nutzen';
+
+  @override
+  String get assistantSub => 'Arena, Cute Chess, DroidFish, Sabaki… Schritt für Schritt';
+
+  @override
+  String get assistantIntro => 'Wählen Sie das Programm, in dem Sie spielen oder analysieren, und eine Ihrer Engines: Sie erhalten genau die Schritte für dieses Programm, mit Pfad und Argumenten der Engine zum Kopieren.';
+
+  @override
+  String get assistantWhichApp => 'Welches Programm?';
+
+  @override
+  String get assistantWhichEngine => 'Welche Engine?';
+
+  @override
+  String assistantDoThis(String app) =>
+      'In $app so vorgehen';
+
+  @override
+  String get assistantAllApps => 'Auch Programme für andere Geräte zeigen';
+
+  @override
+  String get assistantThisDevice =>
+      'Nur Programme für dieses Gerät';
+
+  @override
+  String assistantNoEngine(String app) => 'Noch keine Ihrer installierten Engines spielt in $app. Installieren Sie auf der Engine-Seite eine, die dieses Spiel spielt.';
+
+  @override
+  String get assistantAndroidNote => 'Unter Android kann eine andere App kein Programm dieser App selbst starten: Lassen Sie den Engine-Server an (Einstellungen, Server) und verbinden Sie sich damit, oder nutzen Sie den Engine-Import der App, falls vorhanden.';
+
+  @override
+  String get compareEngines => 'Engines vergleichen';
+
+  @override
+  String get compareSub => 'Elo, Unterschiede und erwartete Ergebnisse';
+
+  @override
+  String get compareTitle =>
+      'Wie stark ist jede Engine?';
+
+  @override
+  String get compareIntro => 'Tippen Sie auf eine Engine, um die anderen mit ihr zu vergleichen: Elo-Unterschied und das in einem Match erwartete Ergebnis.';
+
+  @override
+  String get ratingsChess => 'Schach (CCRL)';
+
+  @override
+  String get ratingsOwn => 'BoardCraft-Engines';
+
+  @override
+  String get ratingsChessSource => 'CCRL Blitz (2 Min + 1 s), beste Version jeder Engine, 5. Dezember 2026. Die Engines hier können andere Versionen sein.';
+
+  @override
+  String get ratingsOwnSource => 'Von BoardCraft gemessen: jede Version gegen die vorherige, erste gemessene Version = 1500. Nicht mit der Schachliste vergleichbar.';
+
+  @override
+  String get ratingsNotes => 'Die Wertungen gelten für viele Kerne; auf einem Telefon ist jede Engine etwa gleich viel schwächer. Leela Chess Zero steht mit Grafikkarte und großem Netz in der Liste: hier läuft sie auf dem Prozessor mit kleinem Netz und ist viel schwächer. Maia spielt wie ein Mensch ihrer Wertung (1100, 1500, 1900) und steht nicht in dieser Liste.';
+
+  @override
+  String compareHow(String name) => 'Verglichen mit $name: + stärker, − schwächer; der Prozentwert ist das gegen sie erwartete Ergebnis.';
+
+  @override
+  String get reference => 'Referenz';
+
+  @override
+  String get ratingGpu => '(Grafikkarte)';
+
+  @override
   String get learnIntro => 'Wie Engines denken und wie Programme mit ihnen sprechen – von der ersten Idee bis zur eigenen Steuerung.';
 
   @override

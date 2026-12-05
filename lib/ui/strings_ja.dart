@@ -449,6 +449,78 @@ class SJa extends S {
   String get thisEngine => 'このエンジン';
 
   @override
+  String get assistant => 'アシスタント';
+
+  @override
+  String get assistantTitle => 'エンジンを他のプログラムで使う';
+
+  @override
+  String get assistantSub => 'Arena、Cute Chess、DroidFish、Sabaki… 手順どおりに';
+
+  @override
+  String get assistantIntro => '対局や解析に使うプログラムと、インストール済みのエンジンを選んでください。そのプログラム用の正確な手順が、エンジンのパスと引数をコピーできる形で表示されます。';
+
+  @override
+  String get assistantWhichApp => 'どのプログラム?';
+
+  @override
+  String get assistantWhichEngine => 'どのエンジン?';
+
+  @override
+  String assistantDoThis(String app) =>
+      '$app での手順';
+
+  @override
+  String get assistantAllApps => '他の端末用のプログラムも表示';
+
+  @override
+  String get assistantThisDevice =>
+      'この端末用のプログラムのみ';
+
+  @override
+  String assistantNoEngine(String app) => 'インストール済みのエンジンで $app に対応するものはまだありません。エンジンページから、そのゲームを指すエンジンをインストールしてください。';
+
+  @override
+  String get assistantAndroidNote => 'Android では他のアプリがこのアプリのプログラムを直接起動できません。エンジンサーバーをオンにして(設定、サーバー)接続するか、そのアプリにエンジン取り込み機能があれば使ってください。';
+
+  @override
+  String get compareEngines => 'エンジンを比較';
+
+  @override
+  String get compareSub => 'Elo、差、期待スコア';
+
+  @override
+  String get compareTitle =>
+      '各エンジンの強さは?';
+
+  @override
+  String get compareIntro => 'エンジンをタップすると、他のエンジンとの Elo 差と対戦での期待スコアが表示されます。';
+
+  @override
+  String get ratingsChess => 'チェス (CCRL)';
+
+  @override
+  String get ratingsOwn => 'BoardCraft のエンジン';
+
+  @override
+  String get ratingsChessSource => 'CCRL Blitz (2 分 + 1 秒)、各エンジンの最良バージョン、2026 年 12 月 5 日。ここのエンジンは別のバージョンの場合があります。';
+
+  @override
+  String get ratingsOwnSource => 'BoardCraft による測定:各バージョンを前のバージョンと対戦させ、最初に測ったバージョン = 1500。チェスのリストとは比較できません。';
+
+  @override
+  String get ratingsNotes => 'レーティングは多コアでの値です。スマートフォンではどのエンジンもほぼ同じ程度弱くなります。Leela Chess Zero はグラフィックカードと大きなネットワークでの値で、ここでは CPU と小さなネットワークで動くためはるかに弱くなります。Maia はそのレーティングの人間のように指し(1100、1500、1900)、このリストにはありません。';
+
+  @override
+  String compareHow(String name) => '$name との比較:+ は強い、− は弱い。パーセントはそれに対する期待スコアです。';
+
+  @override
+  String get reference => '基準';
+
+  @override
+  String get ratingGpu => '(グラフィックカード)';
+
+  @override
   String get learnIntro => 'エンジンはどう考え、プログラムはどう話しかけるのか — 最初の考え方から自分で動かすまで。';
 
   @override

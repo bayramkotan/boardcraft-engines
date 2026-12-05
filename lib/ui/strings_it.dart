@@ -449,6 +449,78 @@ class SIt extends S {
   String get thisEngine => 'Questo motore';
 
   @override
+  String get assistant => 'Assistente';
+
+  @override
+  String get assistantTitle => 'Usare un motore in un altro programma';
+
+  @override
+  String get assistantSub => 'Arena, Cute Chess, DroidFish, Sabaki… passo per passo';
+
+  @override
+  String get assistantIntro => 'Scegli il programma in cui giochi o analizzi e uno dei tuoi motori: ottieni i passi esatti per quel programma, con percorso e argomenti del motore pronti da copiare.';
+
+  @override
+  String get assistantWhichApp => 'Quale programma?';
+
+  @override
+  String get assistantWhichEngine => 'Quale motore?';
+
+  @override
+  String assistantDoThis(String app) =>
+      'In $app, fai così';
+
+  @override
+  String get assistantAllApps => 'Mostra anche i programmi di altri dispositivi';
+
+  @override
+  String get assistantThisDevice =>
+      'Solo i programmi di questo dispositivo';
+
+  @override
+  String assistantNoEngine(String app) => 'Nessuno dei tuoi motori installati gioca ancora in $app. Installane uno che giochi a quel gioco dalla pagina Motori.';
+
+  @override
+  String get assistantAndroidNote => 'Su Android un\'altra app non può avviare da sola un programma di questa app: tieni acceso il server dei motori (Impostazioni, Server) e collegati, oppure usa l\'importazione motori di quell\'app se c\'è.';
+
+  @override
+  String get compareEngines => 'Confronta i motori';
+
+  @override
+  String get compareSub => 'Elo, differenze e punteggi attesi';
+
+  @override
+  String get compareTitle =>
+      'Quanto è forte ogni motore?';
+
+  @override
+  String get compareIntro => 'Tocca un motore per confrontare gli altri con esso: la differenza Elo e il punteggio previsto in un match.';
+
+  @override
+  String get ratingsChess => 'Scacchi (CCRL)';
+
+  @override
+  String get ratingsOwn => 'Motori BoardCraft';
+
+  @override
+  String get ratingsChessSource => 'CCRL Blitz (2 min + 1 s), versione migliore di ogni motore, 5 dicembre 2026. I motori qui possono essere altre versioni.';
+
+  @override
+  String get ratingsOwnSource => 'Misurato da BoardCraft: ogni versione contro la precedente, la prima versione misurata = 1500. Non confrontabile con la lista degli scacchi.';
+
+  @override
+  String get ratingsNotes => 'I punteggi sono su molti core; su un telefono ogni motore è più debole, all\'incirca nella stessa misura. Leela Chess Zero è in lista con scheda grafica e rete grande: qui gira sul processore con una rete piccola ed è molto più debole. Maia gioca come un umano del suo punteggio (1100, 1500, 1900) e non è in questa lista.';
+
+  @override
+  String compareHow(String name) => 'Rispetto a $name: + più forte, − più debole; la percentuale è il punteggio atteso contro di esso.';
+
+  @override
+  String get reference => 'riferimento';
+
+  @override
+  String get ratingGpu => '(scheda grafica)';
+
+  @override
   String get learnIntro => 'Come pensano i motori e come i programmi parlano con loro: dalla prima idea a guidarne uno da soli.';
 
   @override

@@ -449,6 +449,78 @@ class SZh extends S {
   String get thisEngine => '此引擎';
 
   @override
+  String get assistant => '助手';
+
+  @override
+  String get assistantTitle => '在其他程序中使用引擎';
+
+  @override
+  String get assistantSub => 'Arena、Cute Chess、DroidFish、Sabaki… 逐步说明';
+
+  @override
+  String get assistantIntro => '选择你对弈或分析用的程序和一个引擎：会显示该程序的具体步骤，并附上可复制的引擎路径和参数。';
+
+  @override
+  String get assistantWhichApp => '哪个程序？';
+
+  @override
+  String get assistantWhichEngine => '哪个引擎？';
+
+  @override
+  String assistantDoThis(String app) =>
+      '在 $app 中这样做';
+
+  @override
+  String get assistantAllApps => '也显示其他设备的程序';
+
+  @override
+  String get assistantThisDevice =>
+      '只显示此设备的程序';
+
+  @override
+  String assistantNoEngine(String app) => '你安装的引擎中还没有可用于 $app 的。请在引擎页面安装一个下该棋的引擎。';
+
+  @override
+  String get assistantAndroidNote => '在 Android 上，其他应用不能自行启动本应用的程序：请保持引擎服务器开启（设置，服务器）并连接它，或使用该应用自带的引擎导入功能（如有）。';
+
+  @override
+  String get compareEngines => '比较引擎';
+
+  @override
+  String get compareSub => 'Elo、差距和预期得分';
+
+  @override
+  String get compareTitle =>
+      '每个引擎有多强？';
+
+  @override
+  String get compareIntro => '点按一个引擎，把其他引擎与它比较：Elo 差距和对局中的预期得分。';
+
+  @override
+  String get ratingsChess => '国际象棋 (CCRL)';
+
+  @override
+  String get ratingsOwn => 'BoardCraft 引擎';
+
+  @override
+  String get ratingsChessSource => 'CCRL Blitz（2 分 + 1 秒），每个引擎的最佳版本，2026 年 12 月 5 日。这里的引擎可能是其他版本。';
+
+  @override
+  String get ratingsOwnSource => '由 BoardCraft 测量：每个版本对上一版本，第一个测量的版本 = 1500。不能与国际象棋列表比较。';
+
+  @override
+  String get ratingsNotes => '等级分基于多核；在手机上每个引擎都会弱一些，幅度大致相同。Leela Chess Zero 在列表中使用显卡和大网络：在这里它用处理器和小网络运行，弱得多。Maia 像相应等级分的人类一样下棋（1100、1500、1900），不在此列表中。';
+
+  @override
+  String compareHow(String name) => '与 $name 比较：+ 更强，− 更弱；百分比是对它的预期得分。';
+
+  @override
+  String get reference => '基准';
+
+  @override
+  String get ratingGpu => '（显卡）';
+
+  @override
   String get learnIntro => '引擎如何思考,程序如何与它们对话——从最初的概念到亲手驱动一个引擎。';
 
   @override

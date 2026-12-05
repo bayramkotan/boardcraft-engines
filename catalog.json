@@ -1,5 +1,5 @@
 {
-  "version": 15,
+  "version": 16,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -209,6 +209,7 @@
     },
     {
       "id": "rubichess",
+      "build": "20240817",
       "name": "RubiChess",
       "author": "Andreas Matthies",
       "license": "GPL-3.0",
@@ -498,6 +499,7 @@
     },
     {
       "id": "gnugo",
+      "build": "3.8-fix1",
       "name": "GNU Go 3.8",
       "author": "The GNU Go developers",
       "license": "GPL-3.0",

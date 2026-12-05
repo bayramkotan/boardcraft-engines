@@ -449,6 +449,78 @@ class SEs extends S {
   String get thisEngine => 'Este motor';
 
   @override
+  String get assistant => 'Asistente';
+
+  @override
+  String get assistantTitle => 'Usar un motor en otro programa';
+
+  @override
+  String get assistantSub => 'Arena, Cute Chess, DroidFish, Sabaki… paso a paso';
+
+  @override
+  String get assistantIntro => 'Elija el programa en el que juega o analiza y uno de sus motores: verá los pasos exactos para ese programa, con la ruta y los argumentos del motor listos para copiar.';
+
+  @override
+  String get assistantWhichApp => '¿Qué programa?';
+
+  @override
+  String get assistantWhichEngine => '¿Qué motor?';
+
+  @override
+  String assistantDoThis(String app) =>
+      'En $app, haga esto';
+
+  @override
+  String get assistantAllApps => 'Mostrar también programas de otros dispositivos';
+
+  @override
+  String get assistantThisDevice =>
+      'Solo programas de este dispositivo';
+
+  @override
+  String assistantNoEngine(String app) => 'Ninguno de sus motores instalados juega aún en $app. Instale uno que juegue a ese juego desde la página Motores.';
+
+  @override
+  String get assistantAndroidNote => 'En Android otra app no puede iniciar por sí misma un programa de esta app: mantenga el servidor de motores encendido (Ajustes, Servidor) y conéctese a él, o use la importación de motores de esa app si la tiene.';
+
+  @override
+  String get compareEngines => 'Comparar motores';
+
+  @override
+  String get compareSub => 'Elo, diferencias y puntuaciones esperadas';
+
+  @override
+  String get compareTitle =>
+      '¿Qué tan fuerte es cada motor?';
+
+  @override
+  String get compareIntro => 'Toque un motor para comparar los demás con él: la diferencia de Elo y la puntuación que predice en un match.';
+
+  @override
+  String get ratingsChess => 'Ajedrez (CCRL)';
+
+  @override
+  String get ratingsOwn => 'Motores de BoardCraft';
+
+  @override
+  String get ratingsChessSource => 'CCRL Blitz (2 min + 1 s), mejor versión de cada motor, 5 de diciembre de 2026. Los motores de aquí pueden ser otras versiones.';
+
+  @override
+  String get ratingsOwnSource => 'Medido por BoardCraft: cada versión contra la anterior, la primera versión medida = 1500. No comparable con la lista de ajedrez.';
+
+  @override
+  String get ratingsNotes => 'Las puntuaciones son con muchos núcleos; en un teléfono cada motor es más débil, más o menos en la misma medida. Leela Chess Zero figura con tarjeta gráfica y una red grande: aquí corre en el procesador con una red pequeña y es mucho más débil. Maia juega como un humano de su puntuación (1100, 1500, 1900) y no está en esta lista.';
+
+  @override
+  String compareHow(String name) => 'Comparado con $name: + más fuerte, − más débil; el porcentaje es la puntuación esperada contra él.';
+
+  @override
+  String get reference => 'referencia';
+
+  @override
+  String get ratingGpu => '(tarjeta gráfica)';
+
+  @override
   String get learnIntro => 'Cómo piensan los motores y cómo les hablan los programas: de la primera idea a manejar uno tú mismo.';
 
   @override

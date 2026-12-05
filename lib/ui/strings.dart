@@ -344,6 +344,68 @@ class S {
     'Buradaki her motor başka programlarda da çalışır. Tam adımlar için bir uygulamayı açın; program ve argümanları kopyalanmaya hazır.',
   );
   String get thisEngine => _t('This engine', 'Bu motor');
+  String get assistant => _t('Assistant', 'Yardımcı');
+  String get assistantTitle => _t(
+    'Use an engine in another program',
+    'Bir motoru başka bir programda kullanın',
+  );
+  String get assistantSub => _t(
+    'Arena, Cute Chess, DroidFish, Sabaki… step by step',
+    'Arena, Cute Chess, DroidFish, Sabaki… adım adım',
+  );
+  String get assistantIntro => _t(
+    'Pick the program you play or analyse in and one of your engines: you get the exact steps for that program, with the engine\'s path and arguments ready to copy.',
+    'Oynadığınız ya da analiz ettiğiniz programı ve motorlarınızdan birini seçin: o programa özel adımları, motorun yolu ve argümanları kopyalanmaya hazır olarak görürsünüz.',
+  );
+  String get assistantWhichApp => _t('Which program?', 'Hangi program?');
+  String get assistantWhichEngine => _t('Which engine?', 'Hangi motor?');
+  String assistantDoThis(String app) =>
+      _t('In $app, do this', '$app içinde şunları yapın');
+  String get assistantAllApps => _t(
+    'Show programs for other devices too',
+    'Başka cihazların programlarını da göster',
+  );
+  String get assistantThisDevice =>
+      _t('Only programs for this device', 'Yalnız bu cihazın programları');
+  String assistantNoEngine(String app) => _t(
+    'None of your installed engines plays in $app yet. Install one that plays its game from the Engines page.',
+    'Kurulu motorlarınızdan hiçbiri henüz $app ile oynamıyor. Motorlar sayfasından o oyunu oynayan bir motor kurun.',
+  );
+  String get assistantAndroidNote => _t(
+    'On Android another app cannot start a program of this app by itself: keep the engine server on (Settings, Server) and connect to it, or use the app\'s own engine import if it has one.',
+    'Android\'de başka bir uygulama bu uygulamanın programını kendisi başlatamaz: motor sunucusunu açık tutun (Ayarlar, Sunucu) ve ona bağlanın ya da o uygulamanın kendi motor ekleme özelliğini kullanın.',
+  );
+  String get compareEngines => _t('Compare engines', 'Motorları karşılaştır');
+  String get compareSub => _t(
+    'Elo, differences and expected scores',
+    'Elo, farklar ve beklenen skorlar',
+  );
+  String get compareTitle =>
+      _t('How strong is each engine?', 'Hangi motor ne kadar güçlü?');
+  String get compareIntro => _t(
+    'Tap an engine to compare the others with it: the Elo difference and the score it predicts in a match.',
+    'Bir motora dokunun, diğerleri onunla karşılaştırılsın: Elo farkı ve bir maçta beklenen skor.',
+  );
+  String get ratingsChess => _t('Chess (CCRL)', 'Satranç (CCRL)');
+  String get ratingsOwn => _t('BoardCraft engines', 'BoardCraft motorları');
+  String get ratingsChessSource => _t(
+    'CCRL Blitz (2 min + 1 s), best version of each engine, 5 December 2026. The engines here may be other versions.',
+    'CCRL Blitz (2 dk + 1 sn), her motorun en iyi sürümü, 5 Aralık 2026. Buradaki motorlar başka sürümler olabilir.',
+  );
+  String get ratingsOwnSource => _t(
+    'Measured by BoardCraft: each version against the previous one, the first measured version = 1500. Not comparable with the chess list.',
+    'BoardCraft\'ın ölçümü: her sürüm bir öncekine karşı, ilk ölçülen sürüm = 1500. Satranç listesiyle karşılaştırılamaz.',
+  );
+  String get ratingsNotes => _t(
+    'Ratings are on many cores; on a phone every engine is weaker, by about the same amount. Leela Chess Zero is listed on a graphics card with a big network: here it runs on the processor with a small network and is far weaker. Maia plays like a human of its rating (1100, 1500, 1900) and is not on this list.',
+    'Puanlar çok çekirdekte; telefonda her motor aşağı yukarı aynı ölçüde zayıflar. Leela Chess Zero listede ekran kartı ve büyük ağla: burada işlemcide küçük ağla çalışır ve çok daha zayıftır. Maia kendi puanındaki bir insan gibi oynar (1100, 1500, 1900), bu listede yoktur.',
+  );
+  String compareHow(String name) => _t(
+    'Compared with $name: + stronger, − weaker; the percentage is the score expected against it.',
+    '$name ile karşılaştırma: + daha güçlü, − daha zayıf; yüzde, ona karşı beklenen skordur.',
+  );
+  String get reference => _t('reference', 'referans');
+  String get ratingGpu => _t('(graphics card)', '(ekran kartı)');
 
   // Learn
   String get learnIntro => _t(

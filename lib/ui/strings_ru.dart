@@ -449,6 +449,78 @@ class SRu extends S {
   String get thisEngine => 'Этот движок';
 
   @override
+  String get assistant => 'Помощник';
+
+  @override
+  String get assistantTitle => 'Использовать движок в другой программе';
+
+  @override
+  String get assistantSub => 'Arena, Cute Chess, DroidFish, Sabaki… шаг за шагом';
+
+  @override
+  String get assistantIntro => 'Выберите программу, в которой вы играете или анализируете, и один из своих движков: вы получите точные шаги для этой программы, с путём и аргументами движка для копирования.';
+
+  @override
+  String get assistantWhichApp => 'Какая программа?';
+
+  @override
+  String get assistantWhichEngine => 'Какой движок?';
+
+  @override
+  String assistantDoThis(String app) =>
+      'В $app сделайте так';
+
+  @override
+  String get assistantAllApps => 'Показать и программы для других устройств';
+
+  @override
+  String get assistantThisDevice =>
+      'Только программы для этого устройства';
+
+  @override
+  String assistantNoEngine(String app) => 'Ни один из установленных движков пока не играет в $app. Установите на странице «Движки» тот, что играет в эту игру.';
+
+  @override
+  String get assistantAndroidNote => 'На Android другое приложение не может само запустить программу этого приложения: держите сервер движков включённым (Настройки, Сервер) и подключайтесь к нему, или используйте импорт движков того приложения, если он есть.';
+
+  @override
+  String get compareEngines => 'Сравнить движки';
+
+  @override
+  String get compareSub => 'Эло, разница и ожидаемый счёт';
+
+  @override
+  String get compareTitle =>
+      'Насколько силён каждый движок?';
+
+  @override
+  String get compareIntro => 'Нажмите на движок, чтобы сравнить с ним остальные: разница Эло и ожидаемый счёт в матче.';
+
+  @override
+  String get ratingsChess => 'Шахматы (CCRL)';
+
+  @override
+  String get ratingsOwn => 'Движки BoardCraft';
+
+  @override
+  String get ratingsChessSource => 'CCRL Blitz (2 мин + 1 с), лучшая версия каждого движка, 5 декабря 2026. Здесь движки могут быть других версий.';
+
+  @override
+  String get ratingsOwnSource => 'Измерено BoardCraft: каждая версия против предыдущей, первая измеренная версия = 1500. Нельзя сравнивать с шахматным списком.';
+
+  @override
+  String get ratingsNotes => 'Рейтинги на многих ядрах; на телефоне каждый движок слабее примерно на одну и ту же величину. Leela Chess Zero в списке — с видеокартой и большой сетью: здесь он работает на процессоре с маленькой сетью и намного слабее. Maia играет как человек своего рейтинга (1100, 1500, 1900) и в этот список не входит.';
+
+  @override
+  String compareHow(String name) => 'По сравнению с $name: + сильнее, − слабее; процент — ожидаемый счёт против него.';
+
+  @override
+  String get reference => 'эталон';
+
+  @override
+  String get ratingGpu => '(видеокарта)';
+
+  @override
   String get learnIntro => 'Как думают движки и как программы с ними говорят — от первой идеи до управления движком своими руками.';
 
   @override

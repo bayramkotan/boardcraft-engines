@@ -179,6 +179,13 @@ declare -A SRC_REPO=(
   [caissa]=Witek902/Caissa
 )
 
+# Engines built from a release tag instead of the newest code: RubiChess's
+# development code (after its 20240817 release) did not answer "go" in
+# BoardCraft; the release is the version the rating lists know.
+declare -A SRC_TAG=(
+  [rubichess]=20240817
+)
+
 # recipe <engine> <platform>: prints "<dir>|<make args>|<program glob>"
 # MinGW on Linux finds only lower-case Windows headers; some engines write
 # them as on Windows (Windows.h, AclAPI.h). Small forwarding headers.
@@ -256,7 +263,8 @@ build_more() { # engine platform
     return
   fi
   local src="$WORK/$engine-$platform"
-  git clone -q --depth 1 "https://github.com/${SRC_REPO[$engine]}" "$src" || {
+  local tag="${SRC_TAG[$engine]:-}"
+  git clone -q --depth 1 ${tag:+--branch "$tag"} "https://github.com/${SRC_REPO[$engine]}" "$src" || {
     SUMMARY+=("| $engine | $platform | download failed |")
     return
   }
@@ -368,10 +376,19 @@ fi
   SUMMARY+=("| katago | linux-x64 | failed |")
 
 # GNU Go 3.8 (go, GPL-3): Linux x64 from the GNU release.
+# One fix in its sort (utils/gg_utils.c): asked to sort no elements, its
+# end pointer wraps below the array; clang (the Android NDK's) compiles
+# that comparison as true and GNU Go stops at its first genmove with an
+# assertion ("You stepped on a bug"). Sorting fewer than two elements
+# now returns at once, which changes nothing else.
+gnugo_fix() {
+  sed -i 's/^  int gap = nel;$/  int gap = nel;\n  if (nel < 2) return;/' "$1/utils/gg_utils.c" &&
+    grep -q 'if (nel < 2) return;' "$1/utils/gg_utils.c"
+}
 if [ ! -s "$OUT/gnugo-linux-x64" ]; then
   echo "::group::gnugo linux-x64"
   if curl -fsSL -o "$WORK/gnugo.tar.gz" https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz &&
-     tar -C "$WORK" -xzf "$WORK/gnugo.tar.gz" &&
+     tar -C "$WORK" -xzf "$WORK/gnugo.tar.gz" && gnugo_fix "$WORK/gnugo-3.8" &&
      (cd "$WORK/gnugo-3.8" && CFLAGS="-O2 -fcommon" ./configure --without-readline >/dev/null && make -j"$JOBS"); then
     cp "$WORK/gnugo-3.8/interface/gnugo" "$OUT/gnugo-linux-x64" && strip "$OUT/gnugo-linux-x64" || true
     echo "gnugo 3.8 https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz" >> "$OUT/sources.txt"
@@ -483,6 +500,7 @@ EOF
     src="$WORK/gnugo-android"
     mkdir -p "$src"
     if [ -x "$host/mkpat" ] && tar -C "$src" -xzf "$WORK/gnugo.tar.gz" &&
+       gnugo_fix "$src/gnugo-3.8" &&
        (cd "$src/gnugo-3.8" &&
         CC="$NDK_BIN/aarch64-linux-android29-clang" AR="$NDK_BIN/llvm-ar" \
           RANLIB="$NDK_BIN/llvm-ranlib" CFLAGS="-O2 -fcommon -fsigned-char" \
