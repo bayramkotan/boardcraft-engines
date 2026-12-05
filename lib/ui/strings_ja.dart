@@ -518,6 +518,21 @@ class SJa extends S {
   String get serverIdleNote => 'エンジンが動いていない状態が 10 分続くと自動で止まり、必要になると BoardCraft が再起動します。';
 
   @override
+  String get customPort => 'ポートを指定';
+
+  @override
+  String get customPortNote => 'オフ: 既定の 47811。変更した場合は BoardCraft でも同じポートを設定してください（設定、エンジン）。';
+
+  @override
+  String get portLabel => 'ポート';
+
+  @override
+  String get portInvalid => '1024〜65535';
+
+  @override
+  String get apply => '適用';
+
+  @override
   String get ownEngines => '自分のエンジン';
 
   @override

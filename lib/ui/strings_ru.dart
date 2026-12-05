@@ -518,6 +518,21 @@ class SRu extends S {
   String get serverIdleNote => 'Он сам останавливается через десять минут без работающих движков; BoardCraft запускает его снова, когда нужно.';
 
   @override
+  String get customPort => 'Свой порт';
+
+  @override
+  String get customPortNote => 'Выключено: порт по умолчанию 47811. Если измените его, укажите тот же порт в BoardCraft (Настройки, Движки).';
+
+  @override
+  String get portLabel => 'Порт';
+
+  @override
+  String get portInvalid => 'От 1024 до 65535';
+
+  @override
+  String get apply => 'Применить';
+
+  @override
   String get ownEngines => 'Свои движки';
 
   @override

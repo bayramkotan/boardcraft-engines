@@ -660,7 +660,7 @@ const lessons = <Lesson>[
       ),
       Talk([
         (true, 'uci', '', ''),
-        (false, 'id name BoardCraft Mancala 1.3  ·  uciok', '', ''),
+        (false, 'id name BoardCraft Mancala 1.4  ·  uciok', '', ''),
         (
           true,
           'setoption name UCI_Variant value mangala',

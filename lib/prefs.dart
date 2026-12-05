@@ -51,6 +51,16 @@ class Prefs extends ChangeNotifier {
   double consoleFont = 12;
   bool consoleTimes = false;
 
+  /// Android engine server: its own port instead of the default (47811)
+  /// only when [customPort] is on; BoardCraft has the same setting.
+  bool customPort = false;
+  int port = defaultPort;
+
+  static const int defaultPort = 47811;
+
+  /// A port a user may choose (not a privileged one).
+  static bool validPort(int p) => p >= 1024 && p <= 65535;
+
   static const Map<String, double> textScales = {
     'small': 0.9,
     'normal': 1.0,
@@ -98,6 +108,9 @@ class Prefs extends ChangeNotifier {
             ? (j['consoleFont'] as num).toDouble().clamp(9, 20)
             : 12;
         consoleTimes = j['consoleTimes'] == true;
+        customPort = j['customPort'] == true;
+        final pt = j['port'];
+        port = pt is num && validPort(pt.toInt()) ? pt.toInt() : defaultPort;
       }
     } catch (_) {
       // Older versions kept only the theme, in its own file.
@@ -132,6 +145,8 @@ class Prefs extends ChangeNotifier {
           'launchers': launchers,
           'consoleFont': consoleFont,
           'consoleTimes': consoleTimes,
+          'customPort': customPort,
+          'port': port,
         }),
       );
     } catch (_) {}
@@ -176,6 +191,8 @@ class Prefs extends ChangeNotifier {
     launchers = true;
     consoleFont = 12;
     consoleTimes = false;
+    customPort = false;
+    port = defaultPort;
     _save();
   }
 

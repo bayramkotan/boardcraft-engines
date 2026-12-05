@@ -1,5 +1,5 @@
 {
-  "version": 14,
+  "version": 15,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -71,7 +71,7 @@
       "author": "Bayram Kotan",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "1.3",
+      "build": "1.4",
       "homepage": "https://github.com/bayramkotan/boardcraft-engines",
       "source": "https://github.com/bayramkotan/boardcraft-engines/tree/main/native/bcengines",
       "about_tr": "BoardCraft'ın kendi mangala motoru: Türk mangalası, Kalah ve Oware. Tekrar oynama hamlelerini ve oyun sonunu sonuna kadar okur; az taş kalınca sonucu kesin bulur.",
@@ -95,7 +95,7 @@
       "author": "Bayram Kotan",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "1.3",
+      "build": "1.4",
       "homepage": "https://github.com/bayramkotan/boardcraft-engines",
       "source": "https://github.com/bayramkotan/boardcraft-engines/tree/main/native/bcengines",
       "about_tr": "BoardCraft'ın kendi Arap satrancı (şatranç), makruk ve çaturanga motoru: çıplak şah kuralını, makruk sayma kurallarını bilir; Fairy-Stockfish'ten küçük ve hafif.",

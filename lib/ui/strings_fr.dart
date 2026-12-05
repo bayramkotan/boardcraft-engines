@@ -518,6 +518,21 @@ class SFr extends S {
   String get serverIdleNote => 'Il s\'arrête seul après dix minutes sans moteur en marche ; BoardCraft le relance quand il en a besoin.';
 
   @override
+  String get customPort => 'Port personnalisé';
+
+  @override
+  String get customPortNote => 'Désactivé : le port par défaut 47811. Si vous le changez, choisissez le même port dans BoardCraft (Réglages, Moteurs).';
+
+  @override
+  String get portLabel => 'Port';
+
+  @override
+  String get portInvalid => 'De 1024 à 65535';
+
+  @override
+  String get apply => 'Appliquer';
+
+  @override
   String get ownEngines => 'Vos propres moteurs';
 
   @override

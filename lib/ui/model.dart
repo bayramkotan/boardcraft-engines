@@ -137,6 +137,21 @@ class EnginesModel extends ChangeNotifier {
     await checkHost();
   }
 
+  /// Changes the server's port; a running server opens the new one.
+  Future<void> setPort({required bool custom, int? port}) async {
+    final prefs = Prefs.instance;
+    final before = hostPort;
+    prefs.set((x) {
+      x.customPort = custom;
+      if (port != null && Prefs.validPort(port)) x.port = port;
+    });
+    if (hostOn && hostPort != before) {
+      await EngineHost.start();
+      await checkHost();
+    }
+    notifyListeners();
+  }
+
   void setServerChoice(String v) {
     store.serverChoice = v;
     notifyListeners();

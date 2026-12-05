@@ -393,6 +393,14 @@ class S {
     'It stops by itself after ten minutes without a running engine; BoardCraft starts it again when it needs one.',
     'Çalışan motor olmadan on dakika geçince kendiliğinden durur; BoardCraft gerektiğinde yeniden başlatır.',
   );
+  String get customPort => _t('Custom port', 'Özel port');
+  String get customPortNote => _t(
+    'Off: the default 47811. If you change it, set the same port in BoardCraft (Settings, Engines).',
+    'Kapalı: varsayılan 47811. Değiştirirseniz BoardCraft\'ta da aynı portu seçin (Ayarlar, Motorlar).',
+  );
+  String get portLabel => _t('Port', 'Port');
+  String get portInvalid => _t('1024 to 65535', '1024 ile 65535 arası');
+  String get apply => _t('Apply', 'Uygula');
   String get ownEngines => _t('Your own engines', 'Kendi motorlarınız');
   String get ownEnginesHint => _t(
     'Any engine program on this computer can be added: it joins the registry, so BoardCraft and the console can use it too.',

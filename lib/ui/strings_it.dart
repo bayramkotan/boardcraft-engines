@@ -518,6 +518,21 @@ class SIt extends S {
   String get serverIdleNote => 'Si ferma da solo dopo dieci minuti senza motori attivi; BoardCraft lo riavvia quando ne ha bisogno.';
 
   @override
+  String get customPort => 'Porta personalizzata';
+
+  @override
+  String get customPortNote => 'Spento: la predefinita 47811. Se la cambi, imposta la stessa porta in BoardCraft (Impostazioni, Motori).';
+
+  @override
+  String get portLabel => 'Porta';
+
+  @override
+  String get portInvalid => 'Da 1024 a 65535';
+
+  @override
+  String get apply => 'Applica';
+
+  @override
   String get ownEngines => 'I tuoi motori';
 
   @override

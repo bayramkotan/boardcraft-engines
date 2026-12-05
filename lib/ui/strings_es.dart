@@ -518,6 +518,21 @@ class SEs extends S {
   String get serverIdleNote => 'Se detiene solo tras diez minutos sin ningún motor en marcha; BoardCraft lo vuelve a iniciar cuando lo necesita.';
 
   @override
+  String get customPort => 'Puerto propio';
+
+  @override
+  String get customPortNote => 'Apagado: el predeterminado 47811. Si lo cambia, ponga el mismo puerto en BoardCraft (Ajustes, Motores).';
+
+  @override
+  String get portLabel => 'Puerto';
+
+  @override
+  String get portInvalid => 'De 1024 a 65535';
+
+  @override
+  String get apply => 'Aplicar';
+
+  @override
   String get ownEngines => 'Tus propios motores';
 
   @override

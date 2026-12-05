@@ -15,6 +15,9 @@ class MainActivity : FlutterActivity() {
                 val intent = Intent(this, EngineHostService::class.java)
                 when (call.method) {
                     "start" -> {
+                        // The port chosen in the app (47811 unless changed).
+                        intent.putExtra(EngineHostService.EXTRA_PORT,
+                            call.argument<Int>("port") ?: EngineHostService.PORT)
                         if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent)
                         else startService(intent)
                         result.success(null)

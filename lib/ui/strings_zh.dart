@@ -518,6 +518,21 @@ class SZh extends S {
   String get serverIdleNote => '没有引擎运行十分钟后会自动停止;BoardCraft 需要时会再次启动它。';
 
   @override
+  String get customPort => '自定义端口';
+
+  @override
+  String get customPortNote => '关闭：使用默认端口 47811。若更改，请在 BoardCraft 中设置相同端口（设置，引擎）。';
+
+  @override
+  String get portLabel => '端口';
+
+  @override
+  String get portInvalid => '1024 到 65535';
+
+  @override
+  String get apply => '应用';
+
+  @override
   String get ownEngines => '你自己的引擎';
 
   @override

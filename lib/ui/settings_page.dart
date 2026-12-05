@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../engine_protocol.dart';
 import '../host.dart';
@@ -94,37 +95,18 @@ class SettingsPage extends StatelessWidget {
                               const SizedBox(height: 10),
                               SizedBox(
                                 width: double.infinity,
-                                child: SegmentedButton<String>(
-                                  showSelectedIcon: false,
-                                  segments: [
-                                    ButtonSegment(
-                                      value: 'system',
-                                      icon: const Icon(
-                                        Icons.brightness_auto_rounded,
-                                      ),
-                                      label: Text(s.themeName('system')),
-                                    ),
-                                    ButtonSegment(
-                                      value: 'dark',
-                                      icon: const Icon(Icons.dark_mode_rounded),
-                                      label: Text(s.themeName('dark')),
-                                    ),
-                                    ButtonSegment(
-                                      value: 'light',
-                                      icon: const Icon(
-                                        Icons.light_mode_rounded,
-                                      ),
-                                      label: Text(s.themeName('light')),
-                                    ),
-                                    ButtonSegment(
-                                      value: 'black',
-                                      icon: const Icon(Icons.contrast_rounded),
-                                      label: Text(s.themeName('black')),
-                                    ),
+                                child: _ChoiceTiles(
+                                  choices: [
+                                    for (final (id, icon) in const [
+                                      ('system', Icons.brightness_auto_rounded),
+                                      ('dark', Icons.dark_mode_rounded),
+                                      ('light', Icons.light_mode_rounded),
+                                      ('black', Icons.contrast_rounded),
+                                    ])
+                                      (id, icon, s.themeName(id)),
                                   ],
-                                  selected: {prefs.theme},
-                                  onSelectionChanged: (v) =>
-                                      prefs.setTheme(v.first),
+                                  selected: prefs.theme,
+                                  onSelect: prefs.setTheme,
                                 ),
                               ),
                               const SizedBox(height: 16),
@@ -184,9 +166,8 @@ class SettingsPage extends StatelessWidget {
                               const SizedBox(height: 10),
                               SizedBox(
                                 width: double.infinity,
-                                child: SegmentedButton<String>(
-                                  showSelectedIcon: false,
-                                  segments: [
+                                child: _ChoiceTiles(
+                                  choices: [
                                     for (final (id, icon) in const [
                                       (
                                         'comfortable',
@@ -194,15 +175,11 @@ class SettingsPage extends StatelessWidget {
                                       ),
                                       ('compact', Icons.view_headline_rounded),
                                     ])
-                                      ButtonSegment(
-                                        value: id,
-                                        icon: Icon(icon),
-                                        label: Text(s.densityName(id)),
-                                      ),
+                                      (id, icon, s.densityName(id)),
                                   ],
-                                  selected: {prefs.density},
-                                  onSelectionChanged: (v) =>
-                                      prefs.set((x) => x.density = v.first),
+                                  selected: prefs.density,
+                                  onSelect: (v) =>
+                                      prefs.set((x) => x.density = v),
                                 ),
                               ),
                             ],
@@ -411,6 +388,26 @@ class SettingsPage extends StatelessWidget {
                             onChanged: model.setHost,
                           ),
                           Divider(height: 1, color: p.border),
+                          SwitchListTile(
+                            secondary: Icon(
+                              Icons.settings_ethernet_rounded,
+                              color: p.accent,
+                            ),
+                            title: Text(s.customPort),
+                            subtitle: Text(s.customPortNote),
+                            value: prefs.customPort,
+                            onChanged: (v) => model.setPort(custom: v),
+                          ),
+                          if (prefs.customPort)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                              child: _PortField(
+                                port: prefs.port,
+                                onApply: (v) =>
+                                    model.setPort(custom: true, port: v),
+                              ),
+                            ),
+                          Divider(height: 1, color: p.border),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                             child: Column(
@@ -426,22 +423,20 @@ class SettingsPage extends StatelessWidget {
                                 const SizedBox(height: 10),
                                 SizedBox(
                                   width: double.infinity,
-                                  child: SegmentedButton<String>(
-                                    showSelectedIcon: false,
-                                    segments: [
-                                      for (final c in const [
-                                        'ask',
-                                        'start',
-                                        'off',
-                                      ])
-                                        ButtonSegment(
-                                          value: c,
-                                          label: Text(s.choiceName(c)),
+                                  child: _ChoiceTiles(
+                                    choices: [
+                                      for (final (c, icon) in const [
+                                        ('ask', Icons.help_outline_rounded),
+                                        ('start', Icons.play_arrow_rounded),
+                                        (
+                                          'off',
+                                          Icons.power_settings_new_rounded,
                                         ),
+                                      ])
+                                        (c, icon, s.choiceName(c)),
                                     ],
-                                    selected: {store.serverChoice},
-                                    onSelectionChanged: (v) =>
-                                        model.setServerChoice(v.first),
+                                    selected: store.serverChoice,
+                                    onSelect: model.setServerChoice,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -695,6 +690,148 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The server's port: digits only, applied with the button (or Enter)
+/// when it is a port a user may take (1024–65535).
+class _PortField extends StatefulWidget {
+  const _PortField({required this.port, required this.onApply});
+
+  final int port;
+  final ValueChanged<int> onApply;
+
+  @override
+  State<_PortField> createState() => _PortFieldState();
+}
+
+class _PortFieldState extends State<_PortField> {
+  late final _text = TextEditingController(text: '${widget.port}');
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  int? get _value {
+    final v = int.tryParse(_text.text.trim());
+    return v != null && Prefs.validPort(v) ? v : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.instance;
+    final v = _value;
+    final changed = v != null && v != widget.port;
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _text,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            maxLength: 5,
+            decoration: InputDecoration(
+              labelText: s.portLabel,
+              counterText: '',
+              isDense: true,
+              errorText: v == null ? s.portInvalid : null,
+              prefixText: '127.0.0.1 : ',
+            ),
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) {
+              if (changed) widget.onApply(v);
+            },
+          ),
+        ),
+        const SizedBox(width: 10),
+        FilledButton(
+          onPressed: changed ? () => widget.onApply(v) : null,
+          child: Text(s.apply),
+        ),
+      ],
+    );
+  }
+}
+
+/// A row of equal tiles, an icon over a short name, for a choice among a
+/// few: unlike a segmented button the names never run out of room (they
+/// shrink to fit a narrow screen instead of being cut).
+class _ChoiceTiles extends StatelessWidget {
+  const _ChoiceTiles({
+    required this.choices,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<(String, IconData, String)> choices;
+  final String selected;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Row(
+      children: [
+        for (var i = 0; i < choices.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: _tile(p, choices[i])),
+        ],
+      ],
+    );
+  }
+
+  Widget _tile(Palette p, (String, IconData, String) c) {
+    final (id, icon, name) = c;
+    final on = id == selected;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: name,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => onSelect(id),
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            decoration: BoxDecoration(
+              color: on ? p.accent.withAlpha(34) : p.raised,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: on ? p.accent : p.border,
+                width: on ? 1.6 : 1,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 22, color: on ? p.accent : p.muted),
+                const SizedBox(height: 6),
+                SizedBox(
+                  width: double.infinity,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                        color: on ? p.text : p.muted,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

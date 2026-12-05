@@ -518,6 +518,21 @@ class SPt extends S {
   String get serverIdleNote => 'Ele para sozinho após dez minutos sem motor rodando; o BoardCraft o inicia de novo quando precisa.';
 
   @override
+  String get customPort => 'Porta própria';
+
+  @override
+  String get customPortNote => 'Desligado: a padrão 47811. Se mudar, defina a mesma porta no BoardCraft (Configurações, Motores).';
+
+  @override
+  String get portLabel => 'Porta';
+
+  @override
+  String get portInvalid => 'De 1024 a 65535';
+
+  @override
+  String get apply => 'Aplicar';
+
+  @override
   String get ownEngines => 'Seus próprios motores';
 
   @override

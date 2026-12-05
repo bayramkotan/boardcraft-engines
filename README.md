@@ -69,25 +69,6 @@ it by itself** — no paths, no configuration.
   <img src="docs/screenshots/engines-home-light.png" width="24%" alt="The catalogue in the light theme">
   <img src="docs/screenshots/engines-connect-mancala.png" width="24%" alt="Connect: BoardCraft Mancala">
 </p>
-<p align="center">
-  <img src="docs/screenshots/engines-engine.png" width="19%" alt="An engine's page">
-  <img src="docs/screenshots/engines-apps.png" width="19%" alt="Other apps, step by step">
-  <img src="docs/screenshots/engines-learn.png" width="19%" alt="Learn">
-  <img src="docs/screenshots/engines-lesson.png" width="19%" alt="A lesson: UCI step by step">
-  <img src="docs/screenshots/engines-settings.png" width="19%" alt="Settings">
-</p>
-
-**In BoardCraft** — the engines installed here, playing and analysing:
-
-<p align="center">
-  <img src="docs/screenshots/boardcraft-home.png" width="19%" alt="BoardCraft">
-  <img src="docs/screenshots/boardcraft-shatranj.png" width="19%" alt="Shatranj">
-  <img src="docs/screenshots/boardcraft-mangala.png" width="19%" alt="Mangala">
-  <img src="docs/screenshots/boardcraft-xiangqi-iznik-light.png" width="19%" alt="Xiangqi, Iznik theme">
-</p>
-<p align="center">
-  <img src="docs/screenshots/boardcraft-shogi-sideways.png" width="58%" alt="Shogi with the screen turned sideways">
-</p>
 
 <sub>The screenshots are taken by the apps themselves on GitHub Actions (the
 Screenshots workflows), so they always show the current versions.</sub>
@@ -301,6 +282,8 @@ Since 1.2 late quiet moves are searched one ply shallower first, and a
 depth cut short by the clock still gives its best move.
 Since 1.3 a store holding more than half of all stones counts as a won
 game at once (stores only grow), so the search stops there.
+Since 1.4 the oware evaluation counts the opponent's best capture if he
+were to move now (half of it: the side to move can often answer).
 
 ```text
 uci
@@ -330,7 +313,9 @@ and makruk's counting rules. PVS with a hash table, quiescence, null move,
 late move reductions, killer and history moves and check extensions; since
 1.2 also reverse futility, futility and late move pruning near the leaves;
 since 1.3 aspiration windows, deeper reductions of very late moves, and a
-depth cut short by the clock still gives its best move.
+depth cut short by the clock still gives its best move; since 1.4 delta
+pruning of hopeless captures in quiescence, internal iterative reduction
+without a hash move, and smaller reductions for moves with a good history.
 
 ### BoardCraft Classics
 

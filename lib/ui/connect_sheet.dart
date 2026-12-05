@@ -75,7 +75,7 @@ List<(String, String)> firstSession(String game, GameUse use) {
       ];
     case 'uciMancala':
       return [
-        ('uci', 'id name BoardCraft Mancala 1.3  ·  uciok'),
+        ('uci', 'id name BoardCraft Mancala 1.4  ·  uciok'),
         ('setoption name UCI_Variant value mangala', ''),
         ('isready', 'readyok'),
         ('position startpos moves 3', ''),
@@ -295,7 +295,7 @@ class _ConnectGuideState extends State<ConnectGuide> {
               ),
               const SizedBox(height: 10),
               if (os == 'android') ...[
-                _Note(s.connectAndroid),
+                _Note(s.connectAndroid.replaceAll('47811', '$hostPort')),
                 _Code(
                   '# ${s.connectAndroidShell}\nnc 127.0.0.1 $hostPort\nrun ${e.id}',
                 ),

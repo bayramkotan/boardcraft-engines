@@ -518,6 +518,21 @@ class SDe extends S {
   String get serverIdleNote => 'Er stoppt von selbst nach zehn Minuten ohne laufende Engine; BoardCraft startet ihn neu, wenn es eine braucht.';
 
   @override
+  String get customPort => 'Eigener Port';
+
+  @override
+  String get customPortNote => 'Aus: Standard 47811. Wenn Sie ihn ändern, stellen Sie in BoardCraft denselben Port ein (Einstellungen, Engines).';
+
+  @override
+  String get portLabel => 'Port';
+
+  @override
+  String get portInvalid => '1024 bis 65535';
+
+  @override
+  String get apply => 'Übernehmen';
+
+  @override
   String get ownEngines => 'Eigene Engines';
 
   @override

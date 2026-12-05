@@ -39,6 +39,7 @@ import java.util.concurrent.TimeUnit
 class EngineHostService : Service() {
     companion object {
         const val PORT = 47811
+        const val EXTRA_PORT = "port"
         private const val CHANNEL = "engine_server"
         private const val NOTIFICATION = 1
         const val ACTION_STOP = "com.bayramkotan.boardcraft_engines.STOP"
@@ -46,6 +47,7 @@ class EngineHostService : Service() {
     }
 
     private var server: ServerSocket? = null
+    @Volatile private var port = PORT
     private val pool = Executors.newCachedThreadPool()
 
     /** Connections and engine processes now open (closed on stop). */
@@ -65,6 +67,17 @@ class EngineHostService : Service() {
             return START_NOT_STICKY
         }
         startForeground(NOTIFICATION, notification())
+        // A start with another port (changed in the app's settings) moves
+        // the server there; running engines keep their connections.
+        // A start without a port (BoardCraft starting the server) uses the
+        // port saved in the app's settings.
+        val wanted = if (intent != null && intent.hasExtra(EXTRA_PORT)) intent.getIntExtra(EXTRA_PORT, PORT)
+        else savedPort()
+        if (server != null && wanted != port) {
+            try { server?.close() } catch (ignored: IOException) {}
+            server = null
+        }
+        port = if (wanted in 1024..65535) wanted else PORT
         if (server == null) startServer()
         lastActive = System.currentTimeMillis()
         if (idleWatch == null) {
@@ -76,6 +89,16 @@ class EngineHostService : Service() {
             }, 1, 1, TimeUnit.MINUTES)
         }
         return START_NOT_STICKY
+    }
+
+    /** The port of the app's settings (prefs.json): the default unless
+     *  the custom port is on. */
+    private fun savedPort(): Int = try {
+        val j = JSONObject(File(filesDir, "prefs.json").readText())
+        val p = j.optInt("port", PORT)
+        if (j.optBoolean("customPort", false) && p in 1024..65535) p else PORT
+    } catch (e: Exception) {
+        PORT
     }
 
     /** Closes the port, removes the notification and ends the service. */
@@ -145,7 +168,7 @@ class EngineHostService : Service() {
         val s = ServerSocket()
         try {
             s.reuseAddress = true
-            s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT))
+            s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port))
         } catch (e: IOException) {
             // Already served (another start of the service).
             try { s.close() } catch (ignored: IOException) {}

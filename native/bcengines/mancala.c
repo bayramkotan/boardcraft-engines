@@ -29,7 +29,7 @@
  */
 #include "common.h"
 
-#define NAME "BoardCraft Mancala 1.3"
+#define NAME "BoardCraft Mancala 1.4"
 enum { TURKISH, KALAH, OWARE };
 static const char *variant_names[] = {"mangala", "kalah", "oware"};
 static int variant = TURKISH;
@@ -299,6 +299,21 @@ static int evaluate(const Pos *p) {
       v += gen_moves(&q, m) * 4;
     }
     break;
+  }
+  /* Oware: the opponent's best capture if he moved now; the side to
+     move can often answer it, so it counts half (measured: no gain in
+     mangala and kalah). */
+  if (variant == OWARE) {
+    Pos q = *p;
+    q.side = you;
+    int m[6], n = gen_moves(&q, m), worst = 0;
+    for (int k = 0; k < n; k++) {
+      Pos r;
+      int t;
+      sow(&q, m[k], &r, &t);
+      if (t > worst) worst = t;
+    }
+    v -= worst * 50;
   }
   return v;
 }

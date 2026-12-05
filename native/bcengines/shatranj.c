@@ -29,7 +29,7 @@
  */
 #include "common.h"
 
-#define NAME "BoardCraft Shatranj 1.3"
+#define NAME "BoardCraft Shatranj 1.4"
 
 enum { PAWN = 1, KNIGHT, ALFIL, ROOK, FERZ, KING, KHON };
 static int makruk = 0;
@@ -497,6 +497,11 @@ static int qsearch(Pos *p, int alpha, int beta, int ply) {
   int n = gen(p, m, 1);
   order(p, m, n, 0, MAX_PLY);
   for (int i = 0; i < n; i++) {
+    /* Delta pruning: a capture that cannot lift the score near alpha
+       even with a margin is not tried (promotions always are). */
+    if (CAPT(m[i]) && abs(p->b[FROM(m[i])]) != PAWN &&
+        stand + val[abs(p->b[TO(m[i])])] + 160 <= alpha)
+      continue;
     Undo u;
     make(p, m[i], &u);
     if (p->king[1 - p->side] < 0 || attacked(p, p->king[1 - p->side], p->side)) {
@@ -542,6 +547,9 @@ static int search(Pos *p, int depth, int alpha, int beta, int ply, int null_ok) 
     }
   }
   int pvnode = beta - alpha > 1;
+  /* No hash move this deep: search one ply less (internal iterative
+     reduction), the next visit has a move to try first. */
+  if (!tt_move && depth >= 5 && !check) depth--;
   int stand = -INF;
   if (!pvnode && !check && ply > 0 && depth <= 3) {
     stand = evaluate(p);
@@ -608,6 +616,8 @@ static int search(Pos *p, int depth, int alpha, int beta, int ply, int null_ok) 
         /* Deep nodes, very late moves: one ply more. */
         if (depth >= 6 && legal > 14) red++;
         if (pvnode && red > 1) red--;
+        /* Moves that often cut off elsewhere: one ply less reduction. */
+        if (red && hist_score[p->side ^ 1][FROM(m[i])][TO(m[i])] > depth * depth * 8) red--;
       }
       v = -search(p, depth - 1 - red, -alpha - 1, -alpha, ply + 1, 1);
       if (v > alpha && red) v = -search(p, depth - 1, -alpha - 1, -alpha, ply + 1, 1);
