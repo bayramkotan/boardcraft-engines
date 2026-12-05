@@ -62,6 +62,7 @@ it by itself** — no paths, no configuration.
 
 ## Screenshots
 
+<!-- shots:start -->
 <p align="center">
   <img src="docs/screenshots/engines-home-dark.png" width="24%" alt="The engine catalogue">
   <img src="docs/screenshots/engines-connect-dark.png" width="24%" alt="Connect: how Stockfish starts and talks">
@@ -90,6 +91,7 @@ it by itself** — no paths, no configuration.
 
 <sub>The screenshots are taken by the apps themselves on GitHub Actions (the
 Screenshots workflows), so they always show the current versions.</sub>
+<!-- shots:end -->
 
 ## Download
 
@@ -193,7 +195,7 @@ protocol, add the arguments and options the app shows:
 |---|---|---|
 | UCI | chess | [Arena](http://www.playwitharena.de), [Cute Chess](https://github.com/cutechess/cutechess), [BanksiaGUI](https://banksiagui.com), [Lucas Chess](https://lucaschess.pythonanywhere.com), [En Croissant](https://encroissant.org), [Nibbler](https://github.com/rooklift/nibbler), [Scid vs. PC](https://scidvspc.sourceforge.net) |
 | UCI + `UCI_Variant` | shatranj, makruk, xiangqi | [Cute Chess](https://github.com/cutechess/cutechess) (variants), [PyChess](https://pychess.github.io) |
-| UCI (Pikafish) | xiangqi | [VinXiangQi](https://github.com/bupticybee/VinXiangQi) |
+| UCI (Pikafish) | xiangqi | [VinXiangQi](https://github.com/Vincentzyx/VinXiangQi) |
 | USI | shogi | [Shogidokoro](http://shogidokoro.starfree.jp), [ShogiGUI](http://shogigui.siganus.com), [Electron Shogi](https://github.com/sunfish-shogi/electron-shogi) |
 | GTP | go | [Sabaki](https://sabaki.yichuanshen.de), [Lizzie](https://github.com/featurecat/lizzie), [KaTrain](https://github.com/sanderland/katrain), [GoGui](https://github.com/Remi-Coulom/gogui) |
 | UCI (Android) | chess | [DroidFish](https://github.com/peterosterlund2/droidfish): put the Android build in `DroidFish/uci` |
@@ -292,6 +294,8 @@ again, captures and extra turns are played out past the horizon
 (quiescence, since 1.1), and positions near the end are solved exactly.
 Since 1.2 late quiet moves are searched one ply shallower first, and a
 depth cut short by the clock still gives its best move.
+Since 1.3 a store holding more than half of all stones counts as a won
+game at once (stores only grow), so the search stops there.
 
 ```text
 uci
@@ -337,7 +341,12 @@ than 1.0 in the same time. Gomoku reads only the points near the stones,
 wins and blocks first. Since 1.2: fanorona's moves are told apart by a
 numeric key (about four times faster), the game's earlier positions are
 looked up in a small hash set, mate scores are stored relative to the
-node, and a depth cut short by the clock still gives its best move.
+node, and a depth cut short by the clock still gives its best move. Since
+1.3 gomoku reads threats: four in a row with the move wins, two separate
+winning points of the other side cannot both be blocked, an open three
+of the side to move becomes an open four, and against the other side's
+open three only the blocks and our own fours are searched (+91 Elo
+against 1.2).
 `result` prints -2 (going on), -1 (drawn) or the
 winning side, for match scripts.
 
