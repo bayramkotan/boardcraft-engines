@@ -193,14 +193,29 @@ recipe() {
   [ "$2" = windows-x64 ] && win="CXX=x86_64-w64-mingw32-g++ CC=x86_64-w64-mingw32-gcc OS=Windows_NT"
   if [ "$2" = android-arm64 ]; then
     # Android (arm64, NDK clang, static C++ runtime). Not built for it:
-    # Ethereal and Obsidian (their makefiles only know x86), Stormphrax
-    # (its build runs a network permuter compiled for the target) and
-    # Koivisto (its NEON code does not compile with clang).
+    # Obsidian (its code has only x86 paths) and Koivisto (its NEON path is
+    # unfinished: it does not compile and stores nothing). Ethereal is the
+    # classical (non-NNUE) build like on Linux; Stormphrax uses plain NEON
+    # (armv8-a, no dot product) so it runs on every arm64 phone; its
+    # network needs no permutation for that layout (see build_more).
     local cc="$NDK_BIN/aarch64-linux-android29-clang"
     case "$1" in
       rubichess)  echo "src|build ARCH=armv8 COMP=ndk EVALFILE=default CXX=$cc++ MYCC=$cc AR=$NDK_BIN/llvm-ar|RubiChess*" ;;
       berserk)    echo "src|build ARCH=arm64 ARM64=-march=armv8-a CC=$cc|berserk*" ;;
       caissa)     echo "src|neon EXE=caissa CC=$cc++ LIBS= 'FLAGS=-std=c++20 -O3 -flto -fno-rtti -fno-exceptions -fomit-frame-pointer -fno-math-errno -fno-trapping-math -w -static-libstdc++'|caissa*" ;;
+      ethereal)   echo "src|basic CC=$cc EXE=ethereal 'CFLAGS=-O3 -std=gnu11 -DNDEBUG -DUSE_NNUE=0' 'LIBS=-pthread -lm'|ethereal*" ;;
+      stormphrax) echo ".|-f build.mk TYPE=native IS_CALLED_FROM_MAKEFILE=yea EXE=stormphrax CC=$cc CXX=$cc++ 'FLAGS_NATIVE=-DSP_NATIVE -march=armv8-a -DSP_DISABLE_NEON_DOTPROD' LDFLAGS=-static-libstdc++ \"VERSION=\$(cat version.txt)\" \"EVALFILE=\$(cat network.txt).nnue\" -o tmp/permute-native|stormphrax*" ;;
+    esac
+    return
+  fi
+  if [ "$2" = android-x64 ]; then
+    # Android x64 (emulators and Chromebooks): SSE4.1 and POPCNT.
+    local cc="$NDK_BIN/x86_64-linux-android29-clang"
+    case "$1" in
+      rubichess)  echo "src|build ARCH=x86-64-sse4-popcnt COMP=ndk EVALFILE=default CXX=$cc++ MYCC=$cc AR=$NDK_BIN/llvm-ar|RubiChess*" ;;
+      berserk)    echo "src|build ARCH=sse41 CC=$cc|berserk*" ;;
+      caissa)     echo "src|sse4 EXE=caissa CC=$cc++ LIBS= 'FLAGS=-std=c++20 -O3 -flto -fno-rtti -fno-exceptions -fomit-frame-pointer -fno-math-errno -fno-trapping-math -w -static-libstdc++ -msse4.1 -mpopcnt'|caissa*" ;;
+      ethereal)   echo "src|basic CC=$cc EXE=ethereal 'CFLAGS=-O3 -std=gnu11 -DNDEBUG -DUSE_NNUE=0 -DUSE_POPCNT -mpopcnt' 'LIBS=-pthread -lm'|ethereal*" ;;
     esac
     return
   fi
@@ -250,7 +265,7 @@ build_more() { # engine platform
   local ok=no made=""
   local cpath="" path="$PATH"
   [ "$platform" = windows-x64 ] && cpath="$WINSHIM"
-  [ "$platform" = android-arm64 ] && path="$NDK_BIN:$PATH"
+  case "$platform" in android-*) path="$NDK_BIN:$PATH" ;; esac
   if [ "$engine" = rubichess ]; then
     # RubiChess embeds its network with "ld -r -b binary": the object has
     # to be made by the target's linker.
@@ -258,11 +273,21 @@ build_more() { # engine platform
     mkdir -p "$shim"
     case "$platform" in
       android-arm64) printf '#!/bin/sh\nexec "%s/ld.lld" -m aarch64linux "$@"\n' "$NDK_BIN" > "$shim/ld" ;;
+      android-x64) printf '#!/bin/sh\nexec "%s/ld.lld" -m elf_x86_64 "$@"\n' "$NDK_BIN" > "$shim/ld" ;;
       windows-x64) printf '#!/bin/sh\nexec x86_64-w64-mingw32-ld "$@"\n' > "$shim/ld" ;;
       *) printf '#!/bin/sh\nexec /usr/bin/ld "$@"\n' > "$shim/ld" ;;
     esac
     chmod 755 "$shim/ld"
     path="$shim:$path"
+  fi
+  if [ "$engine" = stormphrax ] && [ "$platform" = android-arm64 ]; then
+    # Plain NEON keeps the network's own layout (its permuter, run for this
+    # layout, reports that no permutation is needed), so the downloaded
+    # network is the permuted file and the permuter, which would have to
+    # run on the phone, is not built.
+    (cd "$src" && make download-net >/dev/null 2>&1 || true
+     net="$(cat network.txt).nnue"
+     mkdir -p tmp && [ -s "$net" ] && cp "$net" "tmp/${net}_permuted_native")
   fi
   if [ "$engine" = stormphrax ] && [ "$platform" = windows-x64 ] &&
      [ -x "$WORK/stormphrax-linux-x64/tmp/permute-avx2-bmi2" ]; then
@@ -299,9 +324,11 @@ build_more() { # engine platform
 
 for engine in rubichess berserk ethereal obsidian stormphrax koivisto caissa; do
   build_more "$engine" linux-x64
-  if [ -d "$NDK_BIN" ] && [ -n "$(recipe "$engine" android-arm64)" ]; then
-    build_more "$engine" android-arm64
-  fi
+  for platform in android-arm64 android-x64; do
+    if [ -d "$NDK_BIN" ] && [ -n "$(recipe "$engine" "$platform")" ]; then
+      build_more "$engine" "$platform"
+    fi
+  done
   if command -v x86_64-w64-mingw32-g++ >/dev/null; then
     build_more "$engine" windows-x64
   fi
@@ -353,6 +380,126 @@ if [ ! -s "$OUT/gnugo-linux-x64" ]; then
 fi
 [ -s "$OUT/gnugo-linux-x64" ] && SUMMARY+=("| gnugo | linux-x64 | $(du -h "$OUT/gnugo-linux-x64" | cut -f1) |") ||
   SUMMARY+=("| gnugo | linux-x64 | failed |")
+
+# ---------------------------------------------------------------------------
+# Lc0, KataGo and GNU Go for Android (arm64), v0.1.8. Their sources are not
+# changed; only how they are built:
+#   Lc0     the latest release tag (master needs a C++ time zone library the
+#           NDK does not have), Eigen CPU backend, the NDK through a meson
+#           cross file like Lc0's own cross-files/aarch64-linux-android.
+#   KataGo  the Eigen CPU backend through the NDK's CMake toolchain.
+#   GNU Go  cross-compiled; the pattern files it generates while building
+#           come from the Linux build's own generators (they cannot run the
+#           phone's programs), and chars are signed as GNU Go expects.
+# ---------------------------------------------------------------------------
+LC0_ANDROID_TAG=v0.32.1
+android_done() { # engine asset source-line
+  if [ -s "$2" ]; then
+    "$NDK_BIN/llvm-strip" "$2" 2>/dev/null || true
+    chmod 755 "$2"
+    [ -n "$3" ] && echo "$3" >> "$OUT/sources.txt"
+    SUMMARY+=("| $1 | android-arm64 | $(du -h "$2" | cut -f1) |")
+  else
+    rm -f "$2"
+    echo "::warning::$1 for android-arm64 failed to build"
+    SUMMARY+=("| $1 | android-arm64 | failed |")
+  fi
+}
+if [ -d "$NDK_BIN" ]; then
+  # Lc0
+  if [ -s "$OUT/lc0-android-arm64" ]; then
+    SUMMARY+=("| lc0 | android-arm64 | $(du -h "$OUT/lc0-android-arm64" | cut -f1) (cache) |")
+  else
+    echo "::group::lc0 android-arm64"
+    src="$WORK/lc0-android"
+    cat > "$WORK/lc0-android.ini" <<EOF
+[host_machine]
+system = 'android'
+cpu_family = 'aarch64'
+cpu = 'aarch64'
+endian = 'little'
+
+[properties]
+pkg_config_libdir = ['/usr/share/pkgconfig']
+
+[built-in options]
+cpp_args = ['-isystem/usr/include/eigen3']
+cpp_link_args = ['-llog', '-static-libstdc++']
+
+[binaries]
+c = '$NDK_BIN/aarch64-linux-android29-clang'
+cpp = '$NDK_BIN/aarch64-linux-android29-clang++'
+ar = '$NDK_BIN/llvm-ar'
+strip = '$NDK_BIN/llvm-strip'
+ranlib = '$NDK_BIN/llvm-ranlib'
+pkg-config = 'pkg-config'
+EOF
+    if git clone -q --depth 1 --branch "$LC0_ANDROID_TAG" --recurse-submodules \
+         https://github.com/LeelaChessZero/lc0 "$src" &&
+       (cd "$src" && meson setup build-android --cross-file "$WORK/lc0-android.ini" \
+          --buildtype release -Dopenblas=false -Dgtest=false -Dopencl=false -Ddnnl=false \
+          -Donednn=false -Dpython_bindings=false -Dcudnn=false -Dplain_cuda=false &&
+        ninja -C build-android lc0); then
+      cp "$src/build-android/lc0" "$OUT/lc0-android-arm64"
+    fi
+    echo "::endgroup::"
+    android_done lc0 "$OUT/lc0-android-arm64" "lc0 android $LC0_ANDROID_TAG"
+  fi
+
+  # KataGo
+  if [ -s "$OUT/katago-android-arm64" ]; then
+    SUMMARY+=("| katago | android-arm64 | $(du -h "$OUT/katago-android-arm64" | cut -f1) (cache) |")
+  else
+    echo "::group::katago android-arm64"
+    src="$WORK/katago-android"
+    if git clone -q --depth 1 https://github.com/lightvector/KataGo "$src" &&
+       cmake -S "$src/cpp" -B "$src/build-android" \
+         -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+         -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static \
+         -DUSE_BACKEND=EIGEN -DNO_GIT_REVISION=1 -DNO_LIBZIP=1 -DCMAKE_BUILD_TYPE=Release \
+         -DEIGEN3_INCLUDE_DIRS=/usr/include/eigen3 "-DCMAKE_CXX_FLAGS=-include endian.h" &&
+       make -C "$src/build-android" -j"$JOBS" katago; then
+      cp "$src/build-android/katago" "$OUT/katago-android-arm64"
+    fi
+    echo "::endgroup::"
+    android_done katago "$OUT/katago-android-arm64" \
+      "$(git -C "$src" log -1 --format='katago android %H %ci' 2>/dev/null)"
+  fi
+
+  # GNU Go
+  if [ -s "$OUT/gnugo-android-arm64" ]; then
+    SUMMARY+=("| gnugo | android-arm64 | $(du -h "$OUT/gnugo-android-arm64" | cut -f1) (cache) |")
+  else
+    echo "::group::gnugo android-arm64"
+    host="$WORK/gnugo-3.8/patterns"
+    [ -s "$WORK/gnugo.tar.gz" ] ||
+      curl -fsSL -o "$WORK/gnugo.tar.gz" https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz
+    # The Linux build may have come from the cache: its generators are made
+    # here then.
+    if [ ! -x "$host/mkpat" ] && tar -C "$WORK" -xzf "$WORK/gnugo.tar.gz"; then
+      (cd "$WORK/gnugo-3.8" && CFLAGS="-O2 -fcommon" ./configure --without-readline >/dev/null &&
+       make -j"$JOBS" >/dev/null)
+    fi
+    src="$WORK/gnugo-android"
+    mkdir -p "$src"
+    if [ -x "$host/mkpat" ] && tar -C "$src" -xzf "$WORK/gnugo.tar.gz" &&
+       (cd "$src/gnugo-3.8" &&
+        CC="$NDK_BIN/aarch64-linux-android29-clang" AR="$NDK_BIN/llvm-ar" \
+          RANLIB="$NDK_BIN/llvm-ranlib" CFLAGS="-O2 -fcommon -fsigned-char" \
+          ./configure --build=x86_64-pc-linux-gnu --host=aarch64-unknown-linux \
+          --without-readline >/dev/null &&
+        sed -i "s#\./mkpat#$host/mkpat#g; s#\./joseki #$host/joseki #g; s#\./mkeyes#$host/mkeyes#g; s#\./uncompress_fuseki#$host/uncompress_fuseki#g; s#\./mkmcpat#$host/mkmcpat#g" \
+          patterns/Makefile &&
+        make -j"$JOBS"); then
+      cp "$src/gnugo-3.8/interface/gnugo" "$OUT/gnugo-android-arm64"
+    fi
+    echo "::endgroup::"
+    android_done gnugo "$OUT/gnugo-android-arm64" \
+      "gnugo 3.8 android https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz"
+  fi
+else
+  SUMMARY+=("| lc0, katago, gnugo | android-arm64 | no NDK |")
+fi
 
 # The small T1 network Lc0 comes with (distilled 256x10, good on a CPU).
 if [ ! -s "$OUT/t1-256x10.pb.gz" ]; then

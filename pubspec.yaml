@@ -2,7 +2,7 @@ name: boardcraft_engines
 description: "BoardCraft Engines - downloads, tests and runs chess, shogi, xiangqi, go, shatranj and mancala engines for BoardCraft and other programs, with engine options, a console and lessons."
 publish_to: 'none'
 
-version: 0.1.7+17
+version: 0.1.8+18
 
 environment:
   sdk: ">=3.5.0 <4.0.0"

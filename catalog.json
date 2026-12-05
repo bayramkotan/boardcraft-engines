@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 14,
   "release": "https://github.com/bayramkotan/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -223,9 +223,10 @@
         }
       },
       "files": {
+        "android-arm64": "rubichess-android-arm64",
+        "android-x64": "rubichess-android-x64",
         "linux-x64": "rubichess-linux-x64",
-        "windows-x64": "rubichess-windows-x64.exe",
-        "android-arm64": "rubichess-android-arm64"
+        "windows-x64": "rubichess-windows-x64.exe"
       }
     },
     {
@@ -244,9 +245,10 @@
         }
       },
       "files": {
+        "android-arm64": "berserk-android-arm64",
+        "android-x64": "berserk-android-x64",
         "linux-x64": "berserk-linux-x64",
-        "windows-x64": "berserk-windows-x64.exe",
-        "android-arm64": "berserk-android-arm64"
+        "windows-x64": "berserk-windows-x64.exe"
       }
     },
     {
@@ -265,6 +267,8 @@
         }
       },
       "files": {
+        "android-arm64": "ethereal-android-arm64",
+        "android-x64": "ethereal-android-x64",
         "linux-x64": "ethereal-linux-x64",
         "windows-x64": "ethereal-windows-x64.exe"
       }
@@ -305,6 +309,7 @@
         }
       },
       "files": {
+        "android-arm64": "stormphrax-android-arm64",
         "linux-x64": "stormphrax-linux-x64",
         "windows-x64": "stormphrax-windows-x64.exe"
       }
@@ -345,9 +350,10 @@
         }
       },
       "files": {
+        "android-arm64": "caissa-android-arm64",
+        "android-x64": "caissa-android-x64",
         "linux-x64": "caissa-linux-x64",
-        "windows-x64": "caissa-windows-x64.exe",
-        "android-arm64": "caissa-android-arm64"
+        "windows-x64": "caissa-windows-x64.exe"
       }
     },
     {
@@ -369,6 +375,7 @@
         }
       },
       "files": {
+        "android-arm64": "lc0-android-arm64",
         "linux-x64": "lc0-linux-x64"
       },
       "data": {
@@ -395,6 +402,7 @@
         }
       },
       "files": {
+        "android-arm64": "lc0-android-arm64",
         "linux-x64": "lc0-linux-x64"
       },
       "data": {
@@ -421,6 +429,7 @@
         }
       },
       "files": {
+        "android-arm64": "lc0-android-arm64",
         "linux-x64": "lc0-linux-x64"
       },
       "data": {
@@ -447,6 +456,7 @@
         }
       },
       "files": {
+        "android-arm64": "lc0-android-arm64",
         "linux-x64": "lc0-linux-x64"
       },
       "data": {
@@ -478,6 +488,7 @@
         "{data:katago-gtp.cfg}"
       ],
       "files": {
+        "android-arm64": "katago-android-arm64",
         "linux-x64": "katago-linux-x64"
       },
       "data": {
@@ -505,6 +516,7 @@
         "gtp"
       ],
       "files": {
+        "android-arm64": "gnugo-android-arm64",
         "linux-x64": "gnugo-linux-x64"
       }
     }
