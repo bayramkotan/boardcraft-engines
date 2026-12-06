@@ -15,6 +15,7 @@ class SJa extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => 'チェス',
+    'chessvariants' => 'チェスのバリアント',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',

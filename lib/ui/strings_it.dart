@@ -15,6 +15,7 @@ class SIt extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => 'Scacchi',
+    'chessvariants' => 'Varianti degli scacchi',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',

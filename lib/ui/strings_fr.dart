@@ -15,6 +15,7 @@ class SFr extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => 'Échecs',
+    'chessvariants' => 'Variantes d\'échecs',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',

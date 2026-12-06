@@ -15,6 +15,7 @@ class SZh extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => '国际象棋',
+    'chessvariants' => '国际象棋变体',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',

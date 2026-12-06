@@ -301,6 +301,7 @@ class EngineMonogram extends StatelessWidget {
 
   static Color gameColour(String game) => switch (game) {
     'chess' => const Color(0xFFD9A441),
+    'chessvariants' => const Color(0xFF5E7FA3),
     'shogi' => const Color(0xFFD0654F),
     'xiangqi' => const Color(0xFFC4473D),
     'janggi' => const Color(0xFF2F6DB5),

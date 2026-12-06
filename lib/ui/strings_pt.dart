@@ -15,6 +15,7 @@ class SPt extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => 'Xadrez',
+    'chessvariants' => 'Variantes de xadrez',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',

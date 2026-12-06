@@ -15,6 +15,7 @@ class SDe extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => 'Schach',
+    'chessvariants' => 'Schachvarianten',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',

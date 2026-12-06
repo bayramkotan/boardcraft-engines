@@ -72,6 +72,7 @@ class S {
   String get all => _t('All', 'Tümü');
   String game(String id) => switch (id) {
     'chess' => _t('Chess', 'Satranç'),
+    'chessvariants' => _t('Chess variants', 'Satranç varyantları'),
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',

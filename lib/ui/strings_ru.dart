@@ -15,6 +15,7 @@ class SRu extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => 'Шахматы',
+    'chessvariants' => 'Варианты шахмат',
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',

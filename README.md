@@ -104,6 +104,7 @@ Get the latest build from
 | | [Koivisto](https://github.com/Luecx/Koivisto) | GPL-3.0 | | ✅ | ✅ |
 | | [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (CPU, T1 network) 🧠 | GPL-3.0 | ✅ | ✅ | |
 | | [Maia 1100 / 1500 / 1900](https://github.com/CSSLab/maia-chess) — plays like a human 🧠 | GPL-3.0 | ✅ | ✅ | |
+| **Chess variants** (Chess960, Capablanca, Crazyhouse, Three-check, King of the Hill, Atomic, Antichess, Horde, Racing Kings) | Fairy-Stockfish 14 (`UCI_Variant` per game, `UCI_Chess960`) | GPL-3.0 | ✅ | ✅ | ✅ |
 | **Shogi** | [Fairy-Stockfish 14](https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14) | GPL-3.0 | ✅ | ✅ | ✅ |
 | **Xiangqi** | [Pikafish](https://github.com/official-pikafish/Pikafish) | GPL-3.0 ¹ | ✅ | ✅ | ✅ |
 | | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
@@ -267,7 +268,7 @@ any time.
 | `uci` | chess | UCI |
 | `usi` | shogi | USI (SFEN positions) |
 | `uciXiangqi` | xiangqi | UCI with Pikafish's ranks 0–9 |
-| `uciFairy` | xiangqi, shatranj, makruk | UCI with `UCI_Variant` (Fairy-Stockfish, BoardCraft Shatranj) |
+| `uciFairy` | xiangqi, shatranj, makruk, chessvariants | UCI with `UCI_Variant` (Fairy-Stockfish, BoardCraft Shatranj) |
 | `uciMancala` | mangala, kalah, oware | BoardCraft Mancala's UCI style protocol (below) |
 | `uciBoard` | morris, hnefatafl, alquerque, fanorona, foxgeese, konane, gomoku | BoardCraft Classics: UCI words with BoardCraft's position codes and move ids (below) |
 | `gtp` | go | GTP (KataGo, GNU Go) |
