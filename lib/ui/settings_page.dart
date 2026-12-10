@@ -673,7 +673,7 @@ class SettingsPage extends StatelessWidget {
                                     label: const Text('GitHub'),
                                     onPressed: () => copyText(
                                       context,
-                                      'https://github.com/bayramkotan/boardcraft-engines',
+                                      'https://github.com/kotan-tech/boardcraft-engines',
                                     ),
                                   ),
                                   const Chip(label: Text('GPL-3.0')),

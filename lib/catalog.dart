@@ -205,7 +205,7 @@ class Catalog {
       : '$release$asset';
 
   static const String remoteUrl =
-      'https://raw.githubusercontent.com/bayramkotan/boardcraft-engines/main/catalog.json';
+      'https://raw.githubusercontent.com/kotan-tech/boardcraft-engines/main/catalog.json';
 
   /// The catalogue shipped with the app.
   static Future<Catalog> bundled() async =>

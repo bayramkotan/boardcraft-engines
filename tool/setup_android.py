@@ -18,7 +18,7 @@ import shutil
 import sys
 
 ROOT = Path("android/app")
-PACKAGE = "com.bayramkotan.boardcraft_engines"
+PACKAGE = "tech.kotan.boardcraft_engines"
 
 
 def kotlin() -> None:

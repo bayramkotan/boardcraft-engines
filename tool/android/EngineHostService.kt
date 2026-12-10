@@ -1,4 +1,4 @@
-package com.bayramkotan.boardcraft_engines
+package tech.kotan.boardcraft_engines
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit
  *                 the connection until either side closes
  * BoardCraft may start the service itself (it is exported) with
  * startForegroundService and the component
- * com.bayramkotan.boardcraft_engines/.EngineHostService.
+ * tech.kotan.boardcraft_engines/.EngineHostService.
  * The notification has a Stop button (action STOP); a stopped or killed
  * server does not start again by itself. Stopping also ends the engines
  * that are running. With no engine running for IDLE_MINUTES the server
@@ -42,7 +42,7 @@ class EngineHostService : Service() {
         const val EXTRA_PORT = "port"
         private const val CHANNEL = "engine_server"
         private const val NOTIFICATION = 1
-        const val ACTION_STOP = "com.bayramkotan.boardcraft_engines.STOP"
+        const val ACTION_STOP = "tech.kotan.boardcraft_engines.STOP"
         private const val IDLE_MINUTES = 10L
     }
 

@@ -1,4 +1,4 @@
-package com.bayramkotan.boardcraft_engines
+package tech.kotan.boardcraft_engines
 
 import android.content.Intent
 import android.os.Build

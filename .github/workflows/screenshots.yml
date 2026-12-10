@@ -34,7 +34,7 @@ jobs:
           cache: true
 
       # Existing files are kept; only a missing Linux project is made.
-      - run: flutter create --platforms=linux --org com.bayramkotan --project-name boardcraft_engines .
+      - run: flutter create --platforms=linux --org tech.kotan --project-name boardcraft_engines .
       - run: python3 tool/setup_linux.py
 
       - run: flutter pub get

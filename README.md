@@ -4,12 +4,12 @@
 
 # BoardCraft Engines
 
-**Strong game engines, one tap away, for [BoardCraft](https://bayramkotan.com).**
+**Strong game engines, one tap away, for [BoardCraft](https://boardcraft.me).**
 
 Chess · Shogi · Xiangqi · Janggi · Go · Shatranj · Makruk · Mangala · Kalah · Oware
 
 [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-2f6b52?style=flat-square)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/bayramkotan/boardcraft-engines?style=flat-square&color=c9a227&label=release)](https://github.com/bayramkotan/boardcraft-engines/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/kotan-tech/boardcraft-engines?style=flat-square&color=c9a227&label=release)](https://github.com/kotan-tech/boardcraft-engines/releases/latest)
 ![Android](https://img.shields.io/badge/Android-arm64%20%7C%20x64-3ddc84?style=flat-square&logo=android&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-x64-fcc624?style=flat-square&logo=linux&logoColor=black)
 ![Windows](https://img.shields.io/badge/Windows-x64-0078d4?style=flat-square&logo=windows&logoColor=white)
@@ -77,7 +77,7 @@ Screenshots workflows), so they always show the current versions.</sub>
 ## Download
 
 Get the latest build from
-[**Releases**](https://github.com/bayramkotan/boardcraft-engines/releases/latest):
+[**Releases**](https://github.com/kotan-tech/boardcraft-engines/releases/latest):
 
 | Platform | File |
 |---|---|
@@ -418,5 +418,5 @@ keeps its own licence, shown in the app and in the table above; their
 sources are linked there and in each release's `sources.txt`.
 
 <div align="center">
-<sub>Made for <a href="https://bayramkotan.com">BoardCraft</a> by Bayram Kotan</sub>
+<sub>Made for <a href="https://boardcraft.me">BoardCraft</a> by <a href="https://kotan.tech">Kotan Tech</a></sub>
 </div>
