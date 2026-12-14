@@ -130,6 +130,10 @@ jobs:
           mkdir -p dist
           tar -C build/linux/x64/release/bundle -czf "dist/boardcraft-engines-${GITHUB_REF_NAME}-linux-x64.tar.gz" .
 
+      # The same app as one file that runs on most distributions.
+      - name: AppImage
+        run: python3 tool/linux_appimage.py build/linux/x64/release/bundle "dist/boardcraft-engines-${GITHUB_REF_NAME}-linux-x64.AppImage"
+
       - uses: actions/upload-artifact@v6
         with:
           name: linux
@@ -166,6 +170,20 @@ jobs:
           flutter build windows --release
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "dist\boardcraft-engines-$env:GITHUB_REF_NAME-windows-x64.zip"
+
+      # The same app as one portable .exe (portable/: it carries the zip
+      # and unpacks it on its first start).
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Portable exe
+        shell: pwsh
+        run: |
+          $env:BCE_PORTABLE_ZIP = (Resolve-Path "dist\boardcraft-engines-$env:GITHUB_REF_NAME-windows-x64.zip").Path
+          Push-Location portable
+          cargo build --release --locked
+          Pop-Location
+          Copy-Item portable\target\release\bce-portable.exe "dist\boardcraft-engines-$env:GITHUB_REF_NAME-windows-x64-portable.exe"
+          Get-ChildItem dist
 
       - uses: actions/upload-artifact@v6
         with:
@@ -205,9 +223,72 @@ jobs:
           name: macos
           path: dist/
 
+  # bc-engines, the command line program (Rust, cli/): one build per
+  # platform for the release and the npm package, and wheels for pip.
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            wheel: x86_64
+            name: bc-engines-linux-x64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            wheel: x86_64-pc-windows-msvc
+            name: bc-engines-windows-x64.exe
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            wheel: aarch64-apple-darwin
+            name: bc-engines-macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: musl tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build bc-engines
+        shell: bash
+        working-directory: cli
+        run: |
+          grep -q "^version = \"${VER#v}\"" Cargo.toml || { echo "::error::cli/Cargo.toml version is not ${VER#v}"; exit 1; }
+          cargo build --release --locked --target ${{ matrix.target }}
+          src=target/${{ matrix.target }}/release/bc-engines
+          [ -f "$src.exe" ] && src="$src.exe"
+          mkdir -p ../cli-out
+          cp "$src" "../cli-out/${{ matrix.name }}"
+          "../cli-out/${{ matrix.name }}" --version
+        env:
+          VER: ${{ inputs.version || github.ref_name }}
+
+      - name: Wheel for pip
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: cli
+          target: ${{ matrix.wheel }}
+          manylinux: auto
+          args: --release --locked --out ../wheels
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cli-${{ matrix.name }}
+          path: cli-out/
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheels/
+
   release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [engines, android, linux, windows, macos]
+    needs: [engines, android, linux, windows, macos, cli]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
@@ -230,6 +311,9 @@ jobs:
           curl -fsSL -o artifacts/fairy-stockfish-fairy_sf_14-source.tar.gz https://github.com/fairy-stockfish/Fairy-Stockfish/archive/refs/tags/fairy_sf_14.tar.gz
           cp src/native/boardcraft-bundled-engines.sh artifacts/
 
+      # The pip wheels go to PyPI, not into the release.
+      - run: rm -f artifacts/*.whl
+
       - name: builds.json with checksums
         run: python3 src/tool/release_sums.py artifacts
 
@@ -240,3 +324,64 @@ jobs:
           name: ${{ github.ref_name }}
           files: artifacts/*
           fail_on_unmatched_files: false
+
+  # bc-engines on crates.io, PyPI and npm, from the kotan-tech repository
+  # only (both accounts build this public repository). Each needs its
+  # token as a secret: CARGO_REGISTRY_TOKEN, PYPI_TOKEN, NPM_TOKEN; a
+  # missing one is skipped with a warning.
+  publish-cli:
+    if: startsWith(github.ref, 'refs/tags/') && github.repository == 'kotan-tech/boardcraft-engines'
+    needs: [cli, release]
+    runs-on: ubuntu-latest
+    env:
+      VER: ${{ inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: cli-*
+          path: cli-out
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: wheels-*
+          path: wheels
+          merge-multiple: true
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: crates.io (cargo install bc-engines)
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        working-directory: cli
+        run: |
+          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then echo "::warning::CARGO_REGISTRY_TOKEN missing: not on crates.io"; exit 0; fi
+          cargo publish --locked
+
+      - name: PyPI (pip install bc-engines)
+        env:
+          MATURIN_PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+        run: |
+          if [ -z "$MATURIN_PYPI_TOKEN" ]; then echo "::warning::PYPI_TOKEN missing: not on PyPI"; exit 0; fi
+          ls wheels
+          pip install "maturin>=1.5,<2"
+          maturin upload --skip-existing wheels/*.whl
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: npm (npm install -g bc-engines)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then echo "::warning::NPM_TOKEN missing: not on npm"; exit 0; fi
+          cp cli-out/bc-engines-* cli/npm/bin/
+          chmod 755 cli/npm/bin/bc-engines-linux-x64 cli/npm/bin/bc-engines-macos-arm64
+          cp cli/README.md cli/npm/
+          cd cli/npm
+          npm version "${VER#v}" --no-git-tag-version --allow-same-version
+          npm publish --access public

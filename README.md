@@ -82,8 +82,8 @@ Get the latest build from
 | Platform | File |
 |---|---|
 | Android (arm64, x64) | `boardcraft-engines-vX.Y.Z.apk` |
-| Linux x64 | `boardcraft-engines-vX.Y.Z-linux-x64.tar.gz` |
-| Windows x64 | `boardcraft-engines-vX.Y.Z-windows-x64.zip` |
+| Linux x64 | `boardcraft-engines-vX.Y.Z-linux-x64.AppImage` — one file: make it executable and run it; or the folder: `boardcraft-engines-vX.Y.Z-linux-x64.tar.gz` |
+| Windows x64 | `boardcraft-engines-vX.Y.Z-windows-x64-portable.exe` — one file, nothing to install; or the folder: `boardcraft-engines-vX.Y.Z-windows-x64.zip` |
 | macOS (Apple silicon) | `boardcraft-engines-vX.Y.Z-macos.zip` — not signed: open it the first time with a right click and *Open* |
 
 > **Android:** the app targets API level 28 on purpose — newer targets may
@@ -134,6 +134,25 @@ Every release carries `builds.json` (the files that really built — the app
 only offers those) and `sources.txt` (the commit each engine came from).
 Engines whose licence does not allow redistribution are never put in the
 releases; the catalogue points to their authors' own downloads.
+
+### From the command line: `bc-engines` (since 0.1.14)
+
+The same engines without the app, on Windows, Linux and macOS:
+
+```
+cargo install bc-engines        # or: pip install bc-engines / npm install -g bc-engines
+bc-engines list                 # engines for this computer
+bc-engines install stockfish    # or: bc-engines install --all
+bc-engines update
+bc-engines run stockfish        # start it here
+bc-engines path katago          # the launcher to give another GUI
+```
+
+It uses the app's catalogue, folder, `registry.json` and launchers, so
+BoardCraft and the app see what it installs (and the other way round).
+Written in Rust, in [`cli/`](cli/); each release also has the programs as
+`bc-engines-linux-x64`, `bc-engines-windows-x64.exe` and
+`bc-engines-macos-arm64`.
 
 ## Using the engines in other GUIs
 

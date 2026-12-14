@@ -1,0 +1,26 @@
+# The one-file portable BoardCraft Engines for Windows: a small program
+# that carries the app (its zip, built by the release workflow) and, on
+# its first start, unpacks it into the user's local app data, then starts
+# it. Not published; built by the windows job.
+[package]
+name = "bce-portable"
+version = "0.1.14"
+edition = "2021"
+publish = false
+build = "build.rs"
+
+[[bin]]
+name = "bce-portable"
+path = "src/main.rs"
+
+[dependencies]
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[build-dependencies]
+embed-resource = "2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

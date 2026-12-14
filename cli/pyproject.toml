@@ -1,0 +1,29 @@
+# pip install bc-engines: wheels with the bc-engines program for each
+# platform, built by maturin in the release workflow.
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "bc-engines"
+description = "BoardCraft Engines from the command line: install, update and run chess, shogi, xiangqi, go and mancala engines"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Kotan Tech" }]
+keywords = ["chess", "engine", "uci", "stockfish", "go", "shogi"]
+classifiers = [
+  "Environment :: Console",
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "Topic :: Games/Entertainment :: Board Games",
+  "Programming Language :: Rust",
+]
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://boardcraft.me/engines/"
+Source = "https://github.com/kotan-tech/boardcraft-engines"
+
+[tool.maturin]
+bindings = "bin"
+strip = true

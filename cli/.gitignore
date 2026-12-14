@@ -1,0 +1,4 @@
+/target
+/dist
+/npm/bin/bc-engines-*
+/npm/README.md

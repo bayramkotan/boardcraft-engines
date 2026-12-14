@@ -1,0 +1,18 @@
+{
+  "name": "bc-engines",
+  "version": "0.1.14",
+  "description": "BoardCraft Engines from the command line: install, update and run chess, shogi, xiangqi, go and mancala engines",
+  "license": "GPL-3.0-or-later",
+  "author": "Kotan Tech",
+  "homepage": "https://boardcraft.me/engines/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kotan-tech/boardcraft-engines.git",
+    "directory": "cli"
+  },
+  "keywords": ["chess", "engine", "uci", "stockfish", "go", "shogi"],
+  "bin": { "bc-engines": "bin/bc-engines.js" },
+  "files": ["bin/", "README.md"],
+  "os": ["linux", "win32", "darwin"],
+  "engines": { "node": ">=16" }
+}
