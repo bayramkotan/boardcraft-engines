@@ -454,6 +454,7 @@ impl Store {
         .map_err(|e| e.to_string())?;
         write_atomic(&self.registry_file(), &text).map_err(|e| e.to_string())?;
         self.write_launchers(c);
+        crate::pathlink::refresh(self, c);
         Ok(())
     }
 
@@ -478,6 +479,36 @@ impl Store {
     /// One small program per installed engine for other programs: its
     /// path never changes when the engine is updated, and it starts the
     /// engine in its own folder with the arguments it needs.
+    /// A small script that starts [e] in its own folder with the
+    /// arguments it needs (a .cmd file on Windows, sh elsewhere); [mark]
+    /// is written in its comment line.
+    pub fn launcher_text(&self, e: &Engine, mark: &str) -> String {
+        let exe = self.exe_of(e).to_string_lossy().to_string();
+        let dir = self.work_dir_of(e).to_string_lossy().to_string();
+        let args = self.args_for(e);
+        if cfg!(windows) {
+            let q = |s: &str| format!("\"{}\"", s.replace('"', "\"\"").replace('%', "%%"));
+            let mut cmd = vec![q(&exe)];
+            cmd.extend(args.iter().map(|a| q(a)));
+            format!(
+                "@echo off\r\nrem {} - {mark}\r\ncd /d {}\r\n{} %*\r\n",
+                e.name,
+                q(&dir),
+                cmd.join(" ")
+            )
+        } else {
+            let q = |s: &str| format!("'{}'", s.replace('\'', "'\\''"));
+            let mut cmd = vec![q(&exe)];
+            cmd.extend(args.iter().map(|a| q(a)));
+            format!(
+                "#!/bin/sh\n# {} - {mark}\ncd {} || exit 1\nexec {} \"$@\"\n",
+                e.name,
+                q(&dir),
+                cmd.join(" ")
+            )
+        }
+    }
+
     pub fn write_launchers(&self, c: &Catalog) {
         let bin = self.root.join("bin");
         let mut want = vec![];
@@ -488,30 +519,7 @@ impl Store {
                     continue;
                 }
                 let f = self.launcher_of(&e);
-                let exe = self.exe_of(&e).to_string_lossy().to_string();
-                let dir = self.work_dir_of(&e).to_string_lossy().to_string();
-                let args = self.args_for(&e);
-                let text = if cfg!(windows) {
-                    let q = |s: &str| format!("\"{}\"", s.replace('"', "\"\"").replace('%', "%%"));
-                    let mut cmd = vec![q(&exe)];
-                    cmd.extend(args.iter().map(|a| q(a)));
-                    format!(
-                        "@echo off\r\nrem {} - BoardCraft Engines launcher\r\ncd /d {}\r\n{} %*\r\n",
-                        e.name,
-                        q(&dir),
-                        cmd.join(" ")
-                    )
-                } else {
-                    let q = |s: &str| format!("'{}'", s.replace('\'', "'\\''"));
-                    let mut cmd = vec![q(&exe)];
-                    cmd.extend(args.iter().map(|a| q(a)));
-                    format!(
-                        "#!/bin/sh\n# {} - BoardCraft Engines launcher\ncd {} || exit 1\nexec {} \"$@\"\n",
-                        e.name,
-                        q(&dir),
-                        cmd.join(" ")
-                    )
-                };
+                let text = self.launcher_text(&e, "BoardCraft Engines launcher");
                 if fs::read_to_string(&f).ok().as_deref() != Some(text.as_str()) {
                     let _ = fs::write(&f, &text);
                     #[cfg(unix)]

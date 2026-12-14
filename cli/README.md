@@ -10,8 +10,18 @@ bc-engines install --all
 bc-engines update               # newer builds of the installed engines
 bc-engines run stockfish        # start it here (UCI, USI, GTP...)
 bc-engines path katago          # the launcher to give Sabaki, Cute Chess, Arena...
+bc-engines add-path stockfish   # then just type: stockfish
 bc-engines remove gnugo
 ```
+
+**Engines by name.** `bc-engines add-path <id>...` (or `--all`) puts a
+small launcher for each engine on PATH (`~/.local/bin`; on Windows
+`%APPDATA%\boardcraft-engines\path`, added to your PATH once), so
+`stockfish`, `katago` or `gnugo` start from any terminal. It first looks
+for other programs of the same name: a system Stockfish is never replaced
+or hidden, it says where that one is and suggests `--as <name>` (or
+`--force`). `bc-engines add-path --list` shows them, `remove-path` takes
+them away; updating or removing an engine updates its launcher.
 
 Chess (Stockfish, Lc0 + Maia, Berserk, Ethereal, ...), chess variants and
 shogi (Fairy-Stockfish), xiangqi (Pikafish), go (KataGo, GNU Go), mancala

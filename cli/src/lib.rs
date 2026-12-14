@@ -5,6 +5,7 @@
 //! here are found by BoardCraft and by the app, and the other way round.
 
 pub mod catalog;
+pub mod pathlink;
 pub mod store;
 
 pub use catalog::{platform_key, Catalog, Engine};

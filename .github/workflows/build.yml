@@ -358,20 +358,24 @@ jobs:
         working-directory: cli
         run: |
           if [ -z "$CARGO_REGISTRY_TOKEN" ]; then echo "::warning::CARGO_REGISTRY_TOKEN missing: not on crates.io"; exit 0; fi
-          cargo publish --locked
+          # A version already there (a job run again) is not an error.
+          if cargo publish --locked 2>&1 | tee publish.log; then exit 0; fi
+          grep -q "already exists" publish.log && { echo "bc-engines ${VER#v} is already on crates.io"; exit 0; }
+          exit 1
 
       - name: PyPI (pip install bc-engines)
         env:
-          MATURIN_PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
         run: |
-          if [ -z "$MATURIN_PYPI_TOKEN" ]; then echo "::warning::PYPI_TOKEN missing: not on PyPI"; exit 0; fi
+          if [ -z "$TWINE_PASSWORD" ]; then echo "::warning::PYPI_TOKEN missing: not on PyPI"; exit 0; fi
           ls wheels
-          pip install "maturin>=1.5,<2"
-          maturin upload --skip-existing wheels/*.whl
+          pip install twine
+          twine upload --skip-existing --non-interactive wheels/*.whl
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           registry-url: https://registry.npmjs.org
 
       - name: npm (npm install -g bc-engines)
@@ -379,6 +383,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then echo "::warning::NPM_TOKEN missing: not on npm"; exit 0; fi
+          if [ "$(npm view "bc-engines@${VER#v}" version 2>/dev/null)" = "${VER#v}" ]; then echo "bc-engines ${VER#v} is already on npm"; exit 0; fi
           cp cli-out/bc-engines-* cli/npm/bin/
           chmod 755 cli/npm/bin/bc-engines-linux-x64 cli/npm/bin/bc-engines-macos-arm64
           cp cli/README.md cli/npm/

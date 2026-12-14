@@ -146,6 +146,7 @@ bc-engines install stockfish    # or: bc-engines install --all
 bc-engines update
 bc-engines run stockfish        # start it here
 bc-engines path katago          # the launcher to give another GUI
+bc-engines add-path stockfish   # since 0.1.15: then just type stockfish
 ```
 
 It uses the app's catalogue, folder, `registry.json` and launchers, so

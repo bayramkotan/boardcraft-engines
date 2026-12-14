@@ -1,6 +1,6 @@
 {
   "name": "bc-engines",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "BoardCraft Engines from the command line: install, update and run chess, shogi, xiangqi, go and mancala engines",
   "license": "GPL-3.0-or-later",
   "author": "Kotan Tech",

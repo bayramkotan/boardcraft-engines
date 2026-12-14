@@ -1,6 +1,7 @@
 // bc-engines: install, update, list and run BoardCraft Engines from the
 // command line (Windows, Linux, macOS).
 
+use bc_engines::pathlink::{self, Added};
 use bc_engines::{default_root, platform_key, Catalog, Engine, Store, VERSION};
 use std::process::{Command, ExitCode};
 
@@ -14,6 +15,10 @@ Usage:
   bc-engines update [<id>...]      newer builds (all installed ones by default)
   bc-engines remove <id>...
   bc-engines path <id>             the program (or its launcher) to give a GUI
+  bc-engines add-path <id>... | --all [--as NAME] [--force]
+                                   run engines by name in any terminal
+  bc-engines remove-path <name>... | --all
+  bc-engines add-path --list       the engines you can run by name
   bc-engines run <id> [args...]    start the engine here (UCI, USI, GTP...)
   bc-engines dir                   the folder of the engines and registry.json
   bc-engines --version
@@ -46,6 +51,9 @@ fn main() -> ExitCode {
         "update" | "upgrade" => update(&store, rest),
         "remove" | "uninstall" | "rm" => remove(&store, rest),
         "path" => path(&store, rest),
+        "add-path" | "link" => add_path(&store, rest),
+        "remove-path" | "unlink" => remove_path(&store, rest),
+        "paths" => list_paths(&store),
         "run" => return run(&store, rest),
         other => Err(format!("unknown command: {other}\n\n{HELP}")),
     };
@@ -156,6 +164,16 @@ fn install(store: &Store, ids: &[String]) -> Result<(), String> {
         }
     }
     store.write_registry(&c)?;
+    // Engines not yet runnable by name: say how, once.
+    let linked: Vec<String> = pathlink::links(store).into_iter().map(|l| l.id).collect();
+    let new: Vec<&str> = ids
+        .iter()
+        .filter(|a| !a.starts_with('-') && !linked.contains(a))
+        .map(String::as_str)
+        .collect();
+    if !new.is_empty() && failed.is_empty() && ids.len() < 5 {
+        eprintln!("To run it by name in any terminal: bc-engines add-path {}", new.join(" "));
+    }
     if failed.is_empty() {
         Ok(())
     } else {
@@ -257,4 +275,121 @@ fn run(store: &Store, args: &[String]) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn list_paths(store: &Store) -> Result<(), String> {
+    let links = pathlink::links(store);
+    if links.is_empty() {
+        println!("No engine runs by name yet: bc-engines add-path <id>");
+    }
+    for l in &links {
+        let note = if l.name == l.id { String::new() } else { format!("  ({})", l.id) };
+        println!("{}{note}", l.name);
+    }
+    println!("\nFolder: {}", pathlink::dir(store).display());
+    if !pathlink::on_path(store) {
+        println!("Not on PATH in this terminal yet: open a new one.");
+    }
+    Ok(())
+}
+
+fn add_path(store: &Store, args: &[String]) -> Result<(), String> {
+    if args.iter().any(|a| a == "--list" || a == "-l") {
+        return list_paths(store);
+    }
+    let force = args.iter().any(|a| a == "--force" || a == "-f");
+    let all = args.iter().any(|a| a == "--all" || a == "-a");
+    let mut name: Option<String> = None;
+    let mut ids = vec![];
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--as" => {
+                name = args.get(i + 1).cloned();
+                i += 1;
+            }
+            a if a.starts_with('-') => {}
+            a => ids.push(a.to_string()),
+        }
+        i += 1;
+    }
+    let c = catalog(store)?;
+    let engines = store.all_engines(&c);
+    let todo: Vec<&Engine> = if all {
+        engines.iter().filter(|e| store.installed(e).is_some()).collect()
+    } else if ids.is_empty() {
+        return Err("which engines? bc-engines add-path <id>... (or --all)".into());
+    } else {
+        ids.iter().map(|id| engine(&engines, id)).collect::<Result<_, _>>()?
+    };
+    if name.is_some() && todo.len() != 1 {
+        return Err("--as names one engine".into());
+    }
+    let mut taken = 0;
+    let mut added = 0;
+    for e in todo {
+        match pathlink::add(store, e, name.as_deref(), force)? {
+            Added::Done { name, shadows } => {
+                added += 1;
+                println!("{name}: ready ({})", e.name);
+                for o in shadows {
+                    if pathlink::other_first(store, &o) {
+                        println!("  note: {} comes first on PATH, so '{name}' still starts that one", o.display());
+                    } else {
+                        println!("  note: this now starts instead of {}", o.display());
+                    }
+                }
+            }
+            Added::Taken { name, by } => {
+                taken += 1;
+                println!("{name}: not added, another program has this name:");
+                for o in by {
+                    println!("  {}", o.display());
+                }
+                println!(
+                    "  another name: bc-engines add-path {} --as {}-bce   (or --force to take '{name}')",
+                    e.id, e.id
+                );
+            }
+            Added::NotInstalled => {
+                println!("{}: not installed (bc-engines install {})", e.id, e.id);
+            }
+        }
+    }
+    if added > 0 && !pathlink::on_path(store) {
+        let changed = pathlink::ensure_on_path(store);
+        let d = pathlink::dir(store);
+        if changed.is_empty() && pathlink::configured(store) {
+            println!("\nOpen a new terminal, then run them by name.");
+        } else if changed.is_empty() {
+            println!("\nAdd {} to PATH to run them by name.", d.display());
+        } else {
+            println!("\n{} put on PATH ({}).", d.display(), changed.join(", "));
+            println!("Open a new terminal, then run them by name.");
+        }
+    }
+    if taken > 0 && added == 0 {
+        Err("nothing added".into())
+    } else {
+        Ok(())
+    }
+}
+
+fn remove_path(store: &Store, args: &[String]) -> Result<(), String> {
+    let names: Vec<String> = if args.iter().any(|a| a == "--all" || a == "-a") {
+        pathlink::links(store).into_iter().map(|l| l.name).collect()
+    } else {
+        args.iter().filter(|a| !a.starts_with('-')).cloned().collect()
+    };
+    if names.is_empty() {
+        return Err("which names? bc-engines remove-path <name>... (or --all)".into());
+    }
+    for n in names {
+        if pathlink::remove(store, &n)? {
+            println!("{n}: removed from PATH");
+        } else {
+            println!("{n}: was not added by bc-engines");
+        }
+    }
+    Ok(())
 }
