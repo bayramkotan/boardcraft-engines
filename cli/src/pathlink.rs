@@ -1,4 +1,4 @@
-// Engines by name in any terminal: `bc-engines add-path stockfish` puts a
+// Engines by name in any terminal: `bc-engine add-path stockfish` puts a
 // small launcher called `stockfish` into a folder on PATH.
 //   Linux, macOS  ~/.local/bin (made and put on PATH in the shell's
 //                 startup file when it is not there yet)
@@ -17,7 +17,7 @@ use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const MARK: &str = "bc-engines add-path";
+const MARK: &str = "bc-engine add-path";
 
 /// One engine put on PATH: the name typed in a terminal and the engine.
 #[derive(Clone, Debug)]
@@ -279,7 +279,7 @@ pub fn ensure_on_path(store: &Store) -> Vec<String> {
         return done;
     }
     let home = PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into()));
-    let line = "export PATH=\"$HOME/.local/bin:$PATH\"  # bc-engines";
+    let line = "export PATH=\"$HOME/.local/bin:$PATH\"  # bc-engine";
     for rc in [".bashrc", ".zshrc"] {
         let f = home.join(rc);
         let shell_used = f.exists()
@@ -298,10 +298,10 @@ pub fn ensure_on_path(store: &Store) -> Vec<String> {
     }
     let fish = home.join(".config/fish");
     if fish.is_dir() {
-        let f = fish.join("conf.d").join("bc-engines.fish");
+        let f = fish.join("conf.d").join("bc-engine.fish");
         if !f.exists() {
             let _ = fs::create_dir_all(f.parent().unwrap());
-            if fs::write(&f, "fish_add_path -g $HOME/.local/bin  # bc-engines\n").is_ok() {
+            if fs::write(&f, "fish_add_path -g $HOME/.local/bin  # bc-engine\n").is_ok() {
                 done.push(f.display().to_string());
             }
         }
@@ -327,7 +327,7 @@ pub fn configured(store: &Store) -> bool {
             .unwrap_or(false);
     }
     let home = PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into()));
-    [".bashrc", ".zshrc", ".profile", ".bash_profile", ".config/fish/conf.d/bc-engines.fish"]
+    [".bashrc", ".zshrc", ".profile", ".bash_profile", ".config/fish/conf.d/bc-engine.fish"]
         .iter()
         .any(|f| {
             fs::read_to_string(home.join(f))

@@ -1,11 +1,11 @@
-# pip install bc-engines: wheels with the bc-engines program for each
+# pip install bc-engine: wheels with the bc-engine program for each
 # platform, built by maturin in the release workflow.
 [build-system]
 requires = ["maturin>=1.5,<2"]
 build-backend = "maturin"
 
 [project]
-name = "bc-engines"
+name = "bc-engine"
 description = "BoardCraft Engines from the command line: install, update and run chess, shogi, xiangqi, go and mancala engines"
 readme = "README.md"
 requires-python = ">=3.8"

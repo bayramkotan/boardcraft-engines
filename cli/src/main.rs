@@ -1,27 +1,27 @@
-// bc-engines: install, update, list and run BoardCraft Engines from the
+// bc-engine: install, update, list and run BoardCraft Engines from the
 // command line (Windows, Linux, macOS).
 
-use bc_engines::pathlink::{self, Added};
-use bc_engines::{default_root, platform_key, Catalog, Engine, Store, VERSION};
+use bc_engine::pathlink::{self, Added};
+use bc_engine::{default_root, platform_key, Catalog, Engine, Store, VERSION};
 use std::process::{Command, ExitCode};
 
 const HELP: &str = "\
-bc-engines - BoardCraft Engines from the command line
+bc-engine - BoardCraft Engines from the command line
 
 Usage:
-  bc-engines list [--all]          engines for this computer (--all: every one)
-  bc-engines info <id>             about one engine
-  bc-engines install <id>... | --all
-  bc-engines update [<id>...]      newer builds (all installed ones by default)
-  bc-engines remove <id>...
-  bc-engines path <id>             the program (or its launcher) to give a GUI
-  bc-engines add-path <id>... | --all [--as NAME] [--force]
+  bc-engine list [--all]          engines for this computer (--all: every one)
+  bc-engine info <id>             about one engine
+  bc-engine install <id>... | --all
+  bc-engine update [<id>...]      newer builds (all installed ones by default)
+  bc-engine remove <id>...
+  bc-engine path <id>             the program (or its launcher) to give a GUI
+  bc-engine add-path <id>... | --all [--as NAME] [--force]
                                    run engines by name in any terminal
-  bc-engines remove-path <name>... | --all
-  bc-engines add-path --list       the engines you can run by name
-  bc-engines run <id> [args...]    start the engine here (UCI, USI, GTP...)
-  bc-engines dir                   the folder of the engines and registry.json
-  bc-engines --version
+  bc-engine remove-path <name>... | --all
+  bc-engine add-path --list       the engines you can run by name
+  bc-engine run <id> [args...]    start the engine here (UCI, USI, GTP...)
+  bc-engine dir                   the folder of the engines and registry.json
+  bc-engine --version
 
 Engines go to the same folder as the BoardCraft Engines app, so BoardCraft
 finds them. BCE_HOME sets another folder.
@@ -38,7 +38,7 @@ fn main() -> ExitCode {
             Ok(())
         }
         "-V" | "--version" | "version" => {
-            println!("bc-engines {VERSION}");
+            println!("bc-engine {VERSION}");
             Ok(())
         }
         "dir" => {
@@ -60,7 +60,7 @@ fn main() -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("bc-engines: {e}");
+            eprintln!("bc-engine: {e}");
             ExitCode::FAILURE
         }
     }
@@ -73,7 +73,7 @@ fn catalog(store: &Store) -> Result<Catalog, String> {
 fn engine<'a>(all: &'a [Engine], id: &str) -> Result<&'a Engine, String> {
     all.iter()
         .find(|e| e.id == id)
-        .ok_or_else(|| format!("no engine called '{id}' (see: bc-engines list --all)"))
+        .ok_or_else(|| format!("no engine called '{id}' (see: bc-engine list --all)"))
 }
 
 fn mb(bytes: u64) -> String {
@@ -113,7 +113,7 @@ fn list(store: &Store, all: bool) -> Result<(), String> {
 fn info(store: &Store, ids: &[String]) -> Result<(), String> {
     let c = catalog(store)?;
     let all = store.all_engines(&c);
-    let id = ids.first().ok_or("which engine? bc-engines info <id>")?;
+    let id = ids.first().ok_or("which engine? bc-engine info <id>")?;
     let e = engine(&all, id)?;
     println!("{} ({})", e.name, e.id);
     if !e.author.is_empty() {
@@ -146,7 +146,7 @@ fn install(store: &Store, ids: &[String]) -> Result<(), String> {
     let todo: Vec<&Engine> = if ids.iter().any(|a| a == "--all" || a == "-a") {
         c.engines.iter().filter(|e| c.available(e, key)).collect()
     } else if ids.is_empty() {
-        return Err("which engines? bc-engines install <id>... (or --all)".into());
+        return Err("which engines? bc-engine install <id>... (or --all)".into());
     } else {
         ids.iter()
             .map(|id| c.find(id).ok_or_else(|| format!("no engine called '{id}'")))
@@ -172,7 +172,7 @@ fn install(store: &Store, ids: &[String]) -> Result<(), String> {
         .map(String::as_str)
         .collect();
     if !new.is_empty() && failed.is_empty() && ids.len() < 5 {
-        eprintln!("To run it by name in any terminal: bc-engines add-path {}", new.join(" "));
+        eprintln!("To run it by name in any terminal: bc-engine add-path {}", new.join(" "));
     }
     if failed.is_empty() {
         Ok(())
@@ -200,7 +200,7 @@ fn update(store: &Store, ids: &[String]) -> Result<(), String> {
 
 fn remove(store: &Store, ids: &[String]) -> Result<(), String> {
     if ids.is_empty() {
-        return Err("which engines? bc-engines remove <id>...".into());
+        return Err("which engines? bc-engine remove <id>...".into());
     }
     let c = catalog(store)?;
     let all = store.all_engines(&c);
@@ -217,12 +217,12 @@ fn remove(store: &Store, ids: &[String]) -> Result<(), String> {
 }
 
 fn path(store: &Store, ids: &[String]) -> Result<(), String> {
-    let id = ids.first().ok_or("which engine? bc-engines path <id>")?;
+    let id = ids.first().ok_or("which engine? bc-engine path <id>")?;
     let c = catalog(store)?;
     let all = store.all_engines(&c);
     let e = engine(&all, id)?;
     if store.installed(e).is_none() {
-        return Err(format!("{id} is not installed (bc-engines install {id})"));
+        return Err(format!("{id} is not installed (bc-engine install {id})"));
     }
     // The launcher starts the engine in its folder with its arguments
     // (networks); without one, the program itself.
@@ -233,7 +233,7 @@ fn path(store: &Store, ids: &[String]) -> Result<(), String> {
 
 fn run(store: &Store, args: &[String]) -> ExitCode {
     let Some(id) = args.first() else {
-        eprintln!("bc-engines: which engine? bc-engines run <id> [args...]");
+        eprintln!("bc-engine: which engine? bc-engine run <id> [args...]");
         return ExitCode::FAILURE;
     };
     // Installed engines are run without asking the network.
@@ -245,7 +245,7 @@ fn run(store: &Store, args: &[String]) -> ExitCode {
         None => match catalog(store) {
             Ok(c) => c,
             Err(e) => {
-                eprintln!("bc-engines: {e}");
+                eprintln!("bc-engine: {e}");
                 return ExitCode::FAILURE;
             }
         },
@@ -254,12 +254,12 @@ fn run(store: &Store, args: &[String]) -> ExitCode {
     let e = match engine(&all, id) {
         Ok(e) => e,
         Err(err) => {
-            eprintln!("bc-engines: {err}");
+            eprintln!("bc-engine: {err}");
             return ExitCode::FAILURE;
         }
     };
     if store.installed(e).is_none() {
-        eprintln!("bc-engines: {id} is not installed (bc-engines install {id})");
+        eprintln!("bc-engine: {id} is not installed (bc-engine install {id})");
         return ExitCode::FAILURE;
     }
     let mut a = store.args_for(e);
@@ -271,7 +271,7 @@ fn run(store: &Store, args: &[String]) -> ExitCode {
     {
         Ok(s) => ExitCode::from(s.code().unwrap_or(1).clamp(0, 255) as u8),
         Err(err) => {
-            eprintln!("bc-engines: {id}: {err}");
+            eprintln!("bc-engine: {id}: {err}");
             ExitCode::FAILURE
         }
     }
@@ -280,7 +280,7 @@ fn run(store: &Store, args: &[String]) -> ExitCode {
 fn list_paths(store: &Store) -> Result<(), String> {
     let links = pathlink::links(store);
     if links.is_empty() {
-        println!("No engine runs by name yet: bc-engines add-path <id>");
+        println!("No engine runs by name yet: bc-engine add-path <id>");
     }
     for l in &links {
         let note = if l.name == l.id { String::new() } else { format!("  ({})", l.id) };
@@ -318,7 +318,7 @@ fn add_path(store: &Store, args: &[String]) -> Result<(), String> {
     let todo: Vec<&Engine> = if all {
         engines.iter().filter(|e| store.installed(e).is_some()).collect()
     } else if ids.is_empty() {
-        return Err("which engines? bc-engines add-path <id>... (or --all)".into());
+        return Err("which engines? bc-engine add-path <id>... (or --all)".into());
     } else {
         ids.iter().map(|id| engine(&engines, id)).collect::<Result<_, _>>()?
     };
@@ -347,12 +347,12 @@ fn add_path(store: &Store, args: &[String]) -> Result<(), String> {
                     println!("  {}", o.display());
                 }
                 println!(
-                    "  another name: bc-engines add-path {} --as {}-bce   (or --force to take '{name}')",
+                    "  another name: bc-engine add-path {} --as {}-bce   (or --force to take '{name}')",
                     e.id, e.id
                 );
             }
             Added::NotInstalled => {
-                println!("{}: not installed (bc-engines install {})", e.id, e.id);
+                println!("{}: not installed (bc-engine install {})", e.id, e.id);
             }
         }
     }
@@ -382,13 +382,13 @@ fn remove_path(store: &Store, args: &[String]) -> Result<(), String> {
         args.iter().filter(|a| !a.starts_with('-')).cloned().collect()
     };
     if names.is_empty() {
-        return Err("which names? bc-engines remove-path <name>... (or --all)".into());
+        return Err("which names? bc-engine remove-path <name>... (or --all)".into());
     }
     for n in names {
         if pathlink::remove(store, &n)? {
             println!("{n}: removed from PATH");
         } else {
-            println!("{n}: was not added by bc-engines");
+            println!("{n}: was not added by bc-engine");
         }
     }
     Ok(())

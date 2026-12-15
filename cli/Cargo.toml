@@ -1,5 +1,5 @@
 [package]
-name = "bc-engines"
+name = "bc-engine"
 version = "0.1.15"
 edition = "2021"
 rust-version = "1.75"
@@ -14,11 +14,11 @@ authors = ["Kotan Tech"]
 include = ["src/**", "README.md", "Cargo.toml", "Cargo.lock"]
 
 [lib]
-name = "bc_engines"
+name = "bc_engine"
 path = "src/lib.rs"
 
 [[bin]]
-name = "bc-engines"
+name = "bc-engine"
 path = "src/main.rs"
 
 [dependencies]

@@ -223,7 +223,7 @@ jobs:
           name: macos
           path: dist/
 
-  # bc-engines, the command line program (Rust, cli/): one build per
+  # bc-engine, the command line program (Rust, cli/): one build per
   # platform for the release and the npm package, and wheels for pip.
   cli:
     strategy:
@@ -233,15 +233,15 @@ jobs:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
             wheel: x86_64
-            name: bc-engines-linux-x64
+            name: bc-engine-linux-x64
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             wheel: x86_64-pc-windows-msvc
-            name: bc-engines-windows-x64.exe
+            name: bc-engine-windows-x64.exe
           - os: macos-latest
             target: aarch64-apple-darwin
             wheel: aarch64-apple-darwin
-            name: bc-engines-macos-arm64
+            name: bc-engine-macos-arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -254,13 +254,13 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y musl-tools
 
-      - name: Build bc-engines
+      - name: Build bc-engine
         shell: bash
         working-directory: cli
         run: |
           grep -q "^version = \"${VER#v}\"" Cargo.toml || { echo "::error::cli/Cargo.toml version is not ${VER#v}"; exit 1; }
           cargo build --release --locked --target ${{ matrix.target }}
-          src=target/${{ matrix.target }}/release/bc-engines
+          src=target/${{ matrix.target }}/release/bc-engine
           [ -f "$src.exe" ] && src="$src.exe"
           mkdir -p ../cli-out
           cp "$src" "../cli-out/${{ matrix.name }}"
@@ -325,7 +325,7 @@ jobs:
           files: artifacts/*
           fail_on_unmatched_files: false
 
-  # bc-engines on crates.io, PyPI and npm, from the kotan-tech repository
+  # bc-engine on crates.io, PyPI and npm, from the kotan-tech repository
   # only (both accounts build this public repository). Each needs its
   # token as a secret: CARGO_REGISTRY_TOKEN, PYPI_TOKEN, NPM_TOKEN; a
   # missing one is skipped with a warning.
@@ -352,7 +352,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - name: crates.io (cargo install bc-engines)
+      - name: crates.io (cargo install bc-engine)
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         working-directory: cli
@@ -360,10 +360,10 @@ jobs:
           if [ -z "$CARGO_REGISTRY_TOKEN" ]; then echo "::warning::CARGO_REGISTRY_TOKEN missing: not on crates.io"; exit 0; fi
           # A version already there (a job run again) is not an error.
           if cargo publish --locked 2>&1 | tee publish.log; then exit 0; fi
-          grep -q "already exists" publish.log && { echo "bc-engines ${VER#v} is already on crates.io"; exit 0; }
+          grep -q "already exists" publish.log && { echo "bc-engine ${VER#v} is already on crates.io"; exit 0; }
           exit 1
 
-      - name: PyPI (pip install bc-engines)
+      - name: PyPI (pip install bc-engine)
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
@@ -378,14 +378,14 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
 
-      - name: npm (npm install -g bc-engines)
+      - name: npm (npm install -g bc-engine)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then echo "::warning::NPM_TOKEN missing: not on npm"; exit 0; fi
-          if [ "$(npm view "bc-engines@${VER#v}" version 2>/dev/null)" = "${VER#v}" ]; then echo "bc-engines ${VER#v} is already on npm"; exit 0; fi
-          cp cli-out/bc-engines-* cli/npm/bin/
-          chmod 755 cli/npm/bin/bc-engines-linux-x64 cli/npm/bin/bc-engines-macos-arm64
+          if [ "$(npm view "bc-engine@${VER#v}" version 2>/dev/null)" = "${VER#v}" ]; then echo "bc-engine ${VER#v} is already on npm"; exit 0; fi
+          cp cli-out/bc-engine-* cli/npm/bin/
+          chmod 755 cli/npm/bin/bc-engine-linux-x64 cli/npm/bin/bc-engine-macos-arm64
           cp cli/README.md cli/npm/
           cd cli/npm
           npm version "${VER#v}" --no-git-tag-version --allow-same-version

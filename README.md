@@ -135,25 +135,25 @@ only offers those) and `sources.txt` (the commit each engine came from).
 Engines whose licence does not allow redistribution are never put in the
 releases; the catalogue points to their authors' own downloads.
 
-### From the command line: `bc-engines` (since 0.1.14)
+### From the command line: `bc-engine` (since 0.1.15; 0.1.14 was named bc-engines)
 
 The same engines without the app, on Windows, Linux and macOS:
 
 ```
-cargo install bc-engines        # or: pip install bc-engines / npm install -g bc-engines
-bc-engines list                 # engines for this computer
-bc-engines install stockfish    # or: bc-engines install --all
-bc-engines update
-bc-engines run stockfish        # start it here
-bc-engines path katago          # the launcher to give another GUI
-bc-engines add-path stockfish   # since 0.1.15: then just type stockfish
+cargo install bc-engine         # or: pip install bc-engine / npm install -g bc-engine
+bc-engine list                  # engines for this computer
+bc-engine install stockfish     # or: bc-engine install --all
+bc-engine update
+bc-engine run stockfish         # start it here
+bc-engine path katago           # the launcher to give another GUI
+bc-engine add-path stockfish    # since 0.1.15: then just type stockfish
 ```
 
 It uses the app's catalogue, folder, `registry.json` and launchers, so
 BoardCraft and the app see what it installs (and the other way round).
 Written in Rust, in [`cli/`](cli/); each release also has the programs as
-`bc-engines-linux-x64`, `bc-engines-windows-x64.exe` and
-`bc-engines-macos-arm64`.
+`bc-engine-linux-x64`, `bc-engine-windows-x64.exe` and
+`bc-engine-macos-arm64`.
 
 ## Using the engines in other GUIs
 

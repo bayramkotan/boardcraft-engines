@@ -98,7 +98,7 @@ impl Store {
             .try_proxy_from_env(true)
             .timeout_connect(Duration::from_secs(10))
             .timeout_read(Duration::from_secs(60))
-            .user_agent(&format!("bc-engines/{VERSION}"))
+            .user_agent(&format!("bc-engine/{VERSION}"))
             .build();
         Store { root, agent }
     }
