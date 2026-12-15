@@ -1,7 +1,7 @@
 1 ICON "../windows/runner/resources/app_icon.ico"
 1 VERSIONINFO
-FILEVERSION 0,1,15,0
-PRODUCTVERSION 0,1,15,0
+FILEVERSION 0,1,16,0
+PRODUCTVERSION 0,1,16,0
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -10,7 +10,7 @@ BEGIN
       VALUE "CompanyName", "Kotan Tech"
       VALUE "FileDescription", "BoardCraft Engines (portable)"
       VALUE "ProductName", "BoardCraft Engines"
-      VALUE "ProductVersion", "0.1.15"
+      VALUE "ProductVersion", "0.1.16"
       VALUE "LegalCopyright", "GPL-3.0"
     END
   END

@@ -135,7 +135,7 @@ only offers those) and `sources.txt` (the commit each engine came from).
 Engines whose licence does not allow redistribution are never put in the
 releases; the catalogue points to their authors' own downloads.
 
-### From the command line: `bc-engine` (since 0.1.15; 0.1.14 was named bc-engines)
+### From the command line: `bc-engine` (since 0.1.16; 0.1.14 and 0.1.15 were named bc-engines)
 
 The same engines without the app, on Windows, Linux and macOS:
 
@@ -146,7 +146,7 @@ bc-engine install stockfish     # or: bc-engine install --all
 bc-engine update
 bc-engine run stockfish         # start it here
 bc-engine path katago           # the launcher to give another GUI
-bc-engine add-path stockfish    # since 0.1.15: then just type stockfish
+bc-engine add-path stockfish    # then just type stockfish
 ```
 
 It uses the app's catalogue, folder, `registry.json` and launchers, so
