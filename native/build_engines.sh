@@ -342,12 +342,13 @@ for engine in rubichess berserk ethereal obsidian stormphrax koivisto caissa; do
   fi
 done
 
-# Leela Chess Zero (Linux, CPU with BLAS, its own build.sh) and the Maia networks (human-like
+# Leela Chess Zero (Linux, CPU with BLAS, its own build.sh; for every x86-64
+# CPU, not only the build machine's: -Dnative_arch=false) and the Maia networks (human-like
 # play at 1100 to 1900, CSSLab/maia-chess, GPL-3) it plays with.
 if [ ! -s "$OUT/lc0-linux-x64" ]; then
   echo "::group::lc0 linux-x64"
   if git clone -q --depth 1 --recurse-submodules https://github.com/LeelaChessZero/lc0 "$WORK/lc0" &&
-     (cd "$WORK/lc0" && ./build.sh release); then
+     (cd "$WORK/lc0" && ./build.sh release -Dnative_arch=false); then
     cp "$WORK/lc0/build/release/lc0" "$OUT/lc0-linux-x64" && strip "$OUT/lc0-linux-x64" || true
     git -C "$WORK/lc0" log -1 --format="lc0 %H %ci" >> "$OUT/sources.txt"
   fi
@@ -399,7 +400,7 @@ fi
   SUMMARY+=("| gnugo | linux-x64 | failed |")
 
 # ---------------------------------------------------------------------------
-# Lc0, KataGo and GNU Go for Android (arm64), v0.1.8. Their sources are not
+# Lc0, KataGo and GNU Go for Android (arm64 since v0.1.8, x64 since v0.1.17). Their sources are not
 # changed; only how they are built:
 #   Lc0     the latest release tag (master needs a C++ time zone library the
 #           NDK does not have), Eigen CPU backend, the NDK through a meson
@@ -410,30 +411,40 @@ fi
 #           phone's programs), and chars are signed as GNU Go expects.
 # ---------------------------------------------------------------------------
 LC0_ANDROID_TAG=v0.32.1
-android_done() { # engine asset source-line
+android_done() { # engine asset source-line platform
   if [ -s "$2" ]; then
     "$NDK_BIN/llvm-strip" "$2" 2>/dev/null || true
     chmod 755 "$2"
     [ -n "$3" ] && echo "$3" >> "$OUT/sources.txt"
-    SUMMARY+=("| $1 | android-arm64 | $(du -h "$2" | cut -f1) |")
+    SUMMARY+=("| $1 | $4 | $(du -h "$2" | cut -f1) |")
   else
     rm -f "$2"
-    echo "::warning::$1 for android-arm64 failed to build"
-    SUMMARY+=("| $1 | android-arm64 | failed |")
+    echo "::warning::$1 for $4 failed to build"
+    SUMMARY+=("| $1 | $4 | failed |")
   fi
 }
-if [ -d "$NDK_BIN" ]; then
+
+# Lc0, KataGo and GNU Go for one Android ABI (arm64 since v0.1.8, x64 for
+# emulators and Chromebooks since v0.1.17): the same steps, another target.
+android_go() { # platform
+  local plat="$1" triple cpu abi host
+  case "$plat" in
+    android-arm64) triple=aarch64-linux-android29; cpu=aarch64; abi=arm64-v8a; host=aarch64-unknown-linux ;;
+    android-x64) triple=x86_64-linux-android29; cpu=x86_64; abi=x86_64; host=x86_64-linux-android ;;
+  esac
+  local cc="$NDK_BIN/$triple-clang" src
+
   # Lc0
-  if [ -s "$OUT/lc0-android-arm64" ]; then
-    SUMMARY+=("| lc0 | android-arm64 | $(du -h "$OUT/lc0-android-arm64" | cut -f1) (cache) |")
+  if [ -s "$OUT/lc0-$plat" ]; then
+    SUMMARY+=("| lc0 | $plat | $(du -h "$OUT/lc0-$plat" | cut -f1) (cache) |")
   else
-    echo "::group::lc0 android-arm64"
-    src="$WORK/lc0-android"
-    cat > "$WORK/lc0-android.ini" <<EOF
+    echo "::group::lc0 $plat"
+    src="$WORK/lc0-$plat"
+    cat > "$WORK/lc0-$plat.ini" <<EOF
 [host_machine]
 system = 'android'
-cpu_family = 'aarch64'
-cpu = 'aarch64'
+cpu_family = '$cpu'
+cpu = '$cpu'
 endian = 'little'
 
 [properties]
@@ -444,8 +455,8 @@ cpp_args = ['-isystem/usr/include/eigen3']
 cpp_link_args = ['-llog', '-static-libstdc++']
 
 [binaries]
-c = '$NDK_BIN/aarch64-linux-android29-clang'
-cpp = '$NDK_BIN/aarch64-linux-android29-clang++'
+c = '$cc'
+cpp = '$cc++'
 ar = '$NDK_BIN/llvm-ar'
 strip = '$NDK_BIN/llvm-strip'
 ranlib = '$NDK_BIN/llvm-ranlib'
@@ -453,70 +464,75 @@ pkg-config = 'pkg-config'
 EOF
     if git clone -q --depth 1 --branch "$LC0_ANDROID_TAG" --recurse-submodules \
          https://github.com/LeelaChessZero/lc0 "$src" &&
-       (cd "$src" && meson setup build-android --cross-file "$WORK/lc0-android.ini" \
+       (cd "$src" && meson setup build-android --cross-file "$WORK/lc0-$plat.ini" \
           --buildtype release -Dopenblas=false -Dgtest=false -Dopencl=false -Ddnnl=false \
-          -Donednn=false -Dpython_bindings=false -Dcudnn=false -Dplain_cuda=false &&
+          -Donednn=false -Dpython_bindings=false -Dcudnn=false -Dplain_cuda=false \
+          -Donnx=false -Dnative_arch=false -Dispc=false &&
         ninja -C build-android lc0); then
-      cp "$src/build-android/lc0" "$OUT/lc0-android-arm64"
+      cp "$src/build-android/lc0" "$OUT/lc0-$plat"
     fi
     echo "::endgroup::"
-    android_done lc0 "$OUT/lc0-android-arm64" "lc0 android $LC0_ANDROID_TAG"
+    android_done lc0 "$OUT/lc0-$plat" "lc0 $plat $LC0_ANDROID_TAG" "$plat"
   fi
 
   # KataGo
-  if [ -s "$OUT/katago-android-arm64" ]; then
-    SUMMARY+=("| katago | android-arm64 | $(du -h "$OUT/katago-android-arm64" | cut -f1) (cache) |")
+  if [ -s "$OUT/katago-$plat" ]; then
+    SUMMARY+=("| katago | $plat | $(du -h "$OUT/katago-$plat" | cut -f1) (cache) |")
   else
-    echo "::group::katago android-arm64"
-    src="$WORK/katago-android"
+    echo "::group::katago $plat"
+    src="$WORK/katago-$plat"
     if git clone -q --depth 1 https://github.com/lightvector/KataGo "$src" &&
        cmake -S "$src/cpp" -B "$src/build-android" \
          -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
-         -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static \
+         -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static \
          -DUSE_BACKEND=EIGEN -DNO_GIT_REVISION=1 -DNO_LIBZIP=1 -DCMAKE_BUILD_TYPE=Release \
          -DEIGEN3_INCLUDE_DIRS=/usr/include/eigen3 "-DCMAKE_CXX_FLAGS=-include endian.h" &&
        make -C "$src/build-android" -j"$JOBS" katago; then
-      cp "$src/build-android/katago" "$OUT/katago-android-arm64"
+      cp "$src/build-android/katago" "$OUT/katago-$plat"
     fi
     echo "::endgroup::"
-    android_done katago "$OUT/katago-android-arm64" \
-      "$(git -C "$src" log -1 --format='katago android %H %ci' 2>/dev/null)"
+    android_done katago "$OUT/katago-$plat" \
+      "$(git -C "$src" log -1 --format="katago $plat %H %ci" 2>/dev/null)" "$plat"
   fi
 
   # GNU Go
-  if [ -s "$OUT/gnugo-android-arm64" ]; then
-    SUMMARY+=("| gnugo | android-arm64 | $(du -h "$OUT/gnugo-android-arm64" | cut -f1) (cache) |")
+  if [ -s "$OUT/gnugo-$plat" ]; then
+    SUMMARY+=("| gnugo | $plat | $(du -h "$OUT/gnugo-$plat" | cut -f1) (cache) |")
   else
-    echo "::group::gnugo android-arm64"
-    host="$WORK/gnugo-3.8/patterns"
+    echo "::group::gnugo $plat"
+    local hostdir="$WORK/gnugo-3.8/patterns"
     [ -s "$WORK/gnugo.tar.gz" ] ||
       curl -fsSL -o "$WORK/gnugo.tar.gz" https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz
     # The Linux build may have come from the cache: its generators are made
     # here then.
-    if [ ! -x "$host/mkpat" ] && tar -C "$WORK" -xzf "$WORK/gnugo.tar.gz"; then
+    if [ ! -x "$hostdir/mkpat" ] && tar -C "$WORK" -xzf "$WORK/gnugo.tar.gz"; then
       (cd "$WORK/gnugo-3.8" && CFLAGS="-O2 -fcommon" ./configure --without-readline >/dev/null &&
        make -j"$JOBS" >/dev/null)
     fi
-    src="$WORK/gnugo-android"
+    src="$WORK/gnugo-$plat"
     mkdir -p "$src"
-    if [ -x "$host/mkpat" ] && tar -C "$src" -xzf "$WORK/gnugo.tar.gz" &&
+    if [ -x "$hostdir/mkpat" ] && tar -C "$src" -xzf "$WORK/gnugo.tar.gz" &&
        gnugo_fix "$src/gnugo-3.8" &&
        (cd "$src/gnugo-3.8" &&
-        CC="$NDK_BIN/aarch64-linux-android29-clang" AR="$NDK_BIN/llvm-ar" \
+        CC="$cc" AR="$NDK_BIN/llvm-ar" \
           RANLIB="$NDK_BIN/llvm-ranlib" CFLAGS="-O2 -fcommon -fsigned-char" \
-          ./configure --build=x86_64-pc-linux-gnu --host=aarch64-unknown-linux \
+          ./configure --build=x86_64-pc-linux-gnu --host="$host" \
           --without-readline >/dev/null &&
-        sed -i "s#\./mkpat#$host/mkpat#g; s#\./joseki #$host/joseki #g; s#\./mkeyes#$host/mkeyes#g; s#\./uncompress_fuseki#$host/uncompress_fuseki#g; s#\./mkmcpat#$host/mkmcpat#g" \
+        sed -i "s#\./mkpat#$hostdir/mkpat#g; s#\./joseki #$hostdir/joseki #g; s#\./mkeyes#$hostdir/mkeyes#g; s#\./uncompress_fuseki#$hostdir/uncompress_fuseki#g; s#\./mkmcpat#$hostdir/mkmcpat#g" \
           patterns/Makefile &&
         make -j"$JOBS"); then
-      cp "$src/gnugo-3.8/interface/gnugo" "$OUT/gnugo-android-arm64"
+      cp "$src/gnugo-3.8/interface/gnugo" "$OUT/gnugo-$plat"
     fi
     echo "::endgroup::"
-    android_done gnugo "$OUT/gnugo-android-arm64" \
-      "gnugo 3.8 android https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz"
+    android_done gnugo "$OUT/gnugo-$plat" \
+      "gnugo 3.8 $plat https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz" "$plat"
   fi
+}
+if [ -d "$NDK_BIN" ]; then
+  android_go android-arm64
+  android_go android-x64
 else
-  SUMMARY+=("| lc0, katago, gnugo | android-arm64 | no NDK |")
+  SUMMARY+=("| lc0, katago, gnugo | android | no NDK |")
 fi
 
 # The small T1 network Lc0 comes with (distilled 256x10, good on a CPU).

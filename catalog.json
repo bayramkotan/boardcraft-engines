@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 19,
   "release": "https://github.com/kotan-tech/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -65,7 +65,8 @@
         "android-arm64": "fairy-stockfish-android-arm64",
         "android-x64": "fairy-stockfish-android-x64",
         "linux-x64": "fairy-stockfish-linux-x64",
-        "windows-x64": "fairy-stockfish-windows-x64.exe"
+        "windows-x64": "fairy-stockfish-windows-x64.exe",
+        "macos-arm64": "fairy-stockfish-macos-arm64"
       }
     },
     {
@@ -204,7 +205,8 @@
         "android-arm64": "pikafish-android-arm64",
         "android-x64": "pikafish-android-x64",
         "linux-x64": "pikafish-linux-x64",
-        "windows-x64": "pikafish-windows-x64.exe"
+        "windows-x64": "pikafish-windows-x64.exe",
+        "macos-arm64": "pikafish-macos-arm64"
       },
       "data": {
         "pikafish.nnue": "pikafish.nnue"
@@ -230,7 +232,8 @@
         "android-arm64": "rubichess-android-arm64",
         "android-x64": "rubichess-android-x64",
         "linux-x64": "rubichess-linux-x64",
-        "windows-x64": "rubichess-windows-x64.exe"
+        "windows-x64": "rubichess-windows-x64.exe",
+        "macos-arm64": "rubichess-macos-arm64"
       }
     },
     {
@@ -252,7 +255,8 @@
         "android-arm64": "berserk-android-arm64",
         "android-x64": "berserk-android-x64",
         "linux-x64": "berserk-linux-x64",
-        "windows-x64": "berserk-windows-x64.exe"
+        "windows-x64": "berserk-windows-x64.exe",
+        "macos-arm64": "berserk-macos-arm64"
       }
     },
     {
@@ -274,7 +278,8 @@
         "android-arm64": "ethereal-android-arm64",
         "android-x64": "ethereal-android-x64",
         "linux-x64": "ethereal-linux-x64",
-        "windows-x64": "ethereal-windows-x64.exe"
+        "windows-x64": "ethereal-windows-x64.exe",
+        "macos-arm64": "ethereal-macos-arm64"
       }
     },
     {
@@ -315,7 +320,8 @@
       "files": {
         "android-arm64": "stormphrax-android-arm64",
         "linux-x64": "stormphrax-linux-x64",
-        "windows-x64": "stormphrax-windows-x64.exe"
+        "windows-x64": "stormphrax-windows-x64.exe",
+        "macos-arm64": "stormphrax-macos-arm64"
       }
     },
     {
@@ -357,7 +363,8 @@
         "android-arm64": "caissa-android-arm64",
         "android-x64": "caissa-android-x64",
         "linux-x64": "caissa-linux-x64",
-        "windows-x64": "caissa-windows-x64.exe"
+        "windows-x64": "caissa-windows-x64.exe",
+        "macos-arm64": "caissa-macos-arm64"
       }
     },
     {
@@ -380,7 +387,10 @@
       },
       "files": {
         "android-arm64": "lc0-android-arm64",
-        "linux-x64": "lc0-linux-x64"
+        "android-x64": "lc0-android-x64",
+        "linux-x64": "lc0-linux-x64",
+        "windows-x64": "lc0-windows-x64.exe",
+        "macos-arm64": "lc0-macos-arm64"
       },
       "data": {
         "t1-256x10.pb.gz": "t1-256x10.pb.gz"
@@ -407,7 +417,10 @@
       },
       "files": {
         "android-arm64": "lc0-android-arm64",
-        "linux-x64": "lc0-linux-x64"
+        "android-x64": "lc0-android-x64",
+        "linux-x64": "lc0-linux-x64",
+        "windows-x64": "lc0-windows-x64.exe",
+        "macos-arm64": "lc0-macos-arm64"
       },
       "data": {
         "maia-1100.pb.gz": "maia-1100.pb.gz"
@@ -434,7 +447,10 @@
       },
       "files": {
         "android-arm64": "lc0-android-arm64",
-        "linux-x64": "lc0-linux-x64"
+        "android-x64": "lc0-android-x64",
+        "linux-x64": "lc0-linux-x64",
+        "windows-x64": "lc0-windows-x64.exe",
+        "macos-arm64": "lc0-macos-arm64"
       },
       "data": {
         "maia-1500.pb.gz": "maia-1500.pb.gz"
@@ -461,7 +477,10 @@
       },
       "files": {
         "android-arm64": "lc0-android-arm64",
-        "linux-x64": "lc0-linux-x64"
+        "android-x64": "lc0-android-x64",
+        "linux-x64": "lc0-linux-x64",
+        "windows-x64": "lc0-windows-x64.exe",
+        "macos-arm64": "lc0-macos-arm64"
       },
       "data": {
         "maia-1900.pb.gz": "maia-1900.pb.gz"
@@ -493,7 +512,10 @@
       ],
       "files": {
         "android-arm64": "katago-android-arm64",
-        "linux-x64": "katago-linux-x64"
+        "android-x64": "katago-android-x64",
+        "linux-x64": "katago-linux-x64",
+        "windows-x64": "katago-windows-x64.exe",
+        "macos-arm64": "katago-macos-arm64"
       },
       "data": {
         "katago-b6.bin.gz": "katago-b6.bin.gz",
@@ -522,7 +544,10 @@
       ],
       "files": {
         "android-arm64": "gnugo-android-arm64",
-        "linux-x64": "gnugo-linux-x64"
+        "android-x64": "gnugo-android-x64",
+        "linux-x64": "gnugo-linux-x64",
+        "windows-x64": "gnugo-windows-x64.exe",
+        "macos-arm64": "gnugo-macos-arm64"
       }
     }
   ]

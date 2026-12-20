@@ -92,37 +92,39 @@ Get the latest build from
 
 ## The engines
 
-| Game | Engine | Licence | Android | Linux | Windows |
-|---|---|---|:-:|:-:|:-:|
-| **Chess** | [Stockfish 19](https://github.com/official-stockfish/Stockfish/tree/sf_19) | GPL-3.0 | ✅ | ✅ | ✅ |
-| | [RubiChess](https://github.com/Matthies/RubiChess) | GPL-3.0 | ✅ | ✅ | ✅ |
-| | [Berserk](https://github.com/jhonnold/berserk) | GPL-3.0 | ✅ | ✅ | ✅ |
-| | [Caissa](https://github.com/Witek902/Caissa) | MIT | ✅ | ✅ | ✅ |
-| | [Ethereal](https://github.com/AndyGrant/Ethereal) | GPL-3.0 | ✅ | ✅ | ✅ |
-| | [Obsidian](https://github.com/gab8192/Obsidian) | GPL-3.0 | | ✅ | ✅ |
-| | [Stormphrax](https://github.com/Ciekce/Stormphrax) | GPL-3.0 | ✅ | ✅ | ✅ |
-| | [Koivisto](https://github.com/Luecx/Koivisto) | GPL-3.0 | | ✅ | ✅ |
-| | [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (CPU, T1 network) 🧠 | GPL-3.0 | ✅ | ✅ | |
-| | [Maia 1100 / 1500 / 1900](https://github.com/CSSLab/maia-chess) — plays like a human 🧠 | GPL-3.0 | ✅ | ✅ | |
-| **Chess variants** (Chess960, Capablanca, Crazyhouse, Three-check, King of the Hill, Atomic, Antichess, Horde, Racing Kings) | Fairy-Stockfish 14 (`UCI_Variant` per game, `UCI_Chess960`) | GPL-3.0 | ✅ | ✅ | ✅ |
-| **Shogi** | [Fairy-Stockfish 14](https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14) | GPL-3.0 | ✅ | ✅ | ✅ |
-| **Xiangqi** | [Pikafish](https://github.com/official-pikafish/Pikafish) | GPL-3.0 ¹ | ✅ | ✅ | ✅ |
-| | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
-| **Janggi** | Fairy-Stockfish 14 (`UCI_Variant janggi`) | GPL-3.0 | ✅ | ✅ | ✅ |
-| **Shatranj · Makruk** | [BoardCraft Shatranj](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
-| | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
-| **Mangala · Kalah · Oware** | [BoardCraft Mancala](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
-| **Chaturanga** | BoardCraft Shatranj · Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ |
-| **Nine men's morris · Hnefatafl · Alquerque · Fanorona · Fox and geese · Konane · Gomoku** | [BoardCraft Classics](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ |
-| **Go** | [KataGo](https://github.com/lightvector/KataGo) (CPU, b6 network) 🧠 | MIT | ✅ | ✅ | |
-| | [GNU Go 3.8](https://www.gnu.org/software/gnugo/) | GPL-3.0 | ✅ | ✅ | |
+| Game | Engine | Licence | Android | Linux | Windows | macOS |
+|---|---|---|:-:|:-:|:-:|:-:|
+| **Chess** | [Stockfish 19](https://github.com/official-stockfish/Stockfish/tree/sf_19) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| | [RubiChess](https://github.com/Matthies/RubiChess) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| | [Berserk](https://github.com/jhonnold/berserk) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| | [Caissa](https://github.com/Witek902/Caissa) | MIT | ✅ | ✅ | ✅ | ✅ |
+| | [Ethereal](https://github.com/AndyGrant/Ethereal) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| | [Obsidian](https://github.com/gab8192/Obsidian) | GPL-3.0 | | ✅ | ✅ | |
+| | [Stormphrax](https://github.com/Ciekce/Stormphrax) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| | [Koivisto](https://github.com/Luecx/Koivisto) | GPL-3.0 | | ✅ | ✅ | |
+| | [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (CPU, T1 network) 🧠 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| | [Maia 1100 / 1500 / 1900](https://github.com/CSSLab/maia-chess) — plays like a human 🧠 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| **Chess variants** (Chess960, Capablanca, Crazyhouse, Three-check, King of the Hill, Atomic, Antichess, Horde, Racing Kings) | Fairy-Stockfish 14 (`UCI_Variant` per game, `UCI_Chess960`) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| **Shogi** | [Fairy-Stockfish 14](https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| **Xiangqi** | [Pikafish](https://github.com/official-pikafish/Pikafish) | GPL-3.0 ¹ | ✅ | ✅ | ✅ | ✅ |
+| | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| **Janggi** | Fairy-Stockfish 14 (`UCI_Variant janggi`) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| **Shatranj · Makruk** | [BoardCraft Shatranj](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| **Mangala · Kalah · Oware** | [BoardCraft Mancala](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| **Chaturanga** | BoardCraft Shatranj · Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| **Nine men's morris · Hnefatafl · Alquerque · Fanorona · Fox and geese · Konane · Gomoku** | [BoardCraft Classics](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+| **Go** | [KataGo](https://github.com/lightvector/KataGo) (CPU, b6 network) 🧠 | MIT | ✅ | ✅ | ✅ | ✅ |
+| | [GNU Go 3.8](https://www.gnu.org/software/gnugo/) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
 
 🧠 a neural network that learned by itself · ¹ Pikafish's network has its
 own licence and forbids commercial use.
 
-On Android, Obsidian and Koivisto are missing: Obsidian's code has only
-x86 paths and Koivisto's ARM path is unfinished, and their code is not
-changed here. Android x64 (emulators, Chromebooks) has the engines that
+On Android and macOS (Apple silicon), Obsidian and Koivisto are missing:
+Obsidian's code has only x86 paths and Koivisto's ARM path is unfinished,
+and their code is not changed here. Lc0, KataGo and GNU Go are built for
+Windows on Windows (MSYS2, MinGW-w64 GCC, static), the macOS engines on a
+Mac (native/build_macos.sh). Android x64 (emulators, Chromebooks) has the engines that
 build for it; the app shows only those.
 
 RubiChess is built from its latest release (20240817), the version the
@@ -180,7 +182,7 @@ button; Settings shows the folder and can turn launchers off.
 |---|---|
 | Linux | `~/.local/share/boardcraft-engines/engines/<id>/<id>` |
 | Windows | `%APPDATA%\boardcraft-engines\engines\<id>\<id>.exe` |
-| macOS | `~/Library/Application Support/boardcraft-engines/engines/<id>/<id>` (Stockfish and our own engines for now; the others build from their sources with `make`) |
+| macOS | `~/Library/Application Support/boardcraft-engines/engines/<id>/<id>` |
 | Android | run by the engine server (below) |
 
 `registry.json` next to the `engines` folder lists every installed engine
