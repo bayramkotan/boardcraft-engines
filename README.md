@@ -347,6 +347,20 @@ since 1.3 aspiration windows, deeper reductions of very late moves, and a
 depth cut short by the clock still gives its best move; since 1.4 delta
 pruning of hopeless captures in quiescence, internal iterative reduction
 without a hash move, and smaller reductions for moves with a good history.
+Since 1.4.1 a pawn's promotion carries its letter (`a7a8q` in shatranj
+and chaturanga, `a5a6m` in makruk), as UCI and Fairy-Stockfish write it.
+
+**Measured strength.** `tool/elo_anchor.py` plays the engine against
+Fairy-Stockfish 14 weakened with `UCI_Elo` (anchored to the CCRL list), at
+6 s + 0.06 s a game, random openings played with both colours; the rating
+is the maximum-likelihood fit over all levels. Fairy-Stockfish ran without
+NNUE (classical evaluation), so the scale is approximate.
+
+| Game | Elo | 95% | Games |
+|---|---|---|---|
+| Shatranj | 2518 | 2412–2626 | 80 |
+| Makruk | 2402 | 2298–2506 | 80 |
+| Chaturanga | 2443 | 2305–2582 | 36 |
 
 ### BoardCraft Classics
 

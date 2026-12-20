@@ -29,7 +29,7 @@
  */
 #include "common.h"
 
-#define NAME "BoardCraft Shatranj 1.4"
+#define NAME "BoardCraft Shatranj 1.4.1"
 
 enum { PAWN = 1, KNIGHT, ALFIL, ROOK, FERZ, KING, KHON };
 static int makruk = 0;
@@ -669,9 +669,18 @@ static void sq_name(int sq, char *out) {
   out[2] = 0;
 }
 
-static void move_str(Move m, char *out) {
+/* A pawn reaching its promotion row gets the letter UCI asks for, the
+   one Fairy-Stockfish writes: q (ferz) in shatranj and chaturanga, m (met)
+   in makruk. Without it Fairy-Stockfish and other programs refuse the
+   move. */
+static void move_str(const Pos *p, Move m, char *out) {
   sq_name(FROM(m), out);
   sq_name(TO(m), out + 2);
+  int pc = p->b[FROM(m)];
+  if (abs(pc) == PAWN && R(TO(m)) == promotion_row(pc > 0 ? 0 : 1)) {
+    out[4] = makruk ? 'm' : 'q';
+    out[5] = 0;
+  }
 }
 
 static Move parse_move(Pos *p, const char *t) {
@@ -694,7 +703,7 @@ static void print_info(int depth, int k, int score, Move *line, int len) {
   Undo u;
   for (int i = 0; i < len && o < 4000; i++) {
     char s[8];
-    if (!parse_move(&q, (move_str(line[i], s), s))) break;
+    if (!parse_move(&q, (move_str(&q, line[i], s), s))) break;
     o += snprintf(text + o, sizeof text - o, " %s", s);
     make(&q, line[i], &u);
   }
@@ -801,7 +810,7 @@ static void *search_main(void *arg) {
     nanosleep(&t, NULL);
   }
   char s[8];
-  move_str(best, s);
+  move_str(&root, best, s);
   say("bestmove %s", s);
   return NULL;
 }
@@ -984,7 +993,7 @@ int main(void) {
       int o = 0;
       for (int i = 0; i < n; i++) {
         char s[8];
-        move_str(m[i], s);
+        move_str(&q, m[i], s);
         o += snprintf(buf + o, sizeof buf - o, " %s", s);
       }
       buf[o] = 0;
