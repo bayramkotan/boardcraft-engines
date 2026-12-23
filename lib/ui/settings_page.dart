@@ -44,11 +44,7 @@ class SettingsPage extends StatelessWidget {
                     s.navSettings,
                     padding: const EdgeInsets.fromLTRB(0, 22, 0, 14),
                   ),
-                  SectionTitle(
-                    s.appearance,
-                    icon: Icons.palette_outlined,
-                    top: 4,
-                  ),
+                  SectionTitle(s.appearance, top: 4),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -188,7 +184,7 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SectionTitle(s.behaviour, icon: Icons.tune_rounded),
+                  SectionTitle(s.behaviour),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -221,7 +217,7 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SectionTitle(s.engineDefaults, icon: Icons.memory_rounded),
+                  SectionTitle(s.engineDefaults),
                   Panel(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     child: Column(
@@ -278,10 +274,7 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ),
                   if (EngineStore.launchersSupported) ...[
-                    SectionTitle(
-                      s.launchersTitle,
-                      icon: Icons.ios_share_rounded,
-                    ),
+                    SectionTitle(s.launchersTitle),
                     Panel(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -327,7 +320,7 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                   ],
-                  SectionTitle(s.consoleLabel, icon: Icons.terminal_rounded),
+                  SectionTitle(s.consoleLabel),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -370,7 +363,7 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ),
                   if (EngineHost.supported) ...[
-                    SectionTitle(s.engineServer, icon: Icons.dns_outlined),
+                    SectionTitle(s.engineServer),
                     Panel(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -455,7 +448,7 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                   ],
-                  SectionTitle(s.ownEngines, icon: Icons.add_box_outlined),
+                  SectionTitle(s.ownEngines),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -513,7 +506,7 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SectionTitle(s.storage, icon: Icons.folder_outlined),
+                  SectionTitle(s.storage),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -569,7 +562,7 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SectionTitle(s.catalogue, icon: Icons.inventory_2_outlined),
+                  SectionTitle(s.catalogue),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -630,7 +623,7 @@ class SettingsPage extends StatelessWidget {
                       },
                     ),
                   ),
-                  SectionTitle(s.about, icon: Icons.info_outline_rounded),
+                  SectionTitle(s.about),
                   Panel(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,

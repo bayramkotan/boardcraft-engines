@@ -1,14 +1,16 @@
-// The catalogue: the engine server (Android) or the registry (desktop),
-// updates waiting, search and filters, and a card per engine. A card
-// installs, updates and tests in place; tapping it opens the engine's own
-// page.
+// The engines: a shelf with the boards they play on, and under it the
+// engines of the board you pick, the installed ones first. A row installs,
+// updates and tests in place; tapping it opens the engine's own page, which
+// stands beside the list on wide screens.
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 
 import '../catalog.dart';
 import '../host.dart';
 import '../prefs.dart';
 import 'assistant_page.dart';
+import 'boards.dart';
 import 'engine_page.dart';
 import 'model.dart';
 import 'palette.dart';
@@ -27,201 +29,268 @@ class EnginesPage extends StatefulWidget {
 class _EnginesPageState extends State<EnginesPage> {
   EnginesModel get m => widget.model;
   S get s => S.instance;
+
+  /// 'all', 'ai' or a game.
   String _filter = 'all';
   String _query = '';
-  bool _installedOnly = false;
 
-  void _open(EngineEntry e) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => EnginePage(model: m, entry: e),
-      ),
-    );
+  /// The engine beside the list on wide screens.
+  String? _picked;
+
+  void _open(EngineEntry e, bool beside) {
+    if (beside) {
+      setState(() => _picked = e.id);
+    } else {
+      openPage(context, (_) => EnginePage(model: m, entry: e));
+    }
   }
+
+  /// The engines of [filter], as the settings and the search allow.
+  List<EngineEntry> _engines(String filter, [String q = '']) => [
+    for (final e in m.engines)
+      if ((Prefs.instance.showClosed ||
+              e.kind != 'free' ||
+              m.store.installed(e) != null) &&
+          (filter == 'all' ||
+              (filter == 'ai' ? e.ai : e.games.containsKey(filter))) &&
+          (q.isEmpty ||
+              '${e.name} ${e.author} ${e.id}'.toLowerCase().contains(q)))
+        e,
+  ];
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    final catalog = m.catalog;
-    if (catalog == null) {
+    if (m.catalog == null) {
       return Center(child: CircularProgressIndicator(color: p.accent));
     }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final beside = box.maxWidth >= 900;
+        final shown = _engines(_filter, _query.trim().toLowerCase());
+        final list = _list(shown, beside);
+        if (!beside) return list;
+        final picked =
+            shown.where((e) => e.id == _picked).firstOrNull ??
+            shown.where((e) => m.store.installed(e) != null).firstOrNull ??
+            shown.firstOrNull;
+        return Row(
+          children: [
+            SizedBox(width: (box.maxWidth * 0.38).clamp(400, 480), child: list),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 14, 14, 14),
+                child: Material(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(24),
+                  clipBehavior: Clip.antiAlias,
+                  child: picked == null
+                      ? Center(
+                          child: Text(
+                            s.pickEngine,
+                            style: TextStyle(color: p.muted),
+                          ),
+                        )
+                      : EngineView(
+                          key: ValueKey(picked.id),
+                          model: m,
+                          entry: picked,
+                          game: picked.games.containsKey(_filter)
+                              ? _filter
+                              : null,
+                          inset: true,
+                        ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _list(List<EngineEntry> shown, bool beside) {
+    final p = Palette.of(context);
     final store = m.store;
     final all = m.engines;
     final games = <String>{for (final e in all) ...e.games.keys}.toList();
-    final q = _query.toLowerCase();
-    final shown = [
-      for (final e in all)
-        if ((!_installedOnly || store.installed(e) != null) &&
-            // Closed-source engines can be hidden in the settings (an
-            // installed one always shows).
-            (Prefs.instance.showClosed ||
-                e.kind != 'free' ||
-                store.installed(e) != null) &&
-            (_filter == 'all' ||
-                (_filter == 'ai' ? e.ai : e.games.containsKey(_filter))) &&
-            (q.isEmpty ||
-                '${e.name} ${e.author} ${e.id}'.toLowerCase().contains(q)))
-          e,
+    final here = [
+      for (final e in shown)
+        if (store.installed(e) != null) e,
     ];
-    final installedCount = m.installedEngines.length;
-    final updates = store.updatable(catalog);
+    final rest = [
+      for (final e in shown)
+        if (store.installed(e) == null) e,
+    ];
+    final updates = store.updatable(m.catalog!);
+    final pad = beside ? 24.0 : 20.0;
+    final picked = beside
+        ? (shown.any((e) => e.id == _picked)
+              ? _picked
+              : (here.firstOrNull ?? shown.firstOrNull)?.id)
+        : null;
+
+    Widget group(String title, List<EngineEntry> list) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(pad, 22, pad, 6),
+          child: Text(title, style: titleStyle(14, p.text)),
+        ),
+        for (final e in list)
+          EngineRow(
+            model: m,
+            entry: e,
+            picked: e.id == picked,
+            inset: pad - 12,
+            onOpen: () => _open(e, beside),
+          ),
+      ],
+    );
+
     return SafeArea(
       bottom: false,
       child: RefreshIndicator(
         color: p.accent,
         onRefresh: m.refresh,
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: PageWidth(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _Header(
-                        count:
-                            '${s.engineCount(all.length, installedCount)}'
-                            '${installedCount > 0 ? ' · ${formatBytes(store.usedBytes(catalog))}' : ''}',
-                        refreshing: m.refreshing,
-                        onRefresh: m.refresh,
-                      ),
-                      const SizedBox(height: 18),
-                      if (EngineHost.supported)
-                        _ServerCard(model: m)
-                      else
-                        _RegistryCard(path: store.registryFile.path),
-                      if (updates.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        _UpdatesBanner(
-                          count: updates.length,
-                          busy: m.busy.isNotEmpty,
-                          onUpdate: m.updateAll,
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _QuickCard(
-                              icon: Icons.assistant_rounded,
-                              title: s.assistant,
-                              sub: s.assistantSub,
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => AssistantPage(model: m),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 28),
+          children: [
+            PageWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(pad, 20, 8, 0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(s.appTitle, style: titleStyle(19, p.text)),
+                              const SizedBox(height: 5),
+                              Text(
+                                s.engineCount(
+                                  all.length,
+                                  m.installedEngines.length,
                                 ),
+                                style: TextStyle(color: p.muted, fontSize: 14),
                               ),
+                            ],
+                          ),
+                        ),
+                        if (!EngineHost.supported)
+                          IconButton(
+                            tooltip: s.openFolder,
+                            onPressed: () =>
+                                EnginesModel.openFolder(store.root.path),
+                            icon: Icon(
+                              Icons.folder_open_rounded,
+                              color: p.muted,
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _QuickCard(
-                              icon: Icons.leaderboard_rounded,
-                              title: s.compareEngines,
-                              sub: s.compareSub,
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => RatingsPage(model: m),
-                                ),
-                              ),
+                        IconButton(
+                          tooltip: s.refresh,
+                          onPressed: m.refreshing ? null : m.refresh,
+                          icon: m.refreshing
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: p.accent,
+                                  ),
+                                )
+                              : Icon(Icons.sync_rounded, color: p.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (EngineHost.supported)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(pad, 16, pad, 0),
+                      child: _ServerStrip(model: m),
+                    ),
+                  if (updates.isNotEmpty)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                      child: _UpdatesStrip(
+                        count: updates.length,
+                        busy: m.busy.isNotEmpty,
+                        onUpdate: m.updateAll,
+                      ),
+                    ),
+                  const SizedBox(height: 18),
+                  _Shelf(
+                    games: games,
+                    ai: all.any((e) => e.ai),
+                    selected: _filter,
+                    pad: pad,
+                    onSelect: (g) =>
+                        setState(() => _filter = g == _filter ? 'all' : g),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(pad, 14, pad, 0),
+                    child: TextField(
+                      onChanged: (v) => setState(() => _query = v),
+                      style: TextStyle(color: p.text),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: s.search,
+                        prefixIcon: Icon(Icons.search_rounded, color: p.muted),
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (shown.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(40),
+                      child: Text(
+                        s.nothingFound,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: p.muted),
+                      ),
+                    ),
+                  if (here.isNotEmpty) group(s.installed, here),
+                  if (rest.isNotEmpty) group(s.canInstall, rest),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(pad, 24, pad, 0),
+                    child: Panel(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          LinkRow(
+                            icon: Icons.ios_share_rounded,
+                            title: s.useAnEngine,
+                            sub: s.assistantSub,
+                            onTap: () => openPage(
+                              context,
+                              (_) => AssistantPage(model: m),
                             ),
+                          ),
+                          Divider(height: 1, indent: 54, color: p.border),
+                          LinkRow(
+                            icon: Icons.leaderboard_rounded,
+                            title: s.compareEngines,
+                            sub: s.compareSub,
+                            onTap: () =>
+                                openPage(context, (_) => RatingsPage(model: m)),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 18),
-                      TextField(
-                        onChanged: (v) => setState(() => _query = v),
-                        style: TextStyle(color: p.text),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          hintText: s.search,
-                          prefixIcon: Icon(Icons.search, color: p.muted),
-                          filled: true,
-                          fillColor: p.surface,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: p.border),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: p.border),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _FilterChip(
-                              label: s.installed,
-                              icon: Icons.check_circle_outline_rounded,
-                              selected: _installedOnly,
-                              onTap: () => setState(
-                                () => _installedOnly = !_installedOnly,
-                              ),
-                            ),
-                            Container(
-                              width: 1,
-                              height: 22,
-                              margin: const EdgeInsets.symmetric(horizontal: 8),
-                              color: p.border,
-                            ),
-                            for (final g in [
-                              'all',
-                              if (all.any((e) => e.ai)) 'ai',
-                              ...games,
-                            ])
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: _FilterChip(
-                                  label: g == 'all'
-                                      ? s.all
-                                      : g == 'ai'
-                                      ? s.ai
-                                      : s.game(g),
-                                  selected: _filter == g,
-                                  onTap: () => setState(() => _filter = g),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (shown.isEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(40),
-                  child: Text(
-                    s.nothingFound,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: p.muted),
-                  ),
-                ),
-              ),
-            SliverList.builder(
-              itemCount: shown.length,
-              itemBuilder: (context, i) {
-                final e = shown[i];
-                return PageWidth(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
-                    child: EngineCard(
-                      model: m,
-                      entry: e,
-                      onOpen: () => _open(e),
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 28)),
           ],
         ),
       ),
@@ -229,78 +298,242 @@ class _EnginesPageState extends State<EnginesPage> {
   }
 }
 
-class _Header extends StatelessWidget {
-  final String count;
-  final bool refreshing;
-  final VoidCallback onRefresh;
-
-  const _Header({
-    required this.count,
-    required this.refreshing,
-    required this.onRefresh,
+/// The boards, side by side: tap one for its engines.
+class _Shelf extends StatefulWidget {
+  const _Shelf({
+    required this.games,
+    required this.ai,
+    required this.selected,
+    required this.pad,
+    required this.onSelect,
   });
 
+  final List<String> games;
+  final bool ai;
+  final String selected;
+  final double pad;
+  final ValueChanged<String> onSelect;
+
   @override
-  Widget build(BuildContext context) {
-    final p = Palette.of(context);
-    final s = S.instance;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: Image.asset('assets/icon.png', width: 50, height: 50),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                s.appTitle,
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
+  State<_Shelf> createState() => _ShelfState();
+}
+
+class _ShelfState extends State<_Shelf> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _by(double d) => _scroll.animateTo(
+    (_scroll.offset + d).clamp(0, _scroll.position.maxScrollExtent),
+    duration: const Duration(milliseconds: 260),
+    curve: Curves.easeOutCubic,
+  );
+
+  /// An arrow at the end that has more boards (for a mouse).
+  Widget _arrow(bool right) => ListenableBuilder(
+    listenable: _scroll,
+    builder: (context, _) {
+      final p = Palette.of(context);
+      final more =
+          _scroll.hasClients &&
+          _scroll.position.hasContentDimensions &&
+          (right
+              ? _scroll.offset < _scroll.position.maxScrollExtent - 4
+              : _scroll.offset > 4);
+      if (!more) return const SizedBox();
+      return Align(
+        alignment: right ? Alignment.topRight : Alignment.topLeft,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 27, 4, 0),
+          child: Material(
+            color: p.raised,
+            elevation: 3,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => _by(right ? 280 : -280),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Icon(
+                  right
+                      ? Icons.chevron_right_rounded
+                      : Icons.chevron_left_rounded,
+                  size: 24,
                   color: p.text,
                 ),
               ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // The arrows need the first layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.instance;
+    final text = MediaQuery.textScalerOf(context).scale(12.5);
+    return SizedBox(
+      height: 98 + text * 2.9,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context).copyWith(
+              scrollbars: false,
+              dragDevices: {
+                PointerDeviceKind.touch,
+                PointerDeviceKind.mouse,
+                PointerDeviceKind.stylus,
+                PointerDeviceKind.trackpad,
+              },
+            ),
+            child: ListView(
+              controller: _scroll,
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: widget.pad - 6),
+              children: [
+                _tile(context, 'all', s.all),
+                for (final g in widget.games) _tile(context, g, s.game(g)),
+                if (widget.ai) _tile(context, 'ai', s.ai),
+              ],
+            ),
+          ),
+          if (!EngineHost.supported) ...[_arrow(false), _arrow(true)],
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(BuildContext context, String id, String label) {
+    final p = Palette.of(context);
+    final on = id == widget.selected;
+    const size = 82.0;
+    final Widget board = switch (id) {
+      'all' => ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: GridView.count(
+            padding: EdgeInsets.zero,
+            crossAxisCount: 2,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final g in const ['shogi', 'morris', 'fanorona', 'chess'])
+                GameBoard(g, size: size / 2, square: true, radius: 0),
+            ],
+          ),
+        ),
+      ),
+      'ai' => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: p.raised,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: CustomPaint(painter: _NetPainter(p.muted, p.accent)),
+      ),
+      _ => GameBoard(id, size: size, square: true, radius: 14),
+    };
+    return Semantics(
+      button: true,
+      selected: on,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(19),
+        onTap: () => widget.onSelect(id),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(
+                    color: on ? p.accent : Colors.transparent,
+                    width: 2.5,
+                  ),
+                ),
+                child: board,
+              ),
               const SizedBox(height: 3),
-              Text(s.subtitle, style: TextStyle(color: p.muted, height: 1.35)),
-              const SizedBox(height: 6),
-              Text(
-                count,
-                style: TextStyle(
-                  color: p.accent,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12.5,
-                  letterSpacing: 0.3,
+              SizedBox(
+                width: size + 6,
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.2,
+                    fontWeight: on ? FontWeight.w700 : FontWeight.w400,
+                    color: on ? p.text : p.muted,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        IconButton(
-          tooltip: s.refresh,
-          onPressed: refreshing ? null : onRefresh,
-          icon: refreshing
-              ? SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: p.accent,
-                  ),
-                )
-              : Icon(Icons.sync_rounded, color: p.muted),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _ServerCard extends StatelessWidget {
-  const _ServerCard({required this.model});
+/// A small network: the engines that taught themselves.
+class _NetPainter extends CustomPainter {
+  _NetPainter(this.line, this.dot);
+
+  final Color line, dot;
+
+  @override
+  bool shouldRepaint(_NetPainter o) => o.line != line || o.dot != dot;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const layers = [3, 4, 2];
+    final w = size.width;
+    Offset at(int l, int i) => Offset(
+      w * (0.2 + 0.3 * l),
+      w * (0.5 + 0.2 * (i - (layers[l] - 1) / 2)),
+    );
+    final stroke = Paint()
+      ..color = line.withAlpha(110)
+      ..strokeWidth = 1;
+    for (var l = 0; l < 2; l++) {
+      for (var i = 0; i < layers[l]; i++) {
+        for (var j = 0; j < layers[l + 1]; j++) {
+          canvas.drawLine(at(l, i), at(l + 1, j), stroke);
+        }
+      }
+    }
+    for (var l = 0; l < 3; l++) {
+      for (var i = 0; i < layers[l]; i++) {
+        canvas.drawCircle(at(l, i), w * 0.062, Paint()..color = dot);
+      }
+    }
+  }
+}
+
+/// The engine server (Android): a lamp, its state and a switch.
+class _ServerStrip extends StatelessWidget {
+  const _ServerStrip({required this.model});
 
   final EnginesModel model;
 
@@ -309,101 +542,43 @@ class _ServerCard extends StatelessWidget {
     final p = Palette.of(context);
     final s = S.instance;
     final on = model.hostOn;
-    final colour = on ? p.good : p.muted;
     return Panel(
-      highlight: on ? p.good : null,
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      onTap: () => model.setHost(!on),
+      padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
       child: Row(
         children: [
-          Pulse(colour: colour, active: on),
-          const SizedBox(width: 14),
+          Pulse(colour: on ? p.good : p.muted, active: on),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   on ? s.serverOn : s.serverOff,
-                  style: TextStyle(fontWeight: FontWeight.w700, color: p.text),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: p.text),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  '${s.serverHint} 127.0.0.1:$hostPort',
-                  style: TextStyle(fontSize: 12.5, color: p.muted),
-                ),
+                if (!on)
+                  Text(
+                    s.serverHint,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      color: p.muted,
+                    ),
+                  ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          on
-              ? OutlinedButton.icon(
-                  onPressed: () => model.setHost(false),
-                  icon: const Icon(Icons.stop_rounded, size: 18),
-                  label: Text(s.stop),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: p.bad,
-                    side: BorderSide(color: p.bad.withAlpha(140)),
-                  ),
-                )
-              : FilledButton.icon(
-                  onPressed: () => model.setHost(true),
-                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                  label: Text(s.start),
-                  style: FilledButton.styleFrom(backgroundColor: p.good),
-                ),
+          Switch(value: on, onChanged: model.setHost),
         ],
       ),
     );
   }
 }
 
-class _RegistryCard extends StatelessWidget {
-  const _RegistryCard({required this.path});
-
-  final String path;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Palette.of(context);
-    final s = S.instance;
-    return Panel(
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-      child: Row(
-        children: [
-          Icon(Icons.hub_rounded, color: p.accent),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  s.desktopHint,
-                  style: TextStyle(fontSize: 12.5, color: p.muted),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  path,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: monoStyle.copyWith(color: p.text, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: s.openFolder,
-            onPressed: () => EnginesModel.openFolder(
-              path.substring(0, path.lastIndexOf(RegExp(r'[\\/]'))),
-            ),
-            icon: Icon(Icons.folder_open_rounded, color: p.muted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _UpdatesBanner extends StatelessWidget {
-  const _UpdatesBanner({
+class _UpdatesStrip extends StatelessWidget {
+  const _UpdatesStrip({
     required this.count,
     required this.busy,
     required this.onUpdate,
@@ -419,17 +594,16 @@ class _UpdatesBanner extends StatelessWidget {
     final s = S.instance;
     return Panel(
       highlight: p.accent,
-      padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+      padding: const EdgeInsets.fromLTRB(16, 9, 9, 9),
       child: Row(
         children: [
-          Icon(Icons.new_releases_rounded, color: p.accent),
-          const SizedBox(width: 12),
           Expanded(
             child: Text(
               s.updatesWaiting(count),
-              style: TextStyle(fontWeight: FontWeight.w700, color: p.text),
+              style: TextStyle(fontWeight: FontWeight.w600, color: p.text),
             ),
           ),
+          const SizedBox(width: 10),
           FilledButton(
             onPressed: busy ? null : onUpdate,
             child: Text(s.updateAll),
@@ -440,67 +614,22 @@ class _UpdatesBanner extends StatelessWidget {
   }
 }
 
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Palette.of(context);
-    return Material(
-      color: selected ? p.accent : p.surface,
-      shape: StadiumBorder(
-        side: BorderSide(color: selected ? p.accent : p.border),
-      ),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 16, color: selected ? p.onAccent : p.muted),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                  color: selected ? p.onAccent : p.text,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// One engine in the list.
-class EngineCard extends StatelessWidget {
-  const EngineCard({
+class EngineRow extends StatelessWidget {
+  const EngineRow({
     super.key,
     required this.model,
     required this.entry,
     required this.onOpen,
+    this.picked = false,
+    this.inset = 8,
   });
 
   final EnginesModel model;
   final EngineEntry entry;
   final VoidCallback onOpen;
+  final bool picked;
+  final double inset;
 
   @override
   Widget build(BuildContext context) {
@@ -509,23 +638,30 @@ class EngineCard extends StatelessWidget {
     final store = model.store;
     final inst = store.installed(entry);
     final busy = model.busy.containsKey(entry.id);
-    final progress = model.busy[entry.id];
     final updatable = store.updateAvailable(entry);
     final note = model.notes[entry.id];
-    final working = model.working.contains(entry.id);
-    return Panel(
-      padding: EdgeInsets.zero,
-      highlight: inst != null ? p.accent : null,
-      onTap: onOpen,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 10, 12),
+    final can = model.supported(entry);
+    final (String line, Color colour) = note != null
+        ? (note.$1, note.$2 ? p.good : p.bad)
+        : !can && inst == null
+        ? (s.notForDevice, p.muted)
+        : (entry.isCustom ? s.ownEngine : entry.about(s.tr), p.muted);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: inset),
+      child: Material(
+        color: picked ? p.raised : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                EngineMonogram(entry),
+                Opacity(
+                  opacity: can || inst != null ? 1 : 0.45,
+                  child: EngineMonogram(entry, size: 44),
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -533,146 +669,147 @@ class EngineCard extends StatelessWidget {
                     children: [
                       Text(
                         entry.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
                           color: p.text,
                         ),
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        entry.isCustom ? s.ownEngine : entry.author,
-                        maxLines: 1,
+                        line,
+                        maxLines: note != null ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12.5, color: p.muted),
-                      ),
-                      if (!entry.isCustom) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          entry.about(s.tr),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: p.text, height: 1.4),
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          height: 1.35,
+                          color: colour,
                         ),
-                      ],
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          if (entry.ai)
-                            Tag(s.ai, colour: p.good, icon: Icons.auto_awesome),
-                          for (final g in entry.games.keys)
-                            Tag(s.game(g), colour: p.accent),
-                          if (!entry.isCustom)
-                            Tag(entry.license, colour: p.muted),
-                        ],
                       ),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: p.muted),
-              ],
-            ),
-          ),
-          if (busy || working)
-            LinearProgressIndicator(
-              value: busy ? progress : null,
-              minHeight: 3,
-              color: p.accent,
-              backgroundColor: p.border,
-            )
-          else
-            Divider(height: 1, color: p.border),
-          Container(
-            color: p.raised,
-            padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
-            child: Row(
-              children: [
-                if (inst != null)
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Icon(
-                          updatable
-                              ? Icons.new_releases_rounded
-                              : Icons.check_circle_rounded,
-                          size: 16,
-                          color: updatable ? p.accent : p.good,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            updatable
-                                ? s.updateReady
-                                : '${s.installed} · ${formatBytes(inst.bytes)}',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: updatable ? p.accent : p.good,
+                const SizedBox(width: 10),
+                if (busy)
+                  _Progress(
+                    value: model.busy[entry.id],
+                    onCancel: () => model.cancel(entry),
+                  )
+                else if (inst == null && can)
+                  _RowButton(
+                    label: s.install,
+                    onTap: () => model.install(entry),
+                  )
+                else if (updatable)
+                  _RowButton(
+                    label: s.update,
+                    strong: true,
+                    onTap: () => model.install(entry),
+                  )
+                else if (inst != null)
+                  model.working.contains(entry.id)
+                      ? SizedBox(
+                          width: 48,
+                          child: Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.4,
+                                color: p.accent,
+                              ),
                             ),
                           ),
+                        )
+                      : IconButton(
+                          tooltip: s.test,
+                          onPressed: () => model.test(entry),
+                          icon: Icon(Icons.bolt_rounded, color: p.accent),
                         ),
-                      ],
-                    ),
-                  )
-                else
-                  const Spacer(),
-                if (busy) ...[
-                  Text(
-                    progress == null
-                        ? s.downloading
-                        : '${s.downloading} ${(progress * 100).round()}%',
-                    style: TextStyle(color: p.muted, fontSize: 13),
-                  ),
-                  IconButton(
-                    tooltip: s.cancel,
-                    onPressed: () => model.cancel(entry),
-                    icon: Icon(Icons.close_rounded, color: p.bad, size: 20),
-                  ),
-                ] else if (!model.supported(entry))
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 10,
-                    ),
-                    child: Text(
-                      s.notForDevice,
-                      style: TextStyle(color: p.muted, fontSize: 13),
-                    ),
-                  )
-                else if (inst == null)
-                  FilledButton.icon(
-                    onPressed: () => model.install(entry),
-                    icon: const Icon(Icons.download_rounded, size: 18),
-                    label: Text(
-                      s.install,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  )
-                else ...[
-                  if (updatable)
-                    FilledButton.icon(
-                      onPressed: () => model.install(entry),
-                      icon: const Icon(
-                        Icons.system_update_alt_rounded,
-                        size: 18,
-                      ),
-                      label: Text(s.update),
-                    ),
-                  TextButton.icon(
-                    onPressed: working ? null : () => model.test(entry),
-                    icon: const Icon(Icons.bolt_rounded, size: 18),
-                    label: Text(s.test),
-                  ),
-                ],
               ],
             ),
           ),
-          if (note != null) NoteBar(note.$1, ok: note.$2),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _RowButton extends StatelessWidget {
+  const _RowButton({
+    required this.label,
+    required this.onTap,
+    this.strong = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: TextButton(
+        style: TextButton.styleFrom(
+          backgroundColor: strong ? p.accent : p.accent.withAlpha(36),
+          foregroundColor: strong ? p.onAccent : p.accent,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          minimumSize: const Size(0, 38),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(11)),
+          ),
+        ),
+        onPressed: onTap,
+        child: Text(label),
+      ),
+    );
+  }
+}
+
+/// The ring of a running download; tapping it stops the download.
+class _Progress extends StatelessWidget {
+  const _Progress({required this.value, required this.onCancel});
+
+  final double? value;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final v = value;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (v != null)
+          Text(
+            '${(v * 100).round()}%',
+            style: TextStyle(fontWeight: FontWeight.w600, color: p.text),
+          ),
+        IconButton(
+          tooltip: S.instance.cancel,
+          onPressed: onCancel,
+          icon: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: 32,
+                height: 32,
+                child: CircularProgressIndicator(
+                  value: v,
+                  strokeWidth: 3,
+                  color: p.accent,
+                  backgroundColor: p.raised,
+                ),
+              ),
+              Icon(Icons.close_rounded, size: 17, color: p.text),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -688,78 +825,21 @@ class NoteBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final c = ok ? p.good : p.bad;
-    return Container(
-      color: c.withAlpha(26),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Row(
-        children: [
-          Icon(
-            ok ? Icons.check_circle_rounded : Icons.error_rounded,
-            size: 16,
-            color: c,
+    return Row(
+      children: [
+        Icon(
+          ok ? Icons.check_circle_rounded : Icons.error_rounded,
+          size: 18,
+          color: c,
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontWeight: FontWeight.w600, color: c),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(text, style: TextStyle(fontSize: 12.5, color: c)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A wide button with an icon, a title and one line under it.
-class _QuickCard extends StatelessWidget {
-  const _QuickCard({
-    required this.icon,
-    required this.title,
-    required this.sub,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title, sub;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Palette.of(context);
-    return Panel(
-      onTap: onTap,
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: p.accent.withAlpha(40),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(icon, color: p.accent, size: 21),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.w800, color: p.text),
-                ),
-                Text(
-                  sub,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5, color: p.muted, height: 1.3),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

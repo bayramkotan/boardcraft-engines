@@ -2,7 +2,7 @@ name: boardcraft_engines
 description: "BoardCraft Engines - downloads, tests and runs chess, shogi, xiangqi, go, shatranj and mancala engines for BoardCraft and other programs, with engine options, a console and lessons."
 publish_to: 'none'
 
-version: 0.1.17+27
+version: 0.1.18+28
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -22,3 +22,23 @@ flutter:
   assets:
     - catalog.json
     - assets/icon.png
+    - assets/fonts/OFL.txt
+  # Unbounded for titles, Onest for text (SIL Open Font License 1.1),
+  # BoardPieces: the characters on shogi, xiangqi and janggi pieces, cut
+  # out of Noto Serif SC (OFL 1.1).
+  fonts:
+    - family: Unbounded
+      fonts:
+        - asset: assets/fonts/Unbounded-SemiBold.ttf
+          weight: 600
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/Onest-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Onest-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Onest-Bold.ttf
+          weight: 700
+    - family: BoardPieces
+      fonts:
+        - asset: assets/fonts/BoardPieces.ttf

@@ -97,6 +97,19 @@ class S {
   String get updateReady => _t('Update available', 'Güncelleme var');
   String get test => _t('Test', 'Dene');
   String get installed => _t('Installed', 'Kurulu');
+  String get canInstall => _t('Ready to install', 'Kurulmayı bekleyenler');
+  String get openConsole => _t('Open in the console', 'Konsolda aç');
+  String get strength => _t('Strength', 'Güç');
+  String get licenceLabel => _t('Licence', 'Lisans');
+  String get sizeLabel => _t('Size', 'Boyut');
+  String get useAnEngine =>
+      _t('Use an engine elsewhere', 'Motoru başka yerde kullan');
+  String get pickEngine => _t(
+    'Choose an engine to see its page.',
+    'Sayfasını görmek için bir motor seçin.',
+  );
+  String sinceFirst(int d) =>
+      _t('+$d Elo since the first version', 'ilk sürümden beri +$d Elo');
   String get notForDevice =>
       _t('No build for this device', 'Bu cihaz için sürümü yok');
   String get downloading => _t('Downloading', 'İndiriliyor');
@@ -134,7 +147,7 @@ class S {
   String get homepage => _t('Website', 'Web sitesi');
   String get refresh => _t('Refresh the catalogue', 'Kataloğu yenile');
   String engineCount(int n, int inst) =>
-      _t('$n engines · $inst installed', '$n motor · $inst kurulu');
+      _t('$inst of $n engines installed', '$n motordan $inst tanesi kurulu');
   String get openSource => _t('Open source', 'Açık kaynak');
   String get freeware => _t('Free, closed source', 'Ücretsiz, kapalı kaynak');
   String get confirmRemove =>
@@ -333,10 +346,10 @@ class S {
   );
   String get analyse => _t('Analyse', 'Analiz');
   String get askMove => _t('Ask a move', 'Hamle iste');
-  String get depthLabel => _t('DEPTH', 'DERİNLİK');
-  String get speedLabel => _t('SPEED', 'HIZ');
-  String get nodesLabel => _t('NODES', 'DÜĞÜM');
-  String get timeLabel => _t('TIME', 'SÜRE');
+  String get depthLabel => _t('Depth', 'Derinlik');
+  String get speedLabel => _t('Speed', 'Hız');
+  String get nodesLabel => _t('Nodes', 'Düğüm');
+  String get timeLabel => _t('Time', 'Süre');
   String bestMove(String m) => _t('Best move: $m', 'En iyi hamle: $m');
 
   // Guides for other apps
@@ -427,8 +440,8 @@ class S {
     'Type the commands of the lessons yourself',
     'Derslerdeki komutları kendiniz yazın',
   );
-  String get startHere => _t('START HERE', 'BURADAN BAŞLAYIN');
-  String get continueLearning => _t('NEXT LESSON', 'SIRADAKİ DERS');
+  String get startHere => _t('Start here', 'Buradan başlayın');
+  String get continueLearning => _t('Next lesson', 'Sıradaki ders');
   String lessonsDone(int done, int all) =>
       _t('$done of $all lessons read', '$all dersten $done tanesi okundu');
   String minutes(int n) => _t('$n min', '$n dk');

@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "bce-portable"
-version = "0.1.17"
+version = "0.1.18"
 dependencies = [
  "embed-resource",
  "zip",

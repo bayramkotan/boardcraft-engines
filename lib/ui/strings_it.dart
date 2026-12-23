@@ -7,7 +7,8 @@ class SIt extends S {
   const SIt() : super('it');
 
   @override
-  String get subtitle => 'Motori per BoardCraft. Installane uno e BoardCraft lo trova da solo.';
+  String get subtitle =>
+      'Motori per BoardCraft. Installane uno e BoardCraft lo trova da solo.';
 
   @override
   String get all => 'Tutti';
@@ -15,7 +16,7 @@ class SIt extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => 'Scacchi',
-    'chessvariants' => 'Varianti degli scacchi',
+    'chessvariants' => _t('Chess variants', 'Satranç varyantları'),
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',
@@ -54,8 +55,31 @@ class SIt extends S {
   String get installed => 'Installato';
 
   @override
-  String get notForDevice =>
-      'Nessuna versione per questo dispositivo';
+  String get canInstall => 'Pronti da installare';
+
+  @override
+  String get openConsole => 'Apri nella console';
+
+  @override
+  String get strength => 'Forza';
+
+  @override
+  String get licenceLabel => 'Licenza';
+
+  @override
+  String get sizeLabel => 'Dimensione';
+
+  @override
+  String get useAnEngine => 'Usa un motore altrove';
+
+  @override
+  String get pickEngine => 'Scegli un motore per vedere la sua pagina.';
+
+  @override
+  String sinceFirst(int d) => '+$d Elo dalla prima versione';
+
+  @override
+  String get notForDevice => 'Nessuna versione per questo dispositivo';
 
   @override
   String get downloading => 'Download in corso';
@@ -67,19 +91,17 @@ class SIt extends S {
   String failed(String why) => 'Non riuscito: $why';
 
   @override
-  String get serverOn =>
-      'Il server dei motori è attivo';
+  String get serverOn => 'Il server dei motori è attivo';
 
   @override
-  String get serverOff =>
-      'Il server dei motori è fermo';
+  String get serverOff => 'Il server dei motori è fermo';
 
   @override
-  String get serverAsk =>
-      'Avviare il server dei motori?';
+  String get serverAsk => 'Avviare il server dei motori?';
 
   @override
-  String get serverAskBody => 'BoardCraft ne ha bisogno per giocare con i motori installati qui. Gira in background con una notifica finché non lo fermi.';
+  String get serverAskBody =>
+      'BoardCraft ne ha bisogno per giocare con i motori installati qui. Gira in background con una notifica finché non lo fermi.';
 
   @override
   String get rememberChoice => 'Ricorda la scelta';
@@ -104,10 +126,12 @@ class SIt extends S {
   };
 
   @override
-  String get serverHint => 'BoardCraft gioca con i motori installati tramite questo server.';
+  String get serverHint =>
+      'BoardCraft gioca con i motori installati tramite questo server.';
 
   @override
-  String get desktopHint => 'BoardCraft su questo computer legge i motori installati da:';
+  String get desktopHint =>
+      'BoardCraft su questo computer legge i motori installati da:';
 
   @override
   String get source => 'Sorgente';
@@ -119,8 +143,7 @@ class SIt extends S {
   String get refresh => 'Aggiorna il catalogo';
 
   @override
-  String engineCount(int n, int inst) =>
-      '$n motori · $inst installati';
+  String engineCount(int n, int inst) => '$inst motori installati su $n';
 
   @override
   String get openSource => 'Open source';
@@ -129,8 +152,7 @@ class SIt extends S {
   String get freeware => 'Gratuito, sorgente chiuso';
 
   @override
-  String get confirmRemove =>
-      'Rimuovere questo motore?';
+  String get confirmRemove => 'Rimuovere questo motore?';
 
   @override
   String get cancel => 'Annulla';
@@ -154,16 +176,20 @@ class SIt extends S {
   String get connectHow => 'Come funziona';
 
   @override
-  String connectStep1(String f) => 'Il motore è un programma senza finestra. Un\'interfaccia lo avvia e scrive comandi $f nel suo input, uno per riga.';
+  String connectStep1(String f) =>
+      'Il motore è un programma senza finestra. Un\'interfaccia lo avvia e scrive comandi $f nel suo input, uno per riga.';
 
   @override
-  String get connectStep2 => 'Il motore risponde nel suo output: il nome, le opzioni, poi l\'analisi e la mossa scelta.';
+  String get connectStep2 =>
+      'Il motore risponde nel suo output: il nome, le opzioni, poi l\'analisi e la mossa scelta.';
 
   @override
-  String get connectStep3 => 'Prima della prima ricerca l\'interfaccia imposta le opzioni qui sotto; senza di esse il motore può giocare un altro gioco o non trovare la rete.';
+  String get connectStep3 =>
+      'Prima della prima ricerca l\'interfaccia imposta le opzioni qui sotto; senza di esse il motore può giocare un altro gioco o non trovare la rete.';
 
   @override
-  String connectStep4(String f) => 'Qualsiasi interfaccia che parla $f può usarlo: indica il programma e scegli $f.';
+  String connectStep4(String f) =>
+      'Qualsiasi interfaccia che parla $f può usarlo: indica il programma e scegli $f.';
 
   @override
   String get connectStart => 'Avviarlo';
@@ -175,45 +201,51 @@ class SIt extends S {
   String get connectCommand => 'Riga di comando (provala in un terminale)';
 
   @override
-  String get connectArgs => 'Questi argomenti fanno parte del comando: inseriscili anche nel campo "argomenti" dell\'interfaccia.';
+  String get connectArgs =>
+      'Questi argomenti fanno parte del comando: inseriscili anche nel campo "argomenti" dell\'interfaccia.';
 
   @override
-  String get connectInstallFirst => 'Installa prima il motore; il programma compare in questo percorso.';
+  String get connectInstallFirst =>
+      'Installa prima il motore; il programma compare in questo percorso.';
 
   @override
   String get connectOptions => 'Opzioni da impostare';
 
   @override
-  String get connectAndroid => 'Android permette solo a questa app di eseguire i programmi che ha scaricato, perciò li esegue il suo server dei motori: collegati a 127.0.0.1:$hostPort su questo dispositivo e invia "run <id>"; dopo "ok" la connessione è il motore.';
+  String get connectAndroid =>
+      'Android permette solo a questa app di eseguire i programmi che ha scaricato, perciò li esegue il suo server dei motori: collegati a 127.0.0.1:$hostPort su questo dispositivo e invia "run <id>"; dopo "ok" la connessione è il motore.';
 
   @override
-  String get connectAndroidShell =>
-      'in Termux, con il server avviato';
+  String get connectAndroidShell => 'in Termux, con il server avviato';
 
   @override
-  String get connectAndroidApps => 'Un\'interfaccia Android può fare lo stesso tramite un socket ("list" restituisce tutti i motori installati in JSON). BoardCraft fa proprio questo.';
+  String get connectAndroidApps =>
+      'Un\'interfaccia Android può fare lo stesso tramite un socket ("list" restituisce tutti i motori installati in JSON). BoardCraft fa proprio questo.';
 
   @override
-  String get connectMacos => 'Ancora nessuna versione macOS. Il motore si compila dai sorgenti con make e un compilatore C/C++:';
+  String get connectMacos =>
+      'Ancora nessuna versione macOS. Il motore si compila dai sorgenti con make e un compilatore C/C++:';
 
   @override
-  String connectSession(String f) =>
-      'Una prima sessione $f';
+  String connectSession(String f) => 'Una prima sessione $f';
 
   @override
   String get connectOtherGuis => 'In altre interfacce';
 
   @override
-  String connectGuiHow(String f) => 'Nel gestore motori dell\'interfaccia: aggiungi un motore, scegli il programma qui sopra, protocollo $f, aggiungi argomenti e opzioni se ci sono. Tocca un nome per copiarne l\'indirizzo.';
+  String connectGuiHow(String f) =>
+      'Nel gestore motori dell\'interfaccia: aggiungi un motore, scegli il programma qui sopra, protocollo $f, aggiungi argomenti e opzioni se ci sono. Tocca un nome per copiarne l\'indirizzo.';
 
   @override
-  String get connectNoGui => 'Nessun\'altra interfaccia gioca ancora a mancala con i motori. Il protocollo è testo semplice (vedi sopra): un breve script può guidarlo.';
+  String get connectNoGui =>
+      'Nessun\'altra interfaccia gioca ancora a mancala con i motori. Il protocollo è testo semplice (vedi sopra): un breve script può guidarlo.';
 
   @override
   String get connectBoardCraft => 'BoardCraft';
 
   @override
-  String get connectBoardCraftBody => 'A BoardCraft non serve nulla di tutto ciò: trova da solo i motori installati (registry.json sul computer, il server dei motori su Android) e li elenca tra i suoi motori.';
+  String get connectBoardCraftBody =>
+      'A BoardCraft non serve nulla di tutto ciò: trova da solo i motori installati (registry.json sul computer, il server dei motori su Android) e li elenca tra i suoi motori.';
 
   @override
   String get copy => 'Copia';
@@ -222,7 +254,8 @@ class SIt extends S {
   String get copied => 'Copiato';
 
   @override
-  String get checksumFailed => 'Il download è danneggiato (il checksum non corrisponde); non è stato installato.';
+  String get checksumFailed =>
+      'Il download è danneggiato (il checksum non corrisponde); non è stato installato.';
 
   @override
   String get benchTitle => 'Test di velocità';
@@ -231,8 +264,7 @@ class SIt extends S {
   String get benchRunning => 'Test di velocità in corso…';
 
   @override
-  String get benchNone =>
-      'Questo motore non ha un test di velocità.';
+  String get benchNone => 'Questo motore non ha un test di velocità.';
 
   @override
   String benchResult(int nps) {
@@ -272,19 +304,18 @@ class SIt extends S {
   String get nothingFound => 'Nessun motore corrisponde.';
 
   @override
-  String updatesWaiting(int n) => n == 1
-      ? '1 motore ha un aggiornamento'
-      : '$n motori hanno aggiornamenti';
+  String updatesWaiting(int n) =>
+      n == 1 ? '1 motore ha un aggiornamento' : '$n motori hanno aggiornamenti';
 
   @override
   String get updateAll => 'Aggiorna tutti';
 
   @override
-  String get ownEngine =>
-      'Aggiunto da questo computer';
+  String get ownEngine => 'Aggiunto da questo computer';
 
   @override
-  String get confirmRemoveOwn => 'Toglierlo dall\'elenco? Il programma resta dov\'è.';
+  String get confirmRemoveOwn =>
+      'Toglierlo dall\'elenco? Il programma resta dov\'è.';
 
   @override
   String get notInstalled => 'Non installato';
@@ -296,20 +327,16 @@ class SIt extends S {
   String get options => 'Opzioni';
 
   @override
-  String get optionsSub =>
-      'Ogni impostazione del motore';
+  String get optionsSub => 'Ogni impostazione del motore';
 
   @override
-  String optionsChanged(int n) =>
-      '$n modificate rispetto al predefinito';
+  String optionsChanged(int n) => '$n modificate rispetto al predefinito';
 
   @override
-  String get noOptionsShort =>
-      'Questo protocollo non ha opzioni';
+  String get noOptionsShort => 'Questo protocollo non ha opzioni';
 
   @override
-  String get consoleSub =>
-      'Parlagli, guardalo pensare';
+  String get consoleSub => 'Parlagli, guardalo pensare';
 
   @override
   String get otherApps => 'Altre app';
@@ -336,20 +363,18 @@ class SIt extends S {
   String get stepByStep => 'Guide passo passo';
 
   @override
-  String get optionsHint => 'Lette dal motore stesso. I valori modificati sono salvati nel registro: BoardCraft e gli altri programmi che lo leggono avviano il motore con essi. Variante e rete di ogni gioco sono impostate per te.';
+  String get optionsHint =>
+      'Lette dal motore stesso. I valori modificati sono salvati nel registro: BoardCraft e gli altri programmi che lo leggono avviano il motore con essi. Variante e rete di ogni gioco sono impostate per te.';
 
   @override
-  String get optionsSaved =>
-      'Opzioni salvate nel registro';
+  String get optionsSaved => 'Opzioni salvate nel registro';
 
   @override
-  String saveOptions(int n) => n == 0
-      ? 'Salva: torna ai predefiniti'
-      : 'Salva $n modifiche';
+  String saveOptions(int n) =>
+      n == 0 ? 'Salva: torna ai predefiniti' : 'Salva $n modifiche';
 
   @override
-  String get unsavedTitle =>
-      'Uscire senza salvare?';
+  String get unsavedTitle => 'Uscire senza salvare?';
 
   @override
   String get unsavedBody => 'Le modifiche fatte qui andranno perse.';
@@ -361,8 +386,7 @@ class SIt extends S {
   String get keepEditing => 'Continua a modificare';
 
   @override
-  String get readAgain =>
-      'Rileggi le opzioni';
+  String get readAgain => 'Rileggi le opzioni';
 
   @override
   String get resetAll => 'Tutto predefinito';
@@ -374,8 +398,7 @@ class SIt extends S {
   String get searchOptions => 'Cerca opzioni';
 
   @override
-  String get noOptions =>
-      'Questo motore non offre opzioni.';
+  String get noOptions => 'Questo motore non offre opzioni.';
 
   @override
   String get commonOptions => 'Le più usate';
@@ -417,10 +440,12 @@ class SIt extends S {
   String get startFirst => 'Avvia prima il motore';
 
   @override
-  String get consoleEmpty => 'Premi Analizza per un avvio pronto, oppure Avvia e scrivi tu i comandi. Le righe inviate sono dorate, le risposte del motore grigie.';
+  String get consoleEmpty =>
+      'Premi Analizza per un avvio pronto, oppure Avvia e scrivi tu i comandi. Le righe inviate sono dorate, le risposte del motore grigie.';
 
   @override
-  String get consoleNoEngine => 'Nessun motore installato. Installane uno nella pagina Motori e torna a parlargli.';
+  String get consoleNoEngine =>
+      'Nessun motore installato. Installane uno nella pagina Motori e torna a parlargli.';
 
   @override
   String get analyse => 'Analizza';
@@ -429,22 +454,23 @@ class SIt extends S {
   String get askMove => 'Chiedi una mossa';
 
   @override
-  String get depthLabel => 'PROFONDITÀ';
+  String get depthLabel => 'Profondità';
 
   @override
-  String get speedLabel => 'VELOCITÀ';
+  String get speedLabel => 'Velocità';
 
   @override
-  String get nodesLabel => 'NODI';
+  String get nodesLabel => 'Nodi';
 
   @override
-  String get timeLabel => 'TEMPO';
+  String get timeLabel => 'Tempo';
 
   @override
   String bestMove(String m) => 'Mossa migliore: $m';
 
   @override
-  String get appsIntro => 'Ogni motore qui funziona anche in altri programmi. Apri un\'app per i passi esatti; il programma e i suoi argomenti sono pronti da copiare.';
+  String get appsIntro =>
+      'Ogni motore qui funziona anche in altri programmi. Apri un\'app per i passi esatti; il programma e i suoi argomenti sono pronti da copiare.';
 
   @override
   String get thisEngine => 'Questo motore';
@@ -456,10 +482,12 @@ class SIt extends S {
   String get assistantTitle => 'Usare un motore in un altro programma';
 
   @override
-  String get assistantSub => 'Arena, Cute Chess, DroidFish, Sabaki… passo per passo';
+  String get assistantSub =>
+      'Arena, Cute Chess, DroidFish, Sabaki… passo per passo';
 
   @override
-  String get assistantIntro => 'Scegli il programma in cui giochi o analizzi e uno dei tuoi motori: ottieni i passi esatti per quel programma, con percorso e argomenti del motore pronti da copiare.';
+  String get assistantIntro =>
+      'Scegli il programma in cui giochi o analizzi e uno dei tuoi motori: ottieni i passi esatti per quel programma, con percorso e argomenti del motore pronti da copiare.';
 
   @override
   String get assistantWhichApp => 'Quale programma?';
@@ -468,21 +496,22 @@ class SIt extends S {
   String get assistantWhichEngine => 'Quale motore?';
 
   @override
-  String assistantDoThis(String app) =>
-      'In $app, fai così';
+  String assistantDoThis(String app) => 'In $app, fai così';
 
   @override
-  String get assistantAllApps => 'Mostra anche i programmi di altri dispositivi';
+  String get assistantAllApps =>
+      'Mostra anche i programmi di altri dispositivi';
 
   @override
-  String get assistantThisDevice =>
-      'Solo i programmi di questo dispositivo';
+  String get assistantThisDevice => 'Solo i programmi di questo dispositivo';
 
   @override
-  String assistantNoEngine(String app) => 'Nessuno dei tuoi motori installati gioca ancora in $app. Installane uno che giochi a quel gioco dalla pagina Motori.';
+  String assistantNoEngine(String app) =>
+      'Nessuno dei tuoi motori installati gioca ancora in $app. Installane uno che giochi a quel gioco dalla pagina Motori.';
 
   @override
-  String get assistantAndroidNote => 'Su Android un\'altra app non può avviare da sola un programma di questa app: tieni acceso il server dei motori (Impostazioni, Server) e collegati, oppure usa l\'importazione motori di quell\'app se c\'è.';
+  String get assistantAndroidNote =>
+      'Su Android un\'altra app non può avviare da sola un programma di questa app: tieni acceso il server dei motori (Impostazioni, Server) e collegati, oppure usa l\'importazione motori di quell\'app se c\'è.';
 
   @override
   String get compareEngines => 'Confronta i motori';
@@ -491,11 +520,11 @@ class SIt extends S {
   String get compareSub => 'Elo, differenze e punteggi attesi';
 
   @override
-  String get compareTitle =>
-      'Quanto è forte ogni motore?';
+  String get compareTitle => 'Quanto è forte ogni motore?';
 
   @override
-  String get compareIntro => 'Tocca un motore per confrontare gli altri con esso: la differenza Elo e il punteggio previsto in un match.';
+  String get compareIntro =>
+      'Tocca un motore per confrontare gli altri con esso: la differenza Elo e il punteggio previsto in un match.';
 
   @override
   String get ratingsChess => 'Scacchi (CCRL)';
@@ -504,16 +533,20 @@ class SIt extends S {
   String get ratingsOwn => 'Motori BoardCraft';
 
   @override
-  String get ratingsChessSource => 'CCRL Blitz (2 min + 1 s), versione migliore di ogni motore, 5 dicembre 2026. I motori qui possono essere altre versioni.';
+  String get ratingsChessSource =>
+      'CCRL Blitz (2 min + 1 s), versione migliore di ogni motore, 5 dicembre 2026. I motori qui possono essere altre versioni.';
 
   @override
-  String get ratingsOwnSource => 'Misurato da BoardCraft: ogni versione contro la precedente, la prima versione misurata = 1500. Non confrontabile con la lista degli scacchi.';
+  String get ratingsOwnSource =>
+      'Misurato da BoardCraft: ogni versione contro la precedente, la prima versione misurata = 1500. Non confrontabile con la lista degli scacchi.';
 
   @override
-  String get ratingsNotes => 'I punteggi sono su molti core; su un telefono ogni motore è più debole, all\'incirca nella stessa misura. Leela Chess Zero è in lista con scheda grafica e rete grande: qui gira sul processore con una rete piccola ed è molto più debole. Maia gioca come un umano del suo punteggio (1100, 1500, 1900) e non è in questa lista.';
+  String get ratingsNotes =>
+      'I punteggi sono su molti core; su un telefono ogni motore è più debole, all\'incirca nella stessa misura. Leela Chess Zero è in lista con scheda grafica e rete grande: qui gira sul processore con una rete piccola ed è molto più debole. Maia gioca come un umano del suo punteggio (1100, 1500, 1900) e non è in questa lista.';
 
   @override
-  String compareHow(String name) => 'Rispetto a $name: + più forte, − più debole; la percentuale è il punteggio atteso contro di esso.';
+  String compareHow(String name) =>
+      'Rispetto a $name: + più forte, − più debole; la percentuale è il punteggio atteso contro di esso.';
 
   @override
   String get reference => 'riferimento';
@@ -522,7 +555,8 @@ class SIt extends S {
   String get ratingGpu => '(scheda grafica)';
 
   @override
-  String get learnIntro => 'Come pensano i motori e come i programmi parlano con loro: dalla prima idea a guidarne uno da soli.';
+  String get learnIntro =>
+      'Come pensano i motori e come i programmi parlano con loro: dalla prima idea a guidarne uno da soli.';
 
   @override
   String learnLevel(int level) => switch (level) {
@@ -541,14 +575,13 @@ class SIt extends S {
   String get learnConsoleSub => 'Scrivi tu i comandi delle lezioni';
 
   @override
-  String get startHere => 'INIZIA QUI';
+  String get startHere => 'Inizia qui';
 
   @override
-  String get continueLearning => 'PROSSIMA LEZIONE';
+  String get continueLearning => 'Prossima lezione';
 
   @override
-  String lessonsDone(int done, int all) =>
-      '$done di $all lezioni lette';
+  String lessonsDone(int done, int all) => '$done di $all lezioni lette';
 
   @override
   String minutes(int n) => '$n min';
@@ -588,13 +621,15 @@ class SIt extends S {
   String get engineServer => 'Server dei motori';
 
   @override
-  String get serverIdleNote => 'Si ferma da solo dopo dieci minuti senza motori attivi; BoardCraft lo riavvia quando ne ha bisogno.';
+  String get serverIdleNote =>
+      'Si ferma da solo dopo dieci minuti senza motori attivi; BoardCraft lo riavvia quando ne ha bisogno.';
 
   @override
   String get customPort => 'Porta personalizzata';
 
   @override
-  String get customPortNote => 'Spento: la predefinita 47811. Se la cambi, imposta la stessa porta in BoardCraft (Impostazioni, Motori).';
+  String get customPortNote =>
+      'Spento: la predefinita 47811. Se la cambi, imposta la stessa porta in BoardCraft (Impostazioni, Motori).';
 
   @override
   String get portLabel => 'Porta';
@@ -609,10 +644,12 @@ class SIt extends S {
   String get ownEngines => 'I tuoi motori';
 
   @override
-  String get ownEnginesHint => 'Qualsiasi programma motore su questo computer può essere aggiunto: entra nel registro, così anche BoardCraft e la console possono usarlo.';
+  String get ownEnginesHint =>
+      'Qualsiasi programma motore su questo computer può essere aggiunto: entra nel registro, così anche BoardCraft e la console possono usarlo.';
 
   @override
-  String get ownEnginesAndroid => 'Su Android possono girare solo i motori scaricati da questa app; aggiungere i tuoi funziona su Windows, Linux e macOS.';
+  String get ownEnginesAndroid =>
+      'Su Android possono girare solo i motori scaricati da questa app; aggiungere i tuoi funziona su Windows, Linux e macOS.';
 
   @override
   String get addEngine => 'Aggiungi un motore';
@@ -624,30 +661,33 @@ class SIt extends S {
   String get protocolLabel => 'Protocollo';
 
   @override
-  String get useElsewhere =>
-      'Usa in altri programmi';
+  String get useElsewhere => 'Usa in altri programmi';
 
   @override
-  String get useElsewhereDesktop => 'Scegli il launcher qui sotto come programma del motore in qualsiasi interfaccia (Arena, Cute Chess, Sabaki, BanksiaGUI...). Il suo percorso non cambia quando il motore si aggiorna, e avvia il motore con la sua cartella e i suoi argomenti.';
+  String get useElsewhereDesktop =>
+      'Scegli il launcher qui sotto come programma del motore in qualsiasi interfaccia (Arena, Cute Chess, Sabaki, BanksiaGUI...). Il suo percorso non cambia quando il motore si aggiorna, e avvia il motore con la sua cartella e i suoi argomenti.';
 
   @override
-  String get useElsewhereAndroid => 'Le altre app raggiungono il motore tramite il server dei motori: collegati all’indirizzo qui sotto e invia il comando; da lì la connessione parla con il motore.';
+  String get useElsewhereAndroid =>
+      'Le altre app raggiungono il motore tramite il server dei motori: collegati all’indirizzo qui sotto e invia il comando; da lì la connessione parla con il motore.';
 
   @override
   String get launcher => 'Launcher';
 
   @override
-  String get noConnection => 'nessuna connessione internet (provato quattro volte)';
+  String get noConnection =>
+      'nessuna connessione internet (provato quattro volte)';
 
   @override
-  String get secureFailed => 'impossibile stabilire la connessione sicura (controlla data e ora)';
+  String get secureFailed =>
+      'impossibile stabilire la connessione sicura (controlla data e ora)';
 
   @override
-  String get fileMissing => 'il file non è ancora sul server (riprova Aggiorna più tardi)';
+  String get fileMissing =>
+      'il file non è ancora sul server (riprova Aggiorna più tardi)';
 
   @override
-  String diskProblem(String why) =>
-      'impossibile scrivere sul disco: $why';
+  String diskProblem(String why) => 'impossibile scrivere sul disco: $why';
 
   @override
   String get serverAddress => 'Indirizzo';
@@ -656,11 +696,11 @@ class SIt extends S {
   String get serverCommand => 'Comando';
 
   @override
-  String get launchersTitle =>
-      'Launcher per altri programmi';
+  String get launchersTitle => 'Launcher per altri programmi';
 
   @override
-  String get launchersBody => 'Un piccolo launcher per ogni motore installato in una cartella, con un percorso che non cambia mai.';
+  String get launchersBody =>
+      'Un piccolo launcher per ogni motore installato in una cartella, con un percorso che non cambia mai.';
 
   @override
   String get launcherFolder => 'Cartella dei launcher';
@@ -680,31 +720,31 @@ class SIt extends S {
   String get densityLabel => 'Densità';
 
   @override
-  String densityName(String id) =>
-      id == 'compact' ? 'Compatta' : 'Comoda';
+  String densityName(String id) => id == 'compact' ? 'Compatta' : 'Comoda';
 
   @override
   String get behaviour => 'Comportamento';
 
   @override
-  String get catalogAtStart =>
-      'Scarica il catalogo all’avvio';
+  String get catalogAtStart => 'Scarica il catalogo all’avvio';
 
   @override
-  String get catalogAtStartSub => 'Disattivato: si usa la copia precedente finché non premi Aggiorna.';
+  String get catalogAtStartSub =>
+      'Disattivato: si usa la copia precedente finché non premi Aggiorna.';
 
   @override
-  String get showClosed =>
-      'Mostra i motori a codice chiuso';
+  String get showClosed => 'Mostra i motori a codice chiuso';
 
   @override
-  String get showClosedSub => 'Motori gratuiti scaricati dai siti dei loro autori.';
+  String get showClosedSub =>
+      'Motori gratuiti scaricati dai siti dei loro autori.';
 
   @override
   String get engineDefaults => 'Valori predefiniti dei motori';
 
   @override
-  String get engineDefaultsSub => 'Ogni motore che ha l’opzione riceve questi valori, a meno che tu non gliene dia uno nella sua pagina delle opzioni.';
+  String get engineDefaultsSub =>
+      'Ogni motore che ha l’opzione riceve questi valori, a meno che tu non gliene dia uno nella sua pagina delle opzioni.';
 
   @override
   String get threadsLabel => 'Thread';
@@ -716,8 +756,7 @@ class SIt extends S {
   String get engineOwnDefault => 'Valore del motore';
 
   @override
-  String deviceCores(int n) =>
-      'Questo dispositivo: $n core logici';
+  String deviceCores(int n) => 'Questo dispositivo: $n core logici';
 
   @override
   String get consoleLabel => 'Console';
@@ -726,15 +765,14 @@ class SIt extends S {
   String get consoleFontLabel => 'Dimensione del testo';
 
   @override
-  String get consoleTimesLabel =>
-      'Ora prima di ogni riga';
+  String get consoleTimesLabel => 'Ora prima di ogni riga';
 
   @override
-  String get resetSettings =>
-      'Ripristina tutte le impostazioni';
+  String get resetSettings => 'Ripristina tutte le impostazioni';
 
   @override
-  String get resetSettingsSub => 'Aspetto, comportamento, valori dei motori e console tornano ai predefiniti (lingua e lezioni restano).';
+  String get resetSettingsSub =>
+      'Aspetto, comportamento, valori dei motori e console tornano ai predefiniti (lingua e lezioni restano).';
 
   @override
   String get resetDone => 'Impostazioni ripristinate';
@@ -746,8 +784,7 @@ class SIt extends S {
   String get optionalLabel => 'facoltativo';
 
   @override
-  String get noSuchFile =>
-      'Nessun file in questo percorso.';
+  String get noSuchFile => 'Nessun file in questo percorso.';
 
   @override
   String get storage => 'Archiviazione';
@@ -756,22 +793,22 @@ class SIt extends S {
   String get appFolder => 'Cartella dell\'app';
 
   @override
-  String get usedSpace =>
-      'Spazio occupato dai motori';
+  String get usedSpace => 'Spazio occupato dai motori';
 
   @override
-  String get registryNote => 'L\'elenco letto da BoardCraft; tocca per copiarne il percorso';
+  String get registryNote =>
+      'L\'elenco letto da BoardCraft; tocca per copiarne il percorso';
 
   @override
   String get catalogue => 'Catalogo';
 
   @override
-  String catalogueVersion(int v, int n) =>
-      'Versione $v · $n motori';
+  String catalogueVersion(int v, int n) => 'Versione $v · $n motori';
 
   @override
   String get about => 'Informazioni';
 
   @override
-  String get aboutBody => 'Scarica, prova e tiene aggiornati i motori di scacchi, shogi, xiangqi, go, shatranj e mangala, e li esegue per BoardCraft e qualsiasi altro programma. Software libero sotto GPL.';
+  String get aboutBody =>
+      'Scarica, prova e tiene aggiornati i motori di scacchi, shogi, xiangqi, go, shatranj e mangala, e li esegue per BoardCraft e qualsiasi altro programma. Software libero sotto GPL.';
 }

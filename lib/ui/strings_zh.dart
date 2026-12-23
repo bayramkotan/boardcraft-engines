@@ -15,7 +15,7 @@ class SZh extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => '国际象棋',
-    'chessvariants' => '国际象棋变体',
+    'chessvariants' => _t('Chess variants', 'Satranç varyantları'),
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',
@@ -54,8 +54,31 @@ class SZh extends S {
   String get installed => '已安装';
 
   @override
-  String get notForDevice =>
-      '没有适用于此设备的版本';
+  String get canInstall => '可安装';
+
+  @override
+  String get openConsole => '在控制台中打开';
+
+  @override
+  String get strength => '强度';
+
+  @override
+  String get licenceLabel => '许可证';
+
+  @override
+  String get sizeLabel => '大小';
+
+  @override
+  String get useAnEngine => '在其他程序中使用';
+
+  @override
+  String get pickEngine => '选择一个引擎以查看其页面。';
+
+  @override
+  String sinceFirst(int d) => '自首个版本以来 +$d Elo';
+
+  @override
+  String get notForDevice => '没有适用于此设备的版本';
 
   @override
   String get downloading => '正在下载';
@@ -67,16 +90,13 @@ class SZh extends S {
   String failed(String why) => '失败:$why';
 
   @override
-  String get serverOn =>
-      '引擎服务器正在运行';
+  String get serverOn => '引擎服务器正在运行';
 
   @override
-  String get serverOff =>
-      '引擎服务器已停止';
+  String get serverOff => '引擎服务器已停止';
 
   @override
-  String get serverAsk =>
-      '启动引擎服务器?';
+  String get serverAsk => '启动引擎服务器?';
 
   @override
   String get serverAskBody => 'BoardCraft 需要它来使用这里安装的引擎对弈。在你停止之前,它会带着通知在后台运行。';
@@ -119,8 +139,7 @@ class SZh extends S {
   String get refresh => '刷新目录';
 
   @override
-  String engineCount(int n, int inst) =>
-      '$n 个引擎 · 已安装 $inst 个';
+  String engineCount(int n, int inst) => '已安装 $inst / $n 个引擎';
 
   @override
   String get openSource => '开源';
@@ -129,8 +148,7 @@ class SZh extends S {
   String get freeware => '免费,闭源';
 
   @override
-  String get confirmRemove =>
-      '移除此引擎?';
+  String get confirmRemove => '移除此引擎?';
 
   @override
   String get cancel => '取消';
@@ -184,27 +202,28 @@ class SZh extends S {
   String get connectOptions => '需要设置的选项';
 
   @override
-  String get connectAndroid => 'Android 只允许本应用运行它下载的程序,所以由它的引擎服务器来运行:在此设备上连接 127.0.0.1:$hostPort 并发送“run <id>”;收到“ok”后,这个连接就是引擎。';
+  String get connectAndroid =>
+      'Android 只允许本应用运行它下载的程序,所以由它的引擎服务器来运行:在此设备上连接 127.0.0.1:$hostPort 并发送“run <id>”;收到“ok”后,这个连接就是引擎。';
 
   @override
-  String get connectAndroidShell =>
-      '在 Termux 中,服务器已启动时';
+  String get connectAndroidShell => '在 Termux 中,服务器已启动时';
 
   @override
-  String get connectAndroidApps => 'Android 界面也可以通过套接字做同样的事(“list”以 JSON 返回所有已安装的引擎)。BoardCraft 正是这样做的。';
+  String get connectAndroidApps =>
+      'Android 界面也可以通过套接字做同样的事(“list”以 JSON 返回所有已安装的引擎)。BoardCraft 正是这样做的。';
 
   @override
   String get connectMacos => '暂无 macOS 版本。引擎可从源代码用 make 和 C/C++ 编译器构建:';
 
   @override
-  String connectSession(String f) =>
-      '第一次 $f 会话';
+  String connectSession(String f) => '第一次 $f 会话';
 
   @override
   String get connectOtherGuis => '在其他界面中';
 
   @override
-  String connectGuiHow(String f) => '在界面的引擎管理中:添加新引擎,选择上面的程序,协议选 $f,如有参数和选项一并添加。点按名称可复制其地址。';
+  String connectGuiHow(String f) =>
+      '在界面的引擎管理中:添加新引擎,选择上面的程序,协议选 $f,如有参数和选项一并添加。点按名称可复制其地址。';
 
   @override
   String get connectNoGui => '目前还没有其他界面能用引擎下播棋。协议是纯文本(见上):一个简短脚本即可驱动它。';
@@ -213,7 +232,8 @@ class SZh extends S {
   String get connectBoardCraft => 'BoardCraft';
 
   @override
-  String get connectBoardCraftBody => 'BoardCraft 不需要这些:它会自动找到已安装的引擎(电脑上是 registry.json,Android 上是引擎服务器)并列在引擎选择中。';
+  String get connectBoardCraftBody =>
+      'BoardCraft 不需要这些:它会自动找到已安装的引擎(电脑上是 registry.json,Android 上是引擎服务器)并列在引擎选择中。';
 
   @override
   String get copy => '复制';
@@ -231,8 +251,7 @@ class SZh extends S {
   String get benchRunning => '正在进行速度测试…';
 
   @override
-  String get benchNone =>
-      '此引擎没有速度测试。';
+  String get benchNone => '此引擎没有速度测试。';
 
   @override
   String benchResult(int nps) {
@@ -272,16 +291,13 @@ class SZh extends S {
   String get nothingFound => '没有匹配的引擎。';
 
   @override
-  String updatesWaiting(int n) => n == 1
-      ? '1 个引擎有更新'
-      : '$n 个引擎有更新';
+  String updatesWaiting(int n) => n == 1 ? '1 个引擎有更新' : '$n 个引擎有更新';
 
   @override
   String get updateAll => '全部更新';
 
   @override
-  String get ownEngine =>
-      '从本机添加';
+  String get ownEngine => '从本机添加';
 
   @override
   String get confirmRemoveOwn => '从列表中移除?程序本身仍保留在原处。';
@@ -296,20 +312,16 @@ class SZh extends S {
   String get options => '选项';
 
   @override
-  String get optionsSub =>
-      '引擎的全部设置';
+  String get optionsSub => '引擎的全部设置';
 
   @override
-  String optionsChanged(int n) =>
-      '有 $n 项不同于默认值';
+  String optionsChanged(int n) => '有 $n 项不同于默认值';
 
   @override
-  String get noOptionsShort =>
-      '此协议没有选项';
+  String get noOptionsShort => '此协议没有选项';
 
   @override
-  String get consoleSub =>
-      '和它对话,看它思考';
+  String get consoleSub => '和它对话,看它思考';
 
   @override
   String get otherApps => '其他应用';
@@ -336,20 +348,17 @@ class SZh extends S {
   String get stepByStep => '分步指南';
 
   @override
-  String get optionsHint => '直接从引擎读取。修改的值保存在注册表中:BoardCraft 及其他读取它的程序会用这些值启动引擎。每种棋的变体和网络会为你自动设置。';
+  String get optionsHint =>
+      '直接从引擎读取。修改的值保存在注册表中:BoardCraft 及其他读取它的程序会用这些值启动引擎。每种棋的变体和网络会为你自动设置。';
 
   @override
-  String get optionsSaved =>
-      '选项已保存到注册表';
+  String get optionsSaved => '选项已保存到注册表';
 
   @override
-  String saveOptions(int n) => n == 0
-      ? '保存:恢复默认值'
-      : '保存 $n 项更改';
+  String saveOptions(int n) => n == 0 ? '保存:恢复默认值' : '保存 $n 项更改';
 
   @override
-  String get unsavedTitle =>
-      '不保存就离开?';
+  String get unsavedTitle => '不保存就离开?';
 
   @override
   String get unsavedBody => '这里所做的更改将丢失。';
@@ -361,8 +370,7 @@ class SZh extends S {
   String get keepEditing => '继续编辑';
 
   @override
-  String get readAgain =>
-      '重新读取选项';
+  String get readAgain => '重新读取选项';
 
   @override
   String get resetAll => '全部恢复默认';
@@ -374,8 +382,7 @@ class SZh extends S {
   String get searchOptions => '搜索选项';
 
   @override
-  String get noOptions =>
-      '此引擎没有任何选项。';
+  String get noOptions => '此引擎没有任何选项。';
 
   @override
   String get commonOptions => '最常用';
@@ -468,21 +475,21 @@ class SZh extends S {
   String get assistantWhichEngine => '哪个引擎？';
 
   @override
-  String assistantDoThis(String app) =>
-      '在 $app 中这样做';
+  String assistantDoThis(String app) => '在 $app 中这样做';
 
   @override
   String get assistantAllApps => '也显示其他设备的程序';
 
   @override
-  String get assistantThisDevice =>
-      '只显示此设备的程序';
+  String get assistantThisDevice => '只显示此设备的程序';
 
   @override
-  String assistantNoEngine(String app) => '你安装的引擎中还没有可用于 $app 的。请在引擎页面安装一个下该棋的引擎。';
+  String assistantNoEngine(String app) =>
+      '你安装的引擎中还没有可用于 $app 的。请在引擎页面安装一个下该棋的引擎。';
 
   @override
-  String get assistantAndroidNote => '在 Android 上，其他应用不能自行启动本应用的程序：请保持引擎服务器开启（设置，服务器）并连接它，或使用该应用自带的引擎导入功能（如有）。';
+  String get assistantAndroidNote =>
+      '在 Android 上，其他应用不能自行启动本应用的程序：请保持引擎服务器开启（设置，服务器）并连接它，或使用该应用自带的引擎导入功能（如有）。';
 
   @override
   String get compareEngines => '比较引擎';
@@ -491,8 +498,7 @@ class SZh extends S {
   String get compareSub => 'Elo、差距和预期得分';
 
   @override
-  String get compareTitle =>
-      '每个引擎有多强？';
+  String get compareTitle => '每个引擎有多强？';
 
   @override
   String get compareIntro => '点按一个引擎，把其他引擎与它比较：Elo 差距和对局中的预期得分。';
@@ -504,13 +510,16 @@ class SZh extends S {
   String get ratingsOwn => 'BoardCraft 引擎';
 
   @override
-  String get ratingsChessSource => 'CCRL Blitz（2 分 + 1 秒），每个引擎的最佳版本，2026 年 12 月 5 日。这里的引擎可能是其他版本。';
+  String get ratingsChessSource =>
+      'CCRL Blitz（2 分 + 1 秒），每个引擎的最佳版本，2026 年 12 月 5 日。这里的引擎可能是其他版本。';
 
   @override
-  String get ratingsOwnSource => '由 BoardCraft 测量：每个版本对上一版本，第一个测量的版本 = 1500。不能与国际象棋列表比较。';
+  String get ratingsOwnSource =>
+      '由 BoardCraft 测量：每个版本对上一版本，第一个测量的版本 = 1500。不能与国际象棋列表比较。';
 
   @override
-  String get ratingsNotes => '等级分基于多核；在手机上每个引擎都会弱一些，幅度大致相同。Leela Chess Zero 在列表中使用显卡和大网络：在这里它用处理器和小网络运行，弱得多。Maia 像相应等级分的人类一样下棋（1100、1500、1900），不在此列表中。';
+  String get ratingsNotes =>
+      '等级分基于多核；在手机上每个引擎都会弱一些，幅度大致相同。Leela Chess Zero 在列表中使用显卡和大网络：在这里它用处理器和小网络运行，弱得多。Maia 像相应等级分的人类一样下棋（1100、1500、1900），不在此列表中。';
 
   @override
   String compareHow(String name) => '与 $name 比较：+ 更强，− 更弱；百分比是对它的预期得分。';
@@ -547,8 +556,7 @@ class SZh extends S {
   String get continueLearning => '下一课';
 
   @override
-  String lessonsDone(int done, int all) =>
-      '已读 $done / $all 课';
+  String lessonsDone(int done, int all) => '已读 $done / $all 课';
 
   @override
   String minutes(int n) => '$n 分钟';
@@ -594,7 +602,8 @@ class SZh extends S {
   String get customPort => '自定义端口';
 
   @override
-  String get customPortNote => '关闭：使用默认端口 47811。若更改，请在 BoardCraft 中设置相同端口（设置，引擎）。';
+  String get customPortNote =>
+      '关闭：使用默认端口 47811。若更改，请在 BoardCraft 中设置相同端口（设置，引擎）。';
 
   @override
   String get portLabel => '端口';
@@ -612,7 +621,8 @@ class SZh extends S {
   String get ownEnginesHint => '可以添加本机上的任何引擎程序:它会进入注册表,BoardCraft 和控制台也能使用。';
 
   @override
-  String get ownEnginesAndroid => '在 Android 上只能运行本应用下载的引擎;添加自己的引擎可在 Windows、Linux 和 macOS 上进行。';
+  String get ownEnginesAndroid =>
+      '在 Android 上只能运行本应用下载的引擎;添加自己的引擎可在 Windows、Linux 和 macOS 上进行。';
 
   @override
   String get addEngine => '添加引擎';
@@ -624,14 +634,15 @@ class SZh extends S {
   String get protocolLabel => '协议';
 
   @override
-  String get useElsewhere =>
-      '在其他程序中使用';
+  String get useElsewhere => '在其他程序中使用';
 
   @override
-  String get useElsewhereDesktop => '在任意界面（Arena、Cute Chess、Sabaki、BanksiaGUI 等）中选择下面的启动器作为引擎程序。引擎更新后路径不变，并会以引擎自己的文件夹和参数启动它。';
+  String get useElsewhereDesktop =>
+      '在任意界面（Arena、Cute Chess、Sabaki、BanksiaGUI 等）中选择下面的启动器作为引擎程序。引擎更新后路径不变，并会以引擎自己的文件夹和参数启动它。';
 
   @override
-  String get useElsewhereAndroid => '其他应用通过引擎服务器连接引擎：连接下面的地址并发送命令，之后该连接就直接与引擎通信。';
+  String get useElsewhereAndroid =>
+      '其他应用通过引擎服务器连接引擎：连接下面的地址并发送命令，之后该连接就直接与引擎通信。';
 
   @override
   String get launcher => '启动器';
@@ -646,8 +657,7 @@ class SZh extends S {
   String get fileMissing => '服务器上还没有该文件（稍后再试“刷新”）';
 
   @override
-  String diskProblem(String why) =>
-      '无法写入磁盘：$why';
+  String diskProblem(String why) => '无法写入磁盘：$why';
 
   @override
   String get serverAddress => '地址';
@@ -656,8 +666,7 @@ class SZh extends S {
   String get serverCommand => '命令';
 
   @override
-  String get launchersTitle =>
-      '供其他程序使用的启动器';
+  String get launchersTitle => '供其他程序使用的启动器';
 
   @override
   String get launchersBody => '为每个已安装的引擎在同一个文件夹里生成一个小启动器，路径永不改变。';
@@ -680,22 +689,19 @@ class SZh extends S {
   String get densityLabel => '密度';
 
   @override
-  String densityName(String id) =>
-      id == 'compact' ? '紧凑' : '舒适';
+  String densityName(String id) => id == 'compact' ? '紧凑' : '舒适';
 
   @override
   String get behaviour => '行为';
 
   @override
-  String get catalogAtStart =>
-      '启动时获取目录';
+  String get catalogAtStart => '启动时获取目录';
 
   @override
   String get catalogAtStartSub => '关闭：在点“刷新”之前使用上次的副本。';
 
   @override
-  String get showClosed =>
-      '显示闭源引擎';
+  String get showClosed => '显示闭源引擎';
 
   @override
   String get showClosedSub => '从作者网站下载的免费引擎。';
@@ -716,8 +722,7 @@ class SZh extends S {
   String get engineOwnDefault => '引擎默认';
 
   @override
-  String deviceCores(int n) =>
-      '本设备：$n 个逻辑核心';
+  String deviceCores(int n) => '本设备：$n 个逻辑核心';
 
   @override
   String get consoleLabel => '控制台';
@@ -726,12 +731,10 @@ class SZh extends S {
   String get consoleFontLabel => '文字大小';
 
   @override
-  String get consoleTimesLabel =>
-      '每行前显示时间';
+  String get consoleTimesLabel => '每行前显示时间';
 
   @override
-  String get resetSettings =>
-      '重置所有设置';
+  String get resetSettings => '重置所有设置';
 
   @override
   String get resetSettingsSub => '外观、行为、引擎默认值和控制台恢复默认（语言和课程保留）。';
@@ -746,8 +749,7 @@ class SZh extends S {
   String get optionalLabel => '可选';
 
   @override
-  String get noSuchFile =>
-      '此路径下没有文件。';
+  String get noSuchFile => '此路径下没有文件。';
 
   @override
   String get storage => '存储';
@@ -756,8 +758,7 @@ class SZh extends S {
   String get appFolder => '应用文件夹';
 
   @override
-  String get usedSpace =>
-      '引擎占用的空间';
+  String get usedSpace => '引擎占用的空间';
 
   @override
   String get registryNote => 'BoardCraft 读取的列表;点按复制其路径';
@@ -766,12 +767,12 @@ class SZh extends S {
   String get catalogue => '目录';
 
   @override
-  String catalogueVersion(int v, int n) =>
-      '版本 $v · $n 个引擎';
+  String catalogueVersion(int v, int n) => '版本 $v · $n 个引擎';
 
   @override
   String get about => '关于';
 
   @override
-  String get aboutBody => '下载、测试并更新国际象棋、将棋、象棋、围棋、沙特兰兹和曼卡拉的引擎,并为 BoardCraft 及任何其他程序运行它们。GPL 自由软件。';
+  String get aboutBody =>
+      '下载、测试并更新国际象棋、将棋、象棋、围棋、沙特兰兹和曼卡拉的引擎,并为 BoardCraft 及任何其他程序运行它们。GPL 自由软件。';
 }

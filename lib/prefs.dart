@@ -76,7 +76,7 @@ class Prefs extends ChangeNotifier {
 
   /// Accent colours: name -> (dark theme, light theme) ARGB.
   static const Map<String, (int, int)> accents = {
-    'brass': (0xFFE0A84A, 0xFFB37A1C),
+    'brass': (0xFFE0A84A, 0xFF8F5F0E),
     'emerald': (0xFF4CC38A, 0xFF1F8A5B),
     'ocean': (0xFF5AA9F0, 0xFF1F6FB8),
     'violet': (0xFFA98BF5, 0xFF6B4BC8),
@@ -84,7 +84,7 @@ class Prefs extends ChangeNotifier {
     'slate': (0xFFAEB8C4, 0xFF4F5B69),
     'rose': (0xFFF07AA4, 0xFFC03B6E),
     'teal': (0xFF4FC9C2, 0xFF13857F),
-    'amber': (0xFFF5C451, 0xFFA8770A),
+    'amber': (0xFFF5C451, 0xFF875B00),
   };
 
   Future<void> load(Directory root) async {

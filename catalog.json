@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 20,
   "release": "https://github.com/kotan-tech/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -75,11 +75,11 @@
       "author": "Kotan Tech",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "1.4",
+      "build": "2.0",
       "homepage": "https://github.com/kotan-tech/boardcraft-engines",
       "source": "https://github.com/kotan-tech/boardcraft-engines/tree/main/native/bcengines",
-      "about_tr": "BoardCraft'ın kendi mangala motoru: Türk mangalası, Kalah ve Oware. Tekrar oynama hamlelerini ve oyun sonunu sonuna kadar okur; az taş kalınca sonucu kesin bulur.",
-      "about_en": "BoardCraft's own mancala engine: Turkish mangala, Kalah and Oware. Reads extra turns and the endgame to the end, and solves positions with few stones left.",
+      "about_tr": "BoardCraft'ın kendi mangala motoru: Türk mangalası, Kalah ve Oware. Kendi oyunlarından öğrenen küçük bir ağla değerlendirir; mangala ve kalahta son 14 taşı kesin bilir.",
+      "about_en": "BoardCraft's own mancala engine: Turkish mangala, Kalah and Oware. A small network trained on its own games judges the position; in mangala and kalah the last 14 stones are played perfectly.",
       "games": {
         "mangala": {
           "protocol": "uciMancala"
@@ -99,11 +99,11 @@
       "author": "Kotan Tech",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "1.4",
+      "build": "2.0",
       "homepage": "https://github.com/kotan-tech/boardcraft-engines",
       "source": "https://github.com/kotan-tech/boardcraft-engines/tree/main/native/bcengines",
-      "about_tr": "BoardCraft'ın kendi Arap satrancı (şatranç), makruk ve çaturanga motoru: çıplak şah kuralını, makruk sayma kurallarını bilir; Fairy-Stockfish'ten küçük ve hafif.",
-      "about_en": "BoardCraft's own shatranj, makruk and chaturanga engine: knows the bare king rule and the makruk counting rules; small and light next to Fairy-Stockfish.",
+      "about_tr": "BoardCraft'ın kendi Arap satrancı (şatranç), makruk ve çaturanga motoru: kendi oyunlarından öğrenen küçük bir ağ, çok çekirdek; çıplak şah ve makruk sayma kurallarını bilir.",
+      "about_en": "BoardCraft's own shatranj, makruk and chaturanga engine: a small network trained on its own games, several cores; knows the bare king rule and the makruk counting rules.",
       "games": {
         "shatranj": {
           "protocol": "uciFairy",
@@ -126,11 +126,11 @@
       "author": "Kotan Tech",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "1.3",
+      "build": "2.0",
       "homepage": "https://github.com/kotan-tech/boardcraft-engines",
       "source": "https://github.com/kotan-tech/boardcraft-engines/tree/main/native/bcengines",
-      "about_tr": "BoardCraft'ın eski oyunlar motoru: Dokuz Taş, Hnefatafl (Viking kral oyunu; tablut ve brandubh da), Alquerque, Fanorona, Tilki ve Kazlar (13 ya da 17 kaz), Konane ve Gomoku. Kuralları BoardCraft'la birebir aynı, binlerce konumda hamle hamle denetlendi.",
-      "about_en": "BoardCraft's engine for the old games: nine men's morris, hnefatafl (the Viking king's game; also tablut and brandubh), alquerque, fanorona, fox and geese (13 or 17 geese), konane and gomoku. Its rules are BoardCraft's own, checked move by move on thousands of positions.",
+      "about_tr": "BoardCraft'ın eski oyunlar motoru: Dokuz Taş, Hnefatafl (tablut ve brandubh da), Alquerque, Fanorona, Tilki ve Kazlar, Konane ve Gomoku. Gomokuda zorlamalı kazancı sonuna kadar hesaplar.",
+      "about_en": "BoardCraft's engine for the old games: nine men's morris, hnefatafl (also tablut and brandubh), alquerque, fanorona, fox and geese, konane and gomoku. In gomoku it reads a forced win to the end.",
       "games": {
         "morris": {
           "protocol": "uciBoard",

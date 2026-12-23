@@ -1,5 +1,7 @@
-// Colours and theme: a quiet graphite base with one brass accent, the
-// colours of a wooden board's fittings rather than a stock Material blue.
+// Colours and theme. The app is a table with boards on it: the ground is
+// the cloth of that table (bottle green with the brass of the icon, or the
+// cloth that goes with another chosen colour), the text is ivory, and the
+// boards bring their own materials. Unbounded for titles, Onest for text.
 
 import 'package:flutter/material.dart';
 
@@ -36,62 +38,55 @@ class Palette extends ThemeExtension<Palette> {
     required this.bad,
   });
 
-  static const dark = Palette(
-    bg: Color(0xFF0E1013),
-    surface: Color(0xFF161A1F),
-    raised: Color(0xFF1D2229),
-    border: Color(0xFF2A3038),
-    text: Color(0xFFE9ECEF),
-    muted: Color(0xFF8C95A1),
-    accent: Color(0xFFE0A84A),
-    onAccent: Color(0xFF1A1206),
-    good: Color(0xFF5BC48D),
-    bad: Color(0xFFE5675C),
-  );
+  /// The cloth: hue and strength for each accent colour.
+  static const Map<String, (double, double)> _cloth = {
+    'brass': (158, 1),
+    'emerald': (172, 0.95),
+    'ocean': (212, 1.05),
+    'violet': (258, 0.8),
+    'coral': (350, 0.85),
+    'slate': (215, 0.32),
+    'rose': (325, 0.75),
+    'teal': (190, 1.05),
+    'amber': (27, 0.85),
+  };
 
-  static const light = Palette(
-    bg: Color(0xFFF4F2EE),
-    surface: Color(0xFFFFFFFF),
-    raised: Color(0xFFF8F6F2),
-    border: Color(0xFFE2DDD4),
-    text: Color(0xFF1B1D21),
-    muted: Color(0xFF6B7280),
-    accent: Color(0xFFB37A1C),
-    onAccent: Color(0xFFFFFFFF),
-    good: Color(0xFF23925A),
-    bad: Color(0xFFC6443A),
-  );
-
-  /// Dark with true black behind everything (OLED screens).
-  static const black = Palette(
-    bg: Color(0xFF000000),
-    surface: Color(0xFF0B0C0E),
-    raised: Color(0xFF131518),
-    border: Color(0xFF22262C),
-    text: Color(0xFFECEFF2),
-    muted: Color(0xFF8C95A1),
-    accent: Color(0xFFE0A84A),
-    onAccent: Color(0xFF1A1206),
-    good: Color(0xFF5BC48D),
-    bad: Color(0xFFE5675C),
-  );
+  /// The colours for a brightness, an accent and (dark only) true black.
+  static Palette make(Brightness b, String accent, {bool black = false}) {
+    final (h, k) = _cloth[accent] ?? _cloth['brass']!;
+    Color c(double sat, double light) =>
+        HSLColor.fromAHSL(1, h, (sat * k).clamp(0, 1), light).toColor();
+    final a = accentColour(accent, b);
+    if (b == Brightness.light) {
+      return Palette(
+        bg: c(.20, .905),
+        surface: c(.30, .975),
+        raised: c(.20, .935),
+        border: c(.16, .80),
+        text: c(.45, .11),
+        muted: c(.14, .36),
+        accent: a,
+        onAccent: const Color(0xFFFFFFFF),
+        good: const Color(0xFF1B7F4B),
+        bad: const Color(0xFFB93A2E),
+      );
+    }
+    return Palette(
+      bg: black ? const Color(0xFF000000) : c(.40, .085),
+      surface: black ? c(.30, .062) : c(.33, .128),
+      raised: black ? c(.26, .10) : c(.28, .175),
+      border: black ? c(.20, .16) : c(.22, .24),
+      text: const Color(0xFFF4EEDF),
+      muted: c(.12, .67),
+      accent: a,
+      onAccent: const Color(0xFF17130A),
+      good: const Color(0xFF7BD88F),
+      bad: const Color(0xFFFF8A78),
+    );
+  }
 
   static Palette of(BuildContext context) =>
       Theme.of(context).extension<Palette>()!;
-
-  /// The same colours with another accent.
-  Palette withAccent(Color a, Color on) => Palette(
-    bg: bg,
-    surface: surface,
-    raised: raised,
-    border: border,
-    text: text,
-    muted: muted,
-    accent: a,
-    onAccent: on,
-    good: good,
-    bad: bad,
-  );
 
   @override
   Palette copyWith() => this;
@@ -112,59 +107,196 @@ ThemeData buildTheme(
   bool black = false,
   bool compact = false,
 ]) {
-  final base = b == Brightness.dark
-      ? (black ? Palette.black : Palette.dark)
-      : Palette.light;
-  final a = accentColour(accent, b);
-  final p = base.withAccent(
-    a,
-    b == Brightness.dark ? const Color(0xFF12100C) : const Color(0xFFFFFFFF),
+  final p = Palette.make(b, accent, black: black);
+  final scheme = ColorScheme.fromSeed(seedColor: p.accent, brightness: b)
+      .copyWith(
+        primary: p.accent,
+        onPrimary: p.onAccent,
+        surface: p.surface,
+        onSurface: p.text,
+        onSurfaceVariant: p.muted,
+        surfaceContainerHighest: p.raised,
+        surfaceContainerHigh: p.surface,
+        surfaceContainer: p.surface,
+        surfaceContainerLow: p.surface,
+        secondaryContainer: p.accent.withAlpha(52),
+        onSecondaryContainer: p.text,
+        outline: p.border,
+        outlineVariant: p.border,
+        error: p.bad,
+      );
+  const round = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
   );
-  final scheme = ColorScheme.fromSeed(
-    seedColor: p.accent,
-    brightness: b,
-  ).copyWith(primary: p.accent, onPrimary: p.onAccent, surface: p.surface);
+  const label = TextStyle(
+    fontFamily: textFamily,
+    fontWeight: FontWeight.w600,
+    fontSize: 14.5,
+  );
+  const pad = EdgeInsets.symmetric(horizontal: 18, vertical: 12);
+  OutlineInputBorder field(Color c, [double w = 1]) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide(color: c, width: w),
+  );
   return ThemeData(
     useMaterial3: true,
     brightness: b,
+    fontFamily: textFamily,
     visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
     colorScheme: scheme,
     scaffoldBackgroundColor: p.bg,
     extensions: [p],
     dividerColor: p.border,
+    splashFactory: InkRipple.splashFactory,
     textTheme: Typography.material2021().englishLike.apply(
+      fontFamily: textFamily,
       bodyColor: p.text,
       displayColor: p.text,
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: p.surface,
-      indicatorColor: p.accent.withAlpha(48),
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.bg,
       surfaceTintColor: Colors.transparent,
-      labelTextStyle: WidgetStatePropertyAll(
-        TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.text),
+      scrolledUnderElevation: 0,
+      foregroundColor: p.text,
+      titleTextStyle: titleStyle(16, p.text),
+      titleSpacing: 4,
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        shape: round,
+        padding: pad,
+        textStyle: label,
+        minimumSize: const Size(0, 44),
       ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (st) => IconThemeData(
-          color: st.contains(WidgetState.selected) ? p.accent : p.muted,
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        shape: round,
+        padding: pad,
+        textStyle: label,
+        foregroundColor: p.text,
+        side: BorderSide(color: p.border),
+        minimumSize: const Size(0, 44),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(shape: round, textStyle: label),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        shape: const WidgetStatePropertyAll(round),
+        side: WidgetStatePropertyAll(BorderSide(color: p.border)),
+        textStyle: const WidgetStatePropertyAll(label),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (st) => st.contains(WidgetState.selected) ? p.onAccent : p.text,
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (st) =>
+              st.contains(WidgetState.selected) ? p.accent : Colors.transparent,
         ),
       ),
     ),
-    navigationRailTheme: NavigationRailThemeData(
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: p.surface,
+      hintStyle: TextStyle(color: p.muted),
+      labelStyle: TextStyle(color: p.muted),
+      border: field(p.border),
+      enabledBorder: field(p.border),
+      focusedBorder: field(p.accent, 1.6),
+    ),
+    chipTheme: ChipThemeData(
       backgroundColor: p.surface,
-      indicatorColor: p.accent.withAlpha(48),
-      selectedIconTheme: IconThemeData(color: p.accent),
-      unselectedIconTheme: IconThemeData(color: p.muted),
-      selectedLabelTextStyle: TextStyle(
-        fontWeight: FontWeight.w800,
+      selectedColor: p.accent.withAlpha(60),
+      side: BorderSide(color: p.border),
+      shape: round,
+      labelStyle: TextStyle(
+        fontFamily: textFamily,
+        fontWeight: FontWeight.w600,
+        fontSize: 13.5,
         color: p.text,
-        fontSize: 12.5,
       ),
-      unselectedLabelTextStyle: TextStyle(color: p.muted, fontSize: 12.5),
+    ),
+    listTileTheme: ListTileThemeData(
+      titleTextStyle: TextStyle(
+        fontFamily: textFamily,
+        fontWeight: FontWeight.w600,
+        fontSize: 15,
+        color: p.text,
+      ),
+      subtitleTextStyle: TextStyle(
+        fontFamily: textFamily,
+        fontSize: 13,
+        height: 1.4,
+        color: p.muted,
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (st) => st.contains(WidgetState.selected) ? p.onAccent : p.muted,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (st) => st.contains(WidgetState.selected) ? p.accent : p.raised,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (st) => st.contains(WidgetState.selected) ? p.accent : p.border,
+      ),
+    ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: p.accent,
+      inactiveTrackColor: p.raised,
+      thumbColor: p.accent,
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: p.text,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      textStyle: TextStyle(
+        fontFamily: textFamily,
+        color: p.bg,
+        fontSize: 12.5,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: p.text,
+      contentTextStyle: TextStyle(
+        fontFamily: textFamily,
+        color: p.bg,
+        fontWeight: FontWeight.w600,
+      ),
+      shape: round,
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: p.bg,
       surfaceTintColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 720),
     ),
-    dialogTheme: DialogThemeData(backgroundColor: p.surface),
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      titleTextStyle: titleStyle(17, p.text),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: p.raised,
+      surfaceTintColor: Colors.transparent,
+      shape: round,
+    ),
   );
 }
+
+/// The two typefaces of the app (assets/fonts).
+const String titleFamily = 'Unbounded', textFamily = 'Onest';
+
+/// A title in the display face.
+TextStyle titleStyle(double size, Color colour) => TextStyle(
+  fontFamily: titleFamily,
+  fontWeight: FontWeight.w600,
+  fontSize: size,
+  height: 1.25,
+  letterSpacing: -0.02 * size,
+  color: colour,
+);

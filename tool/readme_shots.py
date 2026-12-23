@@ -20,17 +20,19 @@ SHOTS = 'docs/screenshots'
 # (file, width, alt text) per row; a row keeps only its existing pictures.
 ENGINES = [
     [
-        ('engines-home-dark.png', 24, 'The engine catalogue'),
-        ('engines-connect-dark.png', 24, 'Connect: how Stockfish starts and talks'),
-        ('engines-home-light.png', 24, 'The catalogue in the light theme'),
-        ('engines-connect-mancala.png', 24, 'Connect: BoardCraft Mancala'),
+        ('engines-desktop.png', 98, 'On a computer: the shelf of boards, the engines and an engine\'s page'),
     ],
     [
-        ('engines-engine.png', 19, "An engine's page"),
-        ('engines-apps.png', 19, 'Other apps, step by step'),
-        ('engines-learn.png', 19, 'Learn'),
-        ('engines-lesson.png', 19, 'A lesson: UCI step by step'),
-        ('engines-settings.png', 19, 'Settings'),
+        ('engines-home-dark.png', 24, 'The engines'),
+        ('engines-engine.png', 24, "An engine's page"),
+        ('engines-console.png', 24, 'The console: the moves an engine thinks about'),
+        ('engines-learn.png', 24, 'Learn'),
+    ],
+    [
+        ('engines-home-light.png', 24, 'The light theme'),
+        ('engines-options.png', 24, 'Every option an engine has'),
+        ('engines-apps.png', 24, 'Other apps, step by step'),
+        ('engines-settings.png', 24, 'Settings'),
     ],
 ]
 BOARDCRAFT = [
@@ -67,8 +69,7 @@ def section():
     if not lines:
         lines = ['<sub>Screenshots follow with the next run of the Screenshots workflow.</sub>']
     else:
-        lines += ['', '<sub>The screenshots are taken by the apps themselves on GitHub Actions (the',
-                  'Screenshots workflows), so they always show the current versions.</sub>']
+        lines += ['', '<sub>The interface of the app with sample data.</sub>']
     return '\n'.join(lines)
 
 

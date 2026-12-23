@@ -1,11 +1,13 @@
-// Learn: lessons on engines and their protocols, grouped from first steps
-// to building on them, with the guides for other apps and a way into the
-// console to try things out.
+// Learn: lessons on engines and their protocols, from first steps to
+// building on them. They are a track, as in an old race game: a man on
+// every lesson read, the next one marked. The guides for other apps and
+// the console stand at its end.
 
 import 'package:flutter/material.dart';
 
 import '../prefs.dart';
 import 'apps_guide.dart';
+import 'boards.dart';
 import 'learn_content.dart';
 import 'model.dart';
 import 'palette.dart';
@@ -35,99 +37,103 @@ class LearnPage extends StatelessWidget {
       (l) => !read.contains(l.id),
       orElse: () => lessons.first,
     );
+    Widget level(int n) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(s.learnLevel(n)),
+        for (final l in lessons)
+          if (l.level == n)
+            _Stop(
+              lesson: l,
+              number: lessons.indexOf(l) + 1,
+              read: read.contains(l.id),
+              next: l == next && done < lessons.length,
+              first:
+                  lessons.first == l ||
+                  lessons[lessons.indexOf(l) - 1].level != n,
+              last:
+                  lessons.last == l ||
+                  lessons[lessons.indexOf(l) + 1].level != n,
+              onOpen: () => _open(context, l),
+            ),
+      ],
+    );
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 28),
-        children: [
-          PageWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                PageTitle(s.navLearn, subtitle: s.learnIntro),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _Hero(
-                    lesson: next,
-                    done: done,
-                    total: lessons.length,
-                    onOpen: () => _open(context, next),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth >= 1000;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: wide ? 1160 : pageMaxWidth,
                   ),
-                ),
-                for (final level in const [1, 2, 3]) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: SectionTitle(s.learnLevel(level)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: LayoutBuilder(
-                      builder: (context, c) {
-                        final cols = c.maxWidth >= 620 ? 2 : 1;
-                        final items = [
-                          for (final l in lessons)
-                            if (l.level == level) l,
-                        ];
-                        return Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: [
-                            for (final l in items)
-                              SizedBox(
-                                width: cols == 2
-                                    ? (c.maxWidth - 10) / 2
-                                    : c.maxWidth,
-                                child: _LessonCard(
-                                  lesson: l,
-                                  read: read.contains(l.id),
-                                  onOpen: () => _open(context, l),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ],
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: SectionTitle(s.learnPractice),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _LinkCard(
-                        icon: Icons.apps_rounded,
-                        colour: p.accent,
-                        title: s.otherApps,
-                        sub: s.learnAppsSub,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const AppsGuidePage(),
-                          ),
-                        ),
+                      PageTitle(
+                        s.navLearn,
+                        subtitle: s.learnIntro,
+                        padding: const EdgeInsets.fromLTRB(0, 20, 0, 18),
                       ),
-                      const SizedBox(height: 10),
-                      _LinkCard(
-                        icon: Icons.terminal_rounded,
-                        colour: p.good,
-                        title: s.navConsole,
-                        sub: s.learnConsoleSub,
-                        onTap: () => model.openTab(1),
+                      _Hero(
+                        lesson: next,
+                        done: done,
+                        total: lessons.length,
+                        onOpen: () => _open(context, next),
+                      ),
+                      if (wide)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final n in const [1, 2, 3]) ...[
+                              if (n > 1) const SizedBox(width: 28),
+                              Expanded(child: level(n)),
+                            ],
+                          ],
+                        )
+                      else
+                        for (final n in const [1, 2, 3]) level(n),
+                      SectionTitle(s.learnPractice),
+                      Panel(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            LinkRow(
+                              icon: Icons.apps_rounded,
+                              title: s.otherApps,
+                              sub: s.learnAppsSub,
+                              onTap: () => openPage(
+                                context,
+                                (_) => const AppsGuidePage(),
+                              ),
+                            ),
+                            Divider(height: 1, indent: 54, color: p.border),
+                            LinkRow(
+                              icon: Icons.terminal_rounded,
+                              title: s.navConsole,
+                              sub: s.learnConsoleSub,
+                              onTap: () => model.openTab(1),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
+/// The lesson to read now, beside a board.
 class _Hero extends StatelessWidget {
   const _Hero({
     required this.lesson,
@@ -143,215 +149,162 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = Palette.of(context);
     final s = S.instance;
-    final c = lesson.colour;
-    return Material(
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onOpen,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.lerp(c, const Color(0xFF000000), 0.15)!,
-                Color.lerp(c, const Color(0xFF000000), 0.55)!,
-              ],
+    return Panel(
+      onTap: onOpen,
+      padding: const EdgeInsets.all(18),
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    done == 0 ? s.startHere : s.continueLearning,
+                    style: TextStyle(
+                      color: p.accent,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(lesson.title(s.tr), style: titleStyle(18, p.text)),
+                  const SizedBox(height: 6),
+                  Text(
+                    lesson.sub(s.tr),
+                    style: TextStyle(color: p.muted, height: 1.4),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    s.lessonsDone(done, total),
+                    style: TextStyle(color: p.muted, fontSize: 13),
+                  ),
+                ],
+              ),
             ),
-          ),
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      done == 0 ? s.startHere : s.continueLearning,
-                      style: const TextStyle(
-                        color: Color(0xDDFFFFFF),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      lesson.title(s.tr),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 22,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      lesson.sub(s.tr),
-                      style: const TextStyle(color: Color(0xCCFFFFFF)),
-                    ),
-                    const SizedBox(height: 14),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: total == 0 ? 0 : done / total,
-                        minHeight: 6,
-                        color: Colors.white,
-                        backgroundColor: const Color(0x33FFFFFF),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      s.lessonsDone(done, total),
-                      style: const TextStyle(
-                        color: Color(0xCCFFFFFF),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: const Color(0x26FFFFFF),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Icon(lesson.icon, color: Colors.white, size: 34),
-              ),
-            ],
-          ),
+            const SizedBox(width: 18),
+            GameBoard(
+              'chess',
+              size: box.maxWidth > 560 ? 190 : 124,
+              live: true,
+              radius: 12,
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _LessonCard extends StatelessWidget {
-  const _LessonCard({
+/// One stop of the track.
+class _Stop extends StatelessWidget {
+  const _Stop({
     required this.lesson,
+    required this.number,
     required this.read,
+    required this.next,
+    required this.first,
+    required this.last,
     required this.onOpen,
   });
 
   final Lesson lesson;
-  final bool read;
+  final int number;
+  final bool read, next, first, last;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final s = S.instance;
-    return Panel(
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
       onTap: onOpen,
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  lesson.colour,
-                  Color.lerp(lesson.colour, const Color(0xFF000000), 0.35)!,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 44,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Column(
+                    children: [
+                      for (final hide in [first, last])
+                        Expanded(
+                          child: Container(
+                            width: 3,
+                            color: hide ? Colors.transparent : p.border,
+                          ),
+                        ),
+                    ],
+                  ),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: read ? p.accent : p.raised,
+                      border: Border.all(
+                        color: next || read ? p.accent : p.border,
+                        width: next ? 3 : 2,
+                      ),
+                    ),
+                    child: read
+                        ? Icon(Icons.check_rounded, size: 20, color: p.onAccent)
+                        : Text(
+                            '$number',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: next ? p.accent : p.muted,
+                            ),
+                          ),
+                  ),
                 ],
               ),
-              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(lesson.icon, color: Colors.white, size: 24),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lesson.title(s.tr),
-                  style: TextStyle(fontWeight: FontWeight.w800, color: p.text),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      lesson.title(s.tr),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15.5,
+                        color: p.text,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      lesson.sub(s.tr),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: p.muted,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  lesson.sub(s.tr),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12.5, color: p.muted),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  s.minutes(lesson.minutes),
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: p.muted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          Icon(
-            read ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
-            color: read ? p.good : p.muted,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LinkCard extends StatelessWidget {
-  const _LinkCard({
-    required this.icon,
-    required this.colour,
-    required this.title,
-    required this.sub,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color colour;
-  final String title;
-  final String sub;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Palette.of(context);
-    return Panel(
-      onTap: onTap,
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: colour.withAlpha(36),
-              borderRadius: BorderRadius.circular(12),
+            const SizedBox(width: 10),
+            Center(
+              child: Text(
+                s.minutes(lesson.minutes),
+                style: TextStyle(fontSize: 13, color: p.muted),
+              ),
             ),
-            child: Icon(icon, color: colour),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(fontWeight: FontWeight.w800, color: p.text),
-                ),
-                Text(sub, style: TextStyle(fontSize: 12.5, color: p.muted)),
-              ],
-            ),
-          ),
-          Icon(Icons.arrow_forward_rounded, color: p.muted),
-        ],
+            const SizedBox(width: 6),
+          ],
+        ),
       ),
     );
   }
@@ -383,63 +336,28 @@ class _LessonPageState extends State<LessonPage> {
     final next = i >= 0 && i + 1 < lessons.length ? lessons[i + 1] : null;
     final tr = s.tr;
     return Scaffold(
+      appBar: AppBar(),
       body: CustomScrollView(
         slivers: [
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: 180,
-            backgroundColor: Color.lerp(l.colour, const Color(0xFF000000), 0.5),
-            foregroundColor: Colors.white,
-            flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsetsDirectional.only(
-                start: 56,
-                bottom: 14,
-                end: 16,
-              ),
-              title: Text(
-                l.title(tr),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
-              ),
-              background: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      l.colour,
-                      Color.lerp(l.colour, const Color(0xFF000000), 0.6)!,
-                    ],
-                  ),
-                ),
-                child: Align(
-                  alignment: const Alignment(0.85, -0.1),
-                  child: Icon(l.icon, size: 96, color: const Color(0x33FFFFFF)),
-                ),
-              ),
-            ),
-          ),
           SliverToBoxAdapter(
             child: PageWidth(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   20,
-                  16,
+                  8,
                   20,
                   28 + MediaQuery.paddingOf(context).bottom,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      '${l.sub(tr)} · ${s.minutes(l.minutes)}',
-                      style: TextStyle(color: p.muted),
-                    ),
+                    Text(l.title(tr), style: titleStyle(24, p.text)),
                     const SizedBox(height: 8),
+                    Text(
+                      '${l.sub(tr)} (${s.minutes(l.minutes)})',
+                      style: TextStyle(color: p.muted, height: 1.4),
+                    ),
+                    const SizedBox(height: 10),
                     for (final b in l.blocks) _block(context, b, tr),
                     const SizedBox(height: 24),
                     if (next != null)
@@ -489,31 +407,20 @@ class _LessonPageState extends State<LessonPage> {
       case Heading(:final en, tr: final t):
         return Padding(
           padding: const EdgeInsets.only(top: 26, bottom: 2),
-          child: Text(
-            tr ? t : en,
-            style: TextStyle(
-              color: p.text,
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              letterSpacing: -0.3,
-            ),
-          ),
+          child: Text(tr ? t : en, style: titleStyle(16, p.text)),
         );
       case Tip(:final en, tr: final t):
         return Container(
           margin: const EdgeInsets.only(top: 16),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: widget.lesson.colour.withAlpha(30),
+            color: p.accent.withAlpha(30),
             borderRadius: BorderRadius.circular(14),
-            border: Border(
-              left: BorderSide(color: widget.lesson.colour, width: 4),
-            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.lightbulb_rounded, color: widget.lesson.colour),
+              Icon(Icons.lightbulb_rounded, color: p.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -530,6 +437,7 @@ class _LessonPageState extends State<LessonPage> {
           child: Panel(
             padding: EdgeInsets.zero,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < items.length; i++) ...[
                   if (i > 0) Divider(height: 1, color: p.border),
@@ -568,7 +476,9 @@ class _LessonPageState extends State<LessonPage> {
           margin: const EdgeInsets.only(top: 14),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF0A0C0F),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Color.lerp(p.bg, const Color(0xFF000000), 0.5)
+                : p.text,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(

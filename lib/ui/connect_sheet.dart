@@ -66,7 +66,7 @@ List<(String, String)> firstSession(String game, GameUse use) {
       ];
     case 'uciBoard':
       return [
-        ('uci', 'id name BoardCraft Classics 1.3  ·  uciok'),
+        ('uci', 'id name BoardCraft Classics 2.0  ·  uciok'),
         ('setoption name UCI_Variant value $game', ''),
         ('isready', 'readyok'),
         ('position startpos', ''),
@@ -75,7 +75,7 @@ List<(String, String)> firstSession(String game, GameUse use) {
       ];
     case 'uciMancala':
       return [
-        ('uci', 'id name BoardCraft Mancala 1.4  ·  uciok'),
+        ('uci', 'id name BoardCraft Mancala 2.0  ·  uciok'),
         ('setoption name UCI_Variant value mangala', ''),
         ('isready', 'readyok'),
         ('position startpos moves 3', ''),
@@ -244,7 +244,7 @@ class _ConnectGuideState extends State<ConnectGuide> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${s.connectTitle} · ${e.name}',
+                          e.name,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,

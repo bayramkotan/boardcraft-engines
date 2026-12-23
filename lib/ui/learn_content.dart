@@ -3,8 +3,6 @@
 // matter, thinking time, Android, testing. English and Turkish; the other
 // languages show the English.
 
-import 'package:flutter/material.dart';
-
 /// One piece of a lesson.
 sealed class LessonBlock {
   const LessonBlock();
@@ -49,8 +47,6 @@ class Talk extends LessonBlock {
 class Lesson {
   const Lesson({
     required this.id,
-    required this.icon,
-    required this.colour,
     required this.titleEn,
     required this.titleTr,
     required this.subEn,
@@ -60,8 +56,6 @@ class Lesson {
   });
 
   final String id;
-  final IconData icon;
-  final Color colour;
   final String titleEn, titleTr, subEn, subTr;
   final List<LessonBlock> blocks;
 
@@ -94,8 +88,6 @@ class Lesson {
 const lessons = <Lesson>[
   Lesson(
     id: 'engine',
-    icon: Icons.memory_rounded,
-    colour: Color(0xFFE0A84A),
     titleEn: 'What is an engine?',
     titleTr: 'Motor nedir?',
     subEn: 'A program that only thinks',
@@ -148,8 +140,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'gui',
-    icon: Icons.hub_rounded,
-    colour: Color(0xFF5AA9F0),
     titleEn: 'Engine and GUI',
     titleTr: 'Motor ve arayüz',
     subEn: 'Who does what, and how they find each other',
@@ -202,8 +192,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'uci',
-    icon: Icons.forum_rounded,
-    colour: Color(0xFF4CC38A),
     titleEn: 'UCI, step by step',
     titleTr: 'Adım adım UCI',
     subEn: 'A whole conversation with a chess engine',
@@ -285,8 +273,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'info',
-    icon: Icons.insights_rounded,
-    colour: Color(0xFFA98BF5),
     titleEn: 'Reading the analysis',
     titleTr: 'Analizi okumak',
     subEn: 'What every word of an info line means',
@@ -360,8 +346,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'options',
-    icon: Icons.tune_rounded,
-    colour: Color(0xFFF0806A),
     titleEn: 'Options that matter',
     titleTr: 'Önemli seçenekler',
     subEn: 'Hash, threads, lines, strength',
@@ -422,8 +406,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'time',
-    icon: Icons.timer_rounded,
-    colour: Color(0xFF5AA9F0),
     titleEn: 'Thinking time',
     titleTr: 'Düşünme süresi',
     subEn: 'Clocks, fixed time, depth and endless search',
@@ -476,8 +458,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'nets',
-    icon: Icons.auto_awesome_rounded,
-    colour: Color(0xFF4CC38A),
     titleEn: 'Networks',
     titleTr: 'Ağlar',
     subEn: 'NNUE, Lc0, Maia, KataGo and their files',
@@ -518,8 +498,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'usi',
-    icon: Icons.change_history_rounded,
-    colour: Color(0xFFD0654F),
     titleEn: 'Shogi: USI',
     titleTr: 'Shogi: USI',
     subEn: 'The same idea with shogi words',
@@ -564,8 +542,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'variants',
-    icon: Icons.castle_rounded,
-    colour: Color(0xFF3FA37C),
     titleEn: 'Xiangqi, janggi and variants',
     titleTr: 'Xiangqi, janggi ve varyantlar',
     subEn: 'One protocol, many games',
@@ -595,8 +571,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'gtp',
-    icon: Icons.blur_on_rounded,
-    colour: Color(0xFF7C8A99),
     titleEn: 'Go: GTP',
     titleTr: 'Go: GTP',
     subEn: 'Commands, answers and analysis',
@@ -646,8 +620,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'mancala',
-    icon: Icons.grain_rounded,
-    colour: Color(0xFF9A6B3F),
     titleEn: 'The mancala protocol',
     titleTr: 'Mangala protokolü',
     subEn: 'BoardCraft Mancala, and driving it from a script',
@@ -660,7 +632,7 @@ const lessons = <Lesson>[
       ),
       Talk([
         (true, 'uci', '', ''),
-        (false, 'id name BoardCraft Mancala 1.4  ·  uciok', '', ''),
+        (false, 'id name BoardCraft Mancala 2.0  ·  uciok', '', ''),
         (
           true,
           'setoption name UCI_Variant value mangala',
@@ -699,8 +671,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'classics',
-    icon: Icons.blur_on_rounded,
-    colour: Color(0xFF8C6A3F),
     titleEn: 'The old games',
     titleTr: 'Eski oyunlar',
     subEn: 'BoardCraft Classics: morris, hnefatafl, gomoku and more',
@@ -713,7 +683,7 @@ const lessons = <Lesson>[
       ),
       Talk([
         (true, 'uci', '', ''),
-        (false, 'id name BoardCraft Classics 1.3  ·  uciok', '', ''),
+        (false, 'id name BoardCraft Classics 2.0  ·  uciok', '', ''),
         (
           true,
           'setoption name UCI_Variant value morris',
@@ -743,8 +713,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'android',
-    icon: Icons.phone_android_rounded,
-    colour: Color(0xFFE0A84A),
     titleEn: 'Engines on Android',
     titleTr: 'Android\'de motorlar',
     subEn: 'The engine server and its two commands',
@@ -778,8 +746,6 @@ const lessons = <Lesson>[
   ),
   Lesson(
     id: 'strength',
-    icon: Icons.speed_rounded,
-    colour: Color(0xFFF0806A),
     titleEn: 'Speed, strength and testing',
     titleTr: 'Hız, güç ve deneme',
     subEn: 'Bench, Elo and engine matches',

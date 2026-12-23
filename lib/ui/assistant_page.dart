@@ -15,6 +15,7 @@ import '../catalog.dart';
 import 'apps_guide.dart';
 import 'model.dart';
 import 'palette.dart';
+import 'ratings.dart';
 import 'strings.dart';
 import 'widgets.dart';
 
@@ -61,11 +62,7 @@ class _AssistantPageState extends State<AssistantPage> {
         ? _engine
         : (fitting.length == 1 ? fitting.first : null);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: p.bg,
-        surfaceTintColor: Colors.transparent,
-        title: Text(s.assistant),
-      ),
+      appBar: AppBar(),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           0,
@@ -80,11 +77,7 @@ class _AssistantPageState extends State<AssistantPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Hero(
-                    icon: Icons.assistant_rounded,
-                    title: s.assistantTitle,
-                    body: s.assistantIntro,
-                  ),
+                  _Lead(title: s.assistantTitle, body: s.assistantIntro),
                   _StepHead(
                     n: 1,
                     title: s.assistantWhichApp,
@@ -230,59 +223,22 @@ class _AssistantPageState extends State<AssistantPage> {
   }
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero({required this.icon, required this.title, required this.body});
+/// What the page is for, in a title and a sentence or two.
+class _Lead extends StatelessWidget {
+  const _Lead({required this.title, required this.body});
 
-  final IconData icon;
   final String title, body;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    return Container(
-      margin: const EdgeInsets.only(top: 6, bottom: 4),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          colors: [p.accent.withAlpha(60), p.accent.withAlpha(14)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(color: p.accent.withAlpha(80)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: p.accent,
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: Icon(icon, color: p.onAccent),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: p.text,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(body, style: TextStyle(color: p.muted, height: 1.45)),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: titleStyle(20, p.text)),
+        const SizedBox(height: 10),
+        Text(body, style: TextStyle(color: p.muted, height: 1.5)),
+      ],
     );
   }
 }
@@ -357,8 +313,8 @@ class _AppTile extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
-          color: selected ? p.accent : p.border,
-          width: selected ? 2 : 1,
+          color: selected ? p.accent : Colors.transparent,
+          width: 2,
         ),
       ),
       child: InkWell(
@@ -379,7 +335,7 @@ class _AppTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${app.family} · ${app.games.map(s.game).join(', ')}',
+                  app.games.map(s.game).join(', '),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 11.5, color: p.muted),
@@ -395,49 +351,9 @@ class _AppTile extends StatelessWidget {
 
 // ------------------------------------------------------------ ratings
 
-/// A rating: the engine id (or a BoardCraft engine with its game), the
-/// rating and the list it comes from.
-class _Rating {
-  const _Rating(this.id, this.label, this.elo, {this.note = ''});
-
-  final String id;
-  final String label;
-  final int elo;
-  final String note;
-}
-
-/// CCRL Blitz (2'+1"), best versions, 5 December 2026. Multi-core
-/// versions where the list has them; Lc0 there runs on a graphics card.
-const List<_Rating> _chess = [
-  _Rating('stockfish', 'Stockfish', 3804),
-  _Rating('obsidian', 'Obsidian', 3775),
-  _Rating('berserk', 'Berserk', 3760),
-  _Rating('caissa', 'Caissa', 3749),
-  _Rating('stormphrax', 'Stormphrax', 3746),
-  _Rating('rubichess', 'RubiChess', 3728),
-  _Rating('ethereal', 'Ethereal', 3723),
-  _Rating('lc0', 'Leela Chess Zero', 3697, note: 'gpu'),
-  _Rating('koivisto', 'Koivisto', 3682),
-];
-
-/// BoardCraft's own engines on their own scale (first measured version =
-/// 1500), from matches against the previous version.
-const List<_Rating> _own = [
-  _Rating('bc-classics', 'Classics · gomoku', 1658),
-  _Rating('bc-mancala', 'Mancala · oware', 1622),
-  _Rating('bc-classics', 'Classics · fanorona', 1594),
-  _Rating('bc-classics', 'Classics · gomoku (standard)', 1589),
-  _Rating('bc-shatranj', 'Shatranj · shatranj', 1566),
-  _Rating('bc-mancala', 'Mancala · kalah', 1542),
-  _Rating('bc-shatranj', 'Shatranj · makruk', 1526),
-  _Rating('bc-classics', "Classics · nine men's morris", 1524),
-  _Rating('bc-classics', 'Classics · fox and geese', 1524),
-  _Rating('bc-mancala', 'Mancala · mangala', 1511),
-  _Rating('bc-classics', 'Classics · alquerque', 1507),
-];
-
-/// The score [d] Elo predicts for the stronger side (0..1).
-double expectedScore(int d) => 1 / (1 + math.pow(10, -d / 400));
+/// What a rating is called: its own label or its game.
+String ratingName(Rating r) =>
+    r.label.isEmpty ? S.instance.game(r.game) : r.label;
 
 class RatingsPage extends StatefulWidget {
   const RatingsPage({super.key, required this.model});
@@ -457,18 +373,14 @@ class _RatingsPageState extends State<RatingsPage> {
     final p = Palette.of(context);
     final s = S.instance;
     final m = widget.model;
-    final rows = _list == 'chess' ? _chess : _own;
+    final rows = _list == 'chess' ? chessRatings : ownRatings;
     final ref = rows[_ref.clamp(0, rows.length - 1)];
     final top = rows.map((r) => r.elo).reduce(math.max);
     final low = rows.map((r) => r.elo).reduce(math.min);
     final floor = low - (top - low) * 0.6 - 20;
     final installed = {for (final e in m.installedEngines) e.id};
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: p.bg,
-        surfaceTintColor: Colors.transparent,
-        title: Text(s.compareEngines),
-      ),
+      appBar: AppBar(),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           0,
@@ -483,11 +395,7 @@ class _RatingsPageState extends State<RatingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Hero(
-                    icon: Icons.leaderboard_rounded,
-                    title: s.compareTitle,
-                    body: s.compareIntro,
-                  ),
+                  _Lead(title: s.compareTitle, body: s.compareIntro),
                   const SizedBox(height: 14),
                   SegmentedButton<String>(
                     segments: [
@@ -538,7 +446,7 @@ class _RatingsPageState extends State<RatingsPage> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            s.compareHow(ref.label),
+                            s.compareHow(ratingName(ref)),
                             style: TextStyle(color: p.muted, height: 1.45),
                           ),
                         ),
@@ -576,7 +484,7 @@ class _RatingRow extends StatelessWidget {
     required this.onTap,
   });
 
-  final _Rating rating;
+  final Rating rating;
   final double fraction;
   final int diff;
   final bool isRef, installed;
@@ -589,7 +497,7 @@ class _RatingRow extends StatelessWidget {
     final score = (expectedScore(diff) * 100).round();
     final diffText = isRef
         ? s.reference
-        : '${diff > 0 ? '+' : ''}$diff · $score%';
+        : '${diff > 0 ? '+' : ''}$diff ($score%)';
     final diffColour = isRef ? p.accent : (diff >= 0 ? p.good : p.bad);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -597,7 +505,10 @@ class _RatingRow extends StatelessWidget {
         color: isRef ? p.accent.withAlpha(26) : p.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: isRef ? p.accent : p.border),
+          side: BorderSide(
+            color: isRef ? p.accent : Colors.transparent,
+            width: 2,
+          ),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -614,7 +525,7 @@ class _RatingRow extends StatelessWidget {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: rating.label,
+                              text: ratingName(rating),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 color: p.text,
@@ -663,14 +574,7 @@ class _RatingRow extends StatelessWidget {
                             Container(height: 8, color: p.raised),
                             FractionallySizedBox(
                               widthFactor: fraction.clamp(0.02, 1.0),
-                              child: Container(
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [p.accent.withAlpha(140), p.accent],
-                                  ),
-                                ),
-                              ),
+                              child: Container(height: 8, color: p.accent),
                             ),
                           ],
                         ),

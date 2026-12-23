@@ -1,7 +1,8 @@
 // The console: start an installed engine and talk to it in its protocol —
 // every line sent and received is shown, ready-made commands are one tap
 // away, and while it searches its analysis (depth, score, speed, best
-// line) is read out of the "info" lines and shown on top.
+// lines) is read out of the "info" lines and shown on top, with the moves
+// it thinks about on the board of the games that have one here.
 
 import 'dart:async';
 
@@ -11,6 +12,7 @@ import '../catalog.dart';
 import '../engine_protocol.dart';
 import '../prefs.dart';
 import '../store.dart';
+import 'boards.dart';
 import 'model.dart';
 import 'palette.dart';
 import 'strings.dart';
@@ -239,6 +241,10 @@ class _ConsolePageState extends State<ConsolePage> {
           'UCI_Variant': _game!,
       };
       final info = store.cachedInfo(e);
+      // Three lines are more to look at than one.
+      if (info?.options.any((x) => x.name == 'MultiPV') ?? false) {
+        options.putIfAbsent('MultiPV', () => '3');
+      }
       for (final o in options.entries) {
         final opt =
             info?.options.where((x) => x.name == o.key).firstOrNull ??
@@ -310,250 +316,374 @@ class _ConsolePageState extends State<ConsolePage> {
       _engineId = null;
     }
     final e = _entry;
-    final running = _session != null;
     // With the keyboard up only the log and the input stay.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final title = PageTitle(
+      s.navConsole,
+      subtitle: e == null ? s.consoleIntro : null,
+      padding: const EdgeInsets.fromLTRB(20, 20, 8, 12),
+      trailing: _log.isEmpty
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: s.copyLog,
+                  onPressed: () => copyText(
+                    context,
+                    [for (final l in _log) '${_prefix(l.kind)} ${l.text}']
+                        .join('\n'),
+                  ),
+                  icon: Icon(Icons.copy_all_rounded, color: p.muted),
+                ),
+                IconButton(
+                  tooltip: s.clear,
+                  onPressed: () => setState(_log.clear),
+                  icon: Icon(Icons.delete_sweep_outlined, color: p.muted),
+                ),
+              ],
+            ),
+    );
     return SafeArea(
       bottom: false,
-      child: PageWidth(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!typing)
-              PageTitle(
-                s.navConsole,
-                subtitle: s.consoleIntro,
-                trailing: _log.isEmpty
-                    ? null
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: s.copyLog,
-                            onPressed: () => copyText(
-                              context,
-                              [
-                                for (final l in _log)
-                                  '${_prefix(l.kind)} ${l.text}',
-                              ].join('\n'),
-                            ),
-                            icon: Icon(Icons.copy_all_rounded, color: p.muted),
-                          ),
-                          IconButton(
-                            tooltip: s.clear,
-                            onPressed: () => setState(_log.clear),
-                            icon: Icon(
-                              Icons.delete_sweep_outlined,
-                              color: p.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            if (installed.isEmpty)
-              Expanded(child: _Empty(onGo: () => m.openTab(0)))
-            else ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _engineId,
-                        key: ValueKey(_engineId),
-                        isExpanded: true,
-                        hint: Text(s.chooseEngine),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          filled: true,
-                          fillColor: p.surface,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        items: [
-                          for (final x in installed)
-                            DropdownMenuItem(
-                              value: x.id,
-                              child: Text(
-                                x.name,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) _choose(v);
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    running
-                        ? OutlinedButton.icon(
-                            onPressed: _stop,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: p.bad,
-                              minimumSize: const Size(0, 48),
-                            ),
-                            icon: const Icon(Icons.stop_rounded),
-                            label: Text(s.stop),
-                          )
-                        : FilledButton.icon(
-                            onPressed: e == null ? null : _start,
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                            ),
-                            icon: const Icon(Icons.play_arrow_rounded),
-                            label: Text(s.start),
-                          ),
-                  ],
-                ),
-              ),
-              if (e != null && e.games.length > 1)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                  child: Wrap(
-                    spacing: 6,
-                    children: [
-                      for (final g in e.games.keys)
-                        ChoiceChip(
-                          label: Text(s.game(g)),
-                          selected: g == _game,
-                          onSelected: (_) => setState(() => _game = g),
-                        ),
-                    ],
-                  ),
-                ),
-              if (e != null && !typing)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: _AnalysisCard(
-                    lines: _lines,
-                    last: _last,
-                    bestMove: _bestMove,
-                    searching: _searching,
-                    gtp: _protocol == 'gtp',
-                    onAnalyse: _analyse,
-                    onStop: () => _protocol == 'gtp'
-                        ? setState(() => _searching = false)
-                        : _send('stop'),
-                  ),
-                ),
-              const SizedBox(height: 10),
-              if (e != null)
+      child: LayoutBuilder(
+        builder: (context, box) {
+          if (installed.isEmpty) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                title,
+                Expanded(child: _Empty(onGo: () => m.openTab(0))),
+              ],
+            );
+          }
+          if (box.maxWidth >= 900) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 SizedBox(
-                  height: 40,
+                  width: (box.maxWidth * .36).clamp(380, 470),
                   child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.only(bottom: 20),
                     children: [
-                      for (final c in _quick)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ActionChip(
-                            label: Text(
-                              c,
-                              style: monoStyle.copyWith(
-                                color: p.text,
-                                fontSize: 12,
-                              ),
-                            ),
-                            onPressed: running ? () => _send(c) : null,
-                          ),
-                        ),
+                      title,
+                      _picker(installed),
+                      if (e != null) ...[
+                        ..._gameChoice(e),
+                        _analysis(tall: true),
+                      ],
                     ],
                   ),
                 ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0A0C0F),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: p.border),
-                  ),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 6, 4, 0),
-                        child: Row(
-                          children: [
-                            Pulse(
-                              colour: running ? p.good : p.muted,
-                              active: running && _searching,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                running
-                                    ? '${e?.name ?? ''} · ${protocolFamily(_protocol)}'
-                                    : s.consoleIdle,
-                                style: monoStyle.copyWith(
-                                  color: const Color(0xFF8C95A1),
-                                  fontSize: 11.5,
-                                ),
-                              ),
-                            ),
-                            FilterChip(
-                              visualDensity: VisualDensity.compact,
-                              label: Text(
-                                s.hideInfo,
-                                style: const TextStyle(fontSize: 11.5),
-                              ),
-                              selected: _hideInfo,
-                              onSelected: (v) => setState(() => _hideInfo = v),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(child: _logView()),
-                    ],
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 14, 14, 14),
+                    child: _terminal(),
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-                child: TextField(
-                  controller: _input,
-                  focusNode: _focus,
-                  enabled: running,
-                  style: monoStyle.copyWith(color: p.text),
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (v) {
-                    _send(v);
-                    _input.clear();
-                    _focus.requestFocus();
-                  },
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: running ? s.typeCommand : s.startFirst,
-                    prefixIcon: Icon(
-                      Icons.chevron_right_rounded,
-                      color: p.accent,
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(Icons.send_rounded, color: p.accent),
-                      onPressed: running
-                          ? () {
-                              _send(_input.text);
-                              _input.clear();
-                            }
-                          : null,
-                    ),
-                    filled: true,
-                    fillColor: p.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+              ],
+            );
+          }
+          return PageWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!typing) ...[
+                  title,
+                  _picker(installed),
+                  if (e != null) ...[
+                    ..._gameChoice(e),
+                    if (box.maxHeight > 560) _analysis(tall: false),
+                  ],
+                ],
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                    child: _terminal(),
                   ),
                 ),
-              ),
-            ],
-          ],
-        ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
+
+  /// The installed engines, side by side.
+  Widget _picker(List<EngineEntry> installed) {
+    final p = Palette.of(context);
+    final text = MediaQuery.textScalerOf(context).scale(12.5);
+    return SizedBox(
+      height: 66 + text * 1.5,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        children: [
+          for (final x in installed)
+            Semantics(
+              button: true,
+              selected: x.id == _engineId,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () {
+                  if (x.id != _engineId) _choose(x.id);
+                },
+                child: SizedBox(
+                  width: 88,
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: x.id == _engineId
+                                ? p.accent
+                                : Colors.transparent,
+                            width: 2.5,
+                          ),
+                        ),
+                        child: EngineMonogram(x, size: 44),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        x.name.replaceFirst('BoardCraft ', ''),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.2,
+                          fontWeight: x.id == _engineId
+                              ? FontWeight.w700
+                              : FontWeight.w400,
+                          color: x.id == _engineId ? p.text : p.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Which game, for engines that play several.
+  List<Widget> _gameChoice(EngineEntry e) {
+    if (e.games.length < 2) return const [];
+    final p = Palette.of(context);
+    return [
+      SizedBox(
+        height: 44,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          children: [
+            for (final g in e.games.keys)
+              Tooltip(
+                message: s.game(g),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(11),
+                  onTap: () => setState(() {
+                    _game = g;
+                    _lines.clear();
+                    _last = null;
+                    _bestMove = null;
+                  }),
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                        color: g == _game ? p.accent : Colors.transparent,
+                        width: 2,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        GameBoard(g, size: 34, square: true, radius: 7),
+                        if (g == _game)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: Text(
+                              s.game(g),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: p.text,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _analysis({required bool tall}) => Padding(
+    padding: EdgeInsets.fromLTRB(tall ? 20 : 12, 10, tall ? 20 : 12, 0),
+    child: _AnalysisCard(
+      game: _game ?? '',
+      tall: tall,
+      lines: _lines,
+      last: _last,
+      bestMove: _bestMove,
+      searching: _searching,
+      gtp: _protocol == 'gtp',
+      onAnalyse: _analyse,
+      onStop: () => _protocol == 'gtp'
+          ? setState(() => _searching = false)
+          : _send('stop'),
+    ),
+  );
+
+  /// The conversation: its state on top, the lines, ready-made commands
+  /// and the input, in one dark window in every theme.
+  Widget _terminal() {
+    final p = Palette.of(context);
+    final e = _entry;
+    final running = _session != null;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final glass = dark
+        ? Color.lerp(p.bg, const Color(0xFF000000), 0.5)!
+        : p.text;
+    const pale = Color(0xFFE9E6DA), dim = Color(0xFF93A39B);
+    return Material(
+      color: glass,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 6, 0),
+            child: Row(
+              children: [
+                Pulse(
+                  colour: running ? const Color(0xFF7BD88F) : dim,
+                  active: running && _searching,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    e == null
+                        ? s.chooseEngine
+                        : running
+                        ? '${e.name}, ${protocolFamily(_protocol)}'
+                        : '${e.name}, ${s.consoleIdle}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: dim, fontSize: 13),
+                  ),
+                ),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: _hideInfo ? const Color(0xFFE0A84A) : dim,
+                  ),
+                  onPressed: () => setState(() => _hideInfo = !_hideInfo),
+                  child: Text(s.hideInfo),
+                ),
+                if (e != null)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: running
+                          ? const Color(0xFFFF8A78)
+                          : const Color(0xFF7BD88F),
+                    ),
+                    onPressed: running ? _stop : _start,
+                    icon: Icon(
+                      running ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                      size: 20,
+                    ),
+                    label: Text(running ? s.stop : s.start),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(child: _logView(dim)),
+          if (running)
+            SizedBox(
+              height: 42,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+                children: [
+                  for (final c in _quick)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          backgroundColor: const Color(0x1FFFFFFF),
+                          foregroundColor: pale,
+                          minimumSize: const Size(0, 34),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          textStyle: monoStyle,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(9)),
+                          ),
+                        ),
+                        onPressed: () => _send(c),
+                        child: Text(c),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            child: TextField(
+              controller: _input,
+              focusNode: _focus,
+              enabled: running,
+              style: monoStyle.copyWith(color: pale, fontSize: 13.5),
+              cursorColor: const Color(0xFFE0A84A),
+              textInputAction: TextInputAction.send,
+              onSubmitted: (v) {
+                _send(v);
+                _input.clear();
+                _focus.requestFocus();
+              },
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: running ? s.typeCommand : s.startFirst,
+                hintStyle: const TextStyle(color: dim),
+                fillColor: const Color(0x14FFFFFF),
+                prefixIcon: const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Color(0xFFE0A84A),
+                ),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.send_rounded),
+                  color: const Color(0xFFE0A84A),
+                  disabledColor: const Color(0x4493A39B),
+                  onPressed: running
+                      ? () {
+                          _send(_input.text);
+                          _input.clear();
+                        }
+                      : null,
+                ),
+                border: _noLine,
+                enabledBorder: _noLine,
+                disabledBorder: _noLine,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static const _noLine = OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(13)),
+    borderSide: BorderSide.none,
+  );
 
   static String _prefix(LineKind k) => switch (k) {
     LineKind.sent => '>',
@@ -562,7 +692,7 @@ class _ConsolePageState extends State<ConsolePage> {
     LineKind.note => '#',
   };
 
-  Widget _logView() {
+  Widget _logView(Color dim) {
     final shown = _hideInfo
         ? [
             for (final l in _log)
@@ -577,7 +707,7 @@ class _ConsolePageState extends State<ConsolePage> {
           child: Text(
             s.consoleEmpty,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF6B7380), height: 1.5),
+            style: TextStyle(color: dim, height: 1.5),
           ),
         ),
       );
@@ -634,6 +764,8 @@ class _ConsolePageState extends State<ConsolePage> {
 
 class _AnalysisCard extends StatelessWidget {
   const _AnalysisCard({
+    required this.game,
+    required this.tall,
     required this.lines,
     required this.last,
     required this.bestMove,
@@ -643,6 +775,10 @@ class _AnalysisCard extends StatelessWidget {
     required this.onStop,
   });
 
+  final String game;
+
+  /// In the side column: the board over the numbers, not beside them.
+  final bool tall;
   final Map<int, InfoLine> lines;
   final InfoLine? last;
   final String? bestMove;
@@ -663,133 +799,195 @@ class _AnalysisCard extends StatelessWidget {
     } else if (top?.cp != null) {
       bar = (0.5 + top!.cp!.clamp(-1000, 1000) / 2000).toDouble();
     }
-    Widget stat(String label, String value) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10.5,
-              color: p.muted,
-              letterSpacing: 0.4,
-            ),
+    Widget stat(String label, String value) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(fontSize: 12.5, color: p.muted)),
+        Text(
+          value.isEmpty ? '–' : value,
+          maxLines: 1,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: p.text,
+            fontSize: 15,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
-          Text(
-            value.isEmpty ? '–' : value,
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: p.text,
-              fontSize: 15,
-            ),
-          ),
-        ],
+        ),
+      ],
+    );
+    final stats = [
+      stat(
+        s.depthLabel,
+        [
+          if (top?.depth != null) '${top!.depth}',
+          if (top?.selDepth != null) '${top!.selDepth}',
+        ].join('/'),
+      ),
+      stat(
+        s.speedLabel,
+        last?.nps == null ? '' : '${compactNumber(last!.nps!)}/s',
+      ),
+      stat(
+        s.nodesLabel,
+        last?.nodes == null ? '' : compactNumber(last!.nodes!),
+      ),
+      stat(
+        s.timeLabel,
+        last?.time == null
+            ? ''
+            : '${(last!.time! / 1000).toStringAsFixed(1)} s',
+      ),
+    ];
+    final score = Text(
+      top?.scoreText.isNotEmpty == true ? top!.scoreText : '0.00',
+      style: titleStyle(
+        24,
+        p.text,
+      ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    );
+    final button = searching
+        ? OutlinedButton.icon(
+            onPressed: onStop,
+            icon: const Icon(Icons.pause_rounded, size: 20),
+            label: Text(s.stop),
+          )
+        : FilledButton.icon(
+            onPressed: onAnalyse,
+            icon: const Icon(Icons.insights_rounded, size: 20),
+            label: Text(gtp ? s.askMove : s.analyse),
+          );
+    // Who stands better: ivory against the dark side.
+    final balance = ClipRRect(
+      borderRadius: BorderRadius.circular(5),
+      child: LinearProgressIndicator(
+        value: bar,
+        minHeight: 9,
+        color: const Color(0xFFF6EFDD),
+        backgroundColor: const Color(0xFF26352F),
       ),
     );
+    Widget? board(double size) => hasStart(game)
+        ? ThinkingBoard(
+            game,
+            size: size,
+            colour: const Color(0xFFE8792B),
+            moves: [
+              for (final k in keys.take(4))
+                if (lines[k]!.pv.isNotEmpty) lines[k]!.pv.first,
+            ],
+          )
+        : null;
+    final pvs = [
+      for (final k in keys.take(tall ? 4 : 3))
+        Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 58,
+                child: Text(
+                  lines[k]!.scoreText,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: p.accent,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  lines[k]!.pv.take(14).join(' '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: p.text),
+                ),
+              ),
+            ],
+          ),
+        ),
+    ];
+    final best = bestMove == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              s.bestMove(bestMove!),
+              style: TextStyle(color: p.good, fontWeight: FontWeight.w700),
+            ),
+          );
+    if (tall) {
+      return LayoutBuilder(
+        builder: (context, box) {
+          final b = board(box.maxWidth.clamp(200, 400));
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (b != null) ...[Center(child: b), const SizedBox(height: 16)],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [score, button],
+              ),
+              const SizedBox(height: 12),
+              balance,
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: stats,
+              ),
+              const SizedBox(height: 8),
+              ...pvs,
+              if (best != null) best,
+            ],
+          );
+        },
+      );
+    }
+    final b = board(164);
     return Panel(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      highlight: searching ? p.accent : null,
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                top?.scoreText.isNotEmpty == true ? top!.scoreText : '0.00',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.5,
-                  color: p.text,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              const SizedBox(width: 12),
+              if (b != null) ...[b, const SizedBox(width: 14)],
               Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: bar,
-                    minHeight: 8,
-                    color: const Color(0xFFF2F2F2),
-                    backgroundColor: const Color(0xFF2A2F36),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              searching
-                  ? OutlinedButton.icon(
-                      onPressed: onStop,
-                      icon: const Icon(Icons.pause_rounded, size: 18),
-                      label: Text(s.stop),
-                    )
-                  : FilledButton.icon(
-                      onPressed: onAnalyse,
-                      icon: const Icon(Icons.insights_rounded, size: 18),
-                      label: Text(gtp ? s.askMove : s.analyse),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: score),
+                        if (b == null) button,
+                      ],
                     ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              stat(
-                s.depthLabel,
-                [
-                  if (top?.depth != null) '${top!.depth}',
-                  if (top?.selDepth != null) '${top!.selDepth}',
-                ].join('/'),
-              ),
-              stat(
-                s.speedLabel,
-                last?.nps == null ? '' : '${compactNumber(last!.nps!)}/s',
-              ),
-              stat(
-                s.nodesLabel,
-                last?.nodes == null ? '' : compactNumber(last!.nodes!),
-              ),
-              stat(
-                s.timeLabel,
-                last?.time == null
-                    ? ''
-                    : '${(last!.time! / 1000).toStringAsFixed(1)} s',
-              ),
-            ],
-          ),
-          if (keys.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            for (final k in keys.take(4))
-              Padding(
-                padding: const EdgeInsets.only(top: 3),
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '${lines[k]!.scoreText.padRight(6)} ',
-                        style: monoStyle.copyWith(
-                          color: p.accent,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12,
-                        ),
+                    const SizedBox(height: 8),
+                    balance,
+                    const SizedBox(height: 10),
+                    if (b == null)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: stats,
+                      )
+                    else ...[
+                      Row(
+                        children: [
+                          Expanded(child: stats[0]),
+                          Expanded(child: stats[1]),
+                        ],
                       ),
-                      TextSpan(
-                        text: lines[k]!.pv.take(14).join(' '),
-                        style: monoStyle.copyWith(color: p.text, fontSize: 12),
-                      ),
+                      const SizedBox(height: 10),
+                      button,
                     ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  ],
                 ),
               ),
-          ],
-          if (bestMove != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              s.bestMove(bestMove!),
-              style: TextStyle(color: p.good, fontWeight: FontWeight.w700),
-            ),
-          ],
+            ],
+          ),
+          ...pvs,
+          if (best != null) best,
         ],
       ),
     );
@@ -811,7 +1009,7 @@ class _Empty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.terminal_rounded, size: 56, color: p.accent),
+            const GameBoard('morris', size: 150, live: true),
             const SizedBox(height: 14),
             Text(
               s.consoleNoEngine,

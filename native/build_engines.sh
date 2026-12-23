@@ -128,7 +128,7 @@ build_own() { # engine source platform
   echo "::group::$engine $platform"
   # shellcheck disable=SC2086
   if [ -n "${cc%% *}" ] && command -v "${cc%% *}" >/dev/null &&
-     $cc -O2 -std=gnu11 -pthread -o "$asset" "$src" -lm; then
+     $cc -O3 -std=gnu11 -pthread -o "$asset" "$src" -lm; then
     $strip_cmd "$asset" 2>/dev/null || true
     chmod 755 "$asset"
     SUMMARY+=("| $engine | $platform | $(du -h "$asset" | cut -f1) |")

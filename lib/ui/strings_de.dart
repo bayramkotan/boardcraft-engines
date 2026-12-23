@@ -7,7 +7,8 @@ class SDe extends S {
   const SDe() : super('de');
 
   @override
-  String get subtitle => 'Engines für BoardCraft. Installieren Sie eine, BoardCraft findet sie von selbst.';
+  String get subtitle =>
+      'Engines für BoardCraft. Installieren Sie eine, BoardCraft findet sie von selbst.';
 
   @override
   String get all => 'Alle';
@@ -15,7 +16,7 @@ class SDe extends S {
   @override
   String game(String id) => switch (id) {
     'chess' => 'Schach',
-    'chessvariants' => 'Schachvarianten',
+    'chessvariants' => _t('Chess variants', 'Satranç varyantları'),
     'shogi' => 'Shogi',
     'xiangqi' => 'Xiangqi',
     'janggi' => 'Janggi',
@@ -54,8 +55,31 @@ class SDe extends S {
   String get installed => 'Installiert';
 
   @override
-  String get notForDevice =>
-      'Kein Build für dieses Gerät';
+  String get canInstall => 'Bereit zur Installation';
+
+  @override
+  String get openConsole => 'In der Konsole öffnen';
+
+  @override
+  String get strength => 'Stärke';
+
+  @override
+  String get licenceLabel => 'Lizenz';
+
+  @override
+  String get sizeLabel => 'Größe';
+
+  @override
+  String get useAnEngine => 'Engine anderswo nutzen';
+
+  @override
+  String get pickEngine => 'Wählen Sie eine Engine, um ihre Seite zu sehen.';
+
+  @override
+  String sinceFirst(int d) => '+$d Elo seit der ersten Version';
+
+  @override
+  String get notForDevice => 'Kein Build für dieses Gerät';
 
   @override
   String get downloading => 'Wird geladen';
@@ -67,19 +91,17 @@ class SDe extends S {
   String failed(String why) => 'Fehlgeschlagen: $why';
 
   @override
-  String get serverOn =>
-      'Engine-Server läuft';
+  String get serverOn => 'Engine-Server läuft';
 
   @override
-  String get serverOff =>
-      'Engine-Server ist gestoppt';
+  String get serverOff => 'Engine-Server ist gestoppt';
 
   @override
-  String get serverAsk =>
-      'Engine-Server starten?';
+  String get serverAsk => 'Engine-Server starten?';
 
   @override
-  String get serverAskBody => 'BoardCraft braucht ihn, um mit den hier installierten Engines zu spielen. Er läuft mit einer Benachrichtigung im Hintergrund, bis Sie ihn stoppen.';
+  String get serverAskBody =>
+      'BoardCraft braucht ihn, um mit den hier installierten Engines zu spielen. Er läuft mit einer Benachrichtigung im Hintergrund, bis Sie ihn stoppen.';
 
   @override
   String get rememberChoice => 'Auswahl merken';
@@ -104,10 +126,12 @@ class SDe extends S {
   };
 
   @override
-  String get serverHint => 'BoardCraft spielt über diesen Server mit den installierten Engines.';
+  String get serverHint =>
+      'BoardCraft spielt über diesen Server mit den installierten Engines.';
 
   @override
-  String get desktopHint => 'BoardCraft auf diesem Computer liest die installierten Engines aus:';
+  String get desktopHint =>
+      'BoardCraft auf diesem Computer liest die installierten Engines aus:';
 
   @override
   String get source => 'Quelle';
@@ -119,8 +143,7 @@ class SDe extends S {
   String get refresh => 'Katalog aktualisieren';
 
   @override
-  String engineCount(int n, int inst) =>
-      '$n Engines · $inst installiert';
+  String engineCount(int n, int inst) => '$inst von $n Engines installiert';
 
   @override
   String get openSource => 'Open Source';
@@ -129,8 +152,7 @@ class SDe extends S {
   String get freeware => 'Kostenlos, Closed Source';
 
   @override
-  String get confirmRemove =>
-      'Diese Engine entfernen?';
+  String get confirmRemove => 'Diese Engine entfernen?';
 
   @override
   String get cancel => 'Abbrechen';
@@ -148,22 +170,27 @@ class SDe extends S {
   String get connectTitle => 'Verbinden';
 
   @override
-  String get connectSub => 'wie sie startet und wie eine Oberfläche mit ihr spricht';
+  String get connectSub =>
+      'wie sie startet und wie eine Oberfläche mit ihr spricht';
 
   @override
   String get connectHow => 'So funktioniert es';
 
   @override
-  String connectStep1(String f) => 'Die Engine ist ein Programm ohne Fenster. Eine Oberfläche startet sie und schreibt $f-Befehle in ihre Eingabe, einen pro Zeile.';
+  String connectStep1(String f) =>
+      'Die Engine ist ein Programm ohne Fenster. Eine Oberfläche startet sie und schreibt $f-Befehle in ihre Eingabe, einen pro Zeile.';
 
   @override
-  String get connectStep2 => 'Die Engine antwortet in ihrer Ausgabe: ihr Name, ihre Optionen, dann ihre Analyse und der gewählte Zug.';
+  String get connectStep2 =>
+      'Die Engine antwortet in ihrer Ausgabe: ihr Name, ihre Optionen, dann ihre Analyse und der gewählte Zug.';
 
   @override
-  String get connectStep3 => 'Vor der ersten Suche setzt die Oberfläche die Optionen unten; ohne sie spielt die Engine vielleicht ein anderes Spiel oder findet ihr Netz nicht.';
+  String get connectStep3 =>
+      'Vor der ersten Suche setzt die Oberfläche die Optionen unten; ohne sie spielt die Engine vielleicht ein anderes Spiel oder findet ihr Netz nicht.';
 
   @override
-  String connectStep4(String f) => 'Jede Oberfläche, die $f spricht, kann sie nutzen: Programm angeben und $f wählen.';
+  String connectStep4(String f) =>
+      'Jede Oberfläche, die $f spricht, kann sie nutzen: Programm angeben und $f wählen.';
 
   @override
   String get connectStart => 'Starten';
@@ -175,45 +202,51 @@ class SDe extends S {
   String get connectCommand => 'Befehlszeile (im Terminal ausprobieren)';
 
   @override
-  String get connectArgs => 'Diese Argumente gehören zum Befehl: tragen Sie sie auch in das Feld "Argumente" der Oberfläche ein.';
+  String get connectArgs =>
+      'Diese Argumente gehören zum Befehl: tragen Sie sie auch in das Feld "Argumente" der Oberfläche ein.';
 
   @override
-  String get connectInstallFirst => 'Installieren Sie zuerst die Engine; das Programm erscheint unter diesem Pfad.';
+  String get connectInstallFirst =>
+      'Installieren Sie zuerst die Engine; das Programm erscheint unter diesem Pfad.';
 
   @override
   String get connectOptions => 'Zu setzende Optionen';
 
   @override
-  String get connectAndroid => 'Android lässt nur diese App die heruntergeladenen Programme ausführen, daher führt ihr Engine-Server sie aus: Verbinden Sie sich auf diesem Gerät mit 127.0.0.1:$hostPort und senden Sie "run <id>"; nach "ok" ist die Verbindung die Engine.';
+  String get connectAndroid =>
+      'Android lässt nur diese App die heruntergeladenen Programme ausführen, daher führt ihr Engine-Server sie aus: Verbinden Sie sich auf diesem Gerät mit 127.0.0.1:$hostPort und senden Sie "run <id>"; nach "ok" ist die Verbindung die Engine.';
 
   @override
-  String get connectAndroidShell =>
-      'in Termux, bei laufendem Server';
+  String get connectAndroidShell => 'in Termux, bei laufendem Server';
 
   @override
-  String get connectAndroidApps => 'Eine Android-Oberfläche kann dasselbe über einen Socket tun ("list" liefert alle installierten Engines als JSON). BoardCraft macht genau das.';
+  String get connectAndroidApps =>
+      'Eine Android-Oberfläche kann dasselbe über einen Socket tun ("list" liefert alle installierten Engines als JSON). BoardCraft macht genau das.';
 
   @override
-  String get connectMacos => 'Noch kein macOS-Build. Die Engine lässt sich aus dem Quellcode mit make und einem C/C++-Compiler bauen:';
+  String get connectMacos =>
+      'Noch kein macOS-Build. Die Engine lässt sich aus dem Quellcode mit make und einem C/C++-Compiler bauen:';
 
   @override
-  String connectSession(String f) =>
-      'Eine erste $f-Sitzung';
+  String connectSession(String f) => 'Eine erste $f-Sitzung';
 
   @override
   String get connectOtherGuis => 'In anderen Oberflächen';
 
   @override
-  String connectGuiHow(String f) => 'In der Engine-Verwaltung der Oberfläche: neue Engine hinzufügen, das Programm oben wählen, Protokoll $f, ggf. Argumente und Optionen ergänzen. Tippen Sie auf einen Namen, um die Adresse zu kopieren.';
+  String connectGuiHow(String f) =>
+      'In der Engine-Verwaltung der Oberfläche: neue Engine hinzufügen, das Programm oben wählen, Protokoll $f, ggf. Argumente und Optionen ergänzen. Tippen Sie auf einen Namen, um die Adresse zu kopieren.';
 
   @override
-  String get connectNoGui => 'Noch keine andere Oberfläche spielt Mancala mit Engines. Das Protokoll ist reiner Text (siehe oben): Ein kurzes Skript kann es steuern.';
+  String get connectNoGui =>
+      'Noch keine andere Oberfläche spielt Mancala mit Engines. Das Protokoll ist reiner Text (siehe oben): Ein kurzes Skript kann es steuern.';
 
   @override
   String get connectBoardCraft => 'BoardCraft';
 
   @override
-  String get connectBoardCraftBody => 'BoardCraft braucht nichts davon: Es findet die installierten Engines selbst (registry.json am Computer, der Engine-Server unter Android) und listet sie in seiner Engine-Auswahl.';
+  String get connectBoardCraftBody =>
+      'BoardCraft braucht nichts davon: Es findet die installierten Engines selbst (registry.json am Computer, der Engine-Server unter Android) und listet sie in seiner Engine-Auswahl.';
 
   @override
   String get copy => 'Kopieren';
@@ -222,7 +255,8 @@ class SDe extends S {
   String get copied => 'Kopiert';
 
   @override
-  String get checksumFailed => 'Der Download ist beschädigt (Prüfsumme stimmt nicht); er wurde nicht installiert.';
+  String get checksumFailed =>
+      'Der Download ist beschädigt (Prüfsumme stimmt nicht); er wurde nicht installiert.';
 
   @override
   String get benchTitle => 'Geschwindigkeitstest';
@@ -231,8 +265,7 @@ class SDe extends S {
   String get benchRunning => 'Geschwindigkeitstest läuft…';
 
   @override
-  String get benchNone =>
-      'Diese Engine hat keinen Geschwindigkeitstest.';
+  String get benchNone => 'Diese Engine hat keinen Geschwindigkeitstest.';
 
   @override
   String benchResult(int nps) {
@@ -272,19 +305,18 @@ class SDe extends S {
   String get nothingFound => 'Keine Engine passt.';
 
   @override
-  String updatesWaiting(int n) => n == 1
-      ? '1 Engine hat ein Update'
-      : '$n Engines haben Updates';
+  String updatesWaiting(int n) =>
+      n == 1 ? '1 Engine hat ein Update' : '$n Engines haben Updates';
 
   @override
   String get updateAll => 'Alle aktualisieren';
 
   @override
-  String get ownEngine =>
-      'Von diesem Computer hinzugefügt';
+  String get ownEngine => 'Von diesem Computer hinzugefügt';
 
   @override
-  String get confirmRemoveOwn => 'Aus der Liste entfernen? Das Programm selbst bleibt, wo es ist.';
+  String get confirmRemoveOwn =>
+      'Aus der Liste entfernen? Das Programm selbst bleibt, wo es ist.';
 
   @override
   String get notInstalled => 'Nicht installiert';
@@ -296,20 +328,16 @@ class SDe extends S {
   String get options => 'Optionen';
 
   @override
-  String get optionsSub =>
-      'Jede Einstellung der Engine';
+  String get optionsSub => 'Jede Einstellung der Engine';
 
   @override
-  String optionsChanged(int n) =>
-      '$n vom Standard geändert';
+  String optionsChanged(int n) => '$n vom Standard geändert';
 
   @override
-  String get noOptionsShort =>
-      'Dieses Protokoll hat keine Optionen';
+  String get noOptionsShort => 'Dieses Protokoll hat keine Optionen';
 
   @override
-  String get consoleSub =>
-      'Mit ihr sprechen, ihr beim Denken zusehen';
+  String get consoleSub => 'Mit ihr sprechen, ihr beim Denken zusehen';
 
   @override
   String get otherApps => 'Andere Apps';
@@ -336,20 +364,18 @@ class SDe extends S {
   String get stepByStep => 'Schritt-für-Schritt-Anleitungen';
 
   @override
-  String get optionsHint => 'Direkt aus der Engine gelesen. Geänderte Werte werden in der Registry gespeichert: BoardCraft und andere Programme, die sie lesen, starten die Engine damit. Variante und Netz jedes Spiels werden für Sie gesetzt.';
+  String get optionsHint =>
+      'Direkt aus der Engine gelesen. Geänderte Werte werden in der Registry gespeichert: BoardCraft und andere Programme, die sie lesen, starten die Engine damit. Variante und Netz jedes Spiels werden für Sie gesetzt.';
 
   @override
-  String get optionsSaved =>
-      'Optionen in der Registry gespeichert';
+  String get optionsSaved => 'Optionen in der Registry gespeichert';
 
   @override
-  String saveOptions(int n) => n == 0
-      ? 'Speichern: zurück zu den Standards'
-      : '$n Änderungen speichern';
+  String saveOptions(int n) =>
+      n == 0 ? 'Speichern: zurück zu den Standards' : '$n Änderungen speichern';
 
   @override
-  String get unsavedTitle =>
-      'Ohne Speichern verlassen?';
+  String get unsavedTitle => 'Ohne Speichern verlassen?';
 
   @override
   String get unsavedBody => 'Ihre Änderungen hier gehen verloren.';
@@ -361,8 +387,7 @@ class SDe extends S {
   String get keepEditing => 'Weiter bearbeiten';
 
   @override
-  String get readAgain =>
-      'Optionen neu lesen';
+  String get readAgain => 'Optionen neu lesen';
 
   @override
   String get resetAll => 'Alle auf Standard';
@@ -374,8 +399,7 @@ class SDe extends S {
   String get searchOptions => 'Optionen suchen';
 
   @override
-  String get noOptions =>
-      'Diese Engine bietet keine Optionen.';
+  String get noOptions => 'Diese Engine bietet keine Optionen.';
 
   @override
   String get commonOptions => 'Meistgenutzt';
@@ -390,7 +414,8 @@ class SDe extends S {
   String get empty => 'leer';
 
   @override
-  String get consoleIntro => 'Starten Sie eine Engine und sprechen Sie in ihrem Protokoll mit ihr.';
+  String get consoleIntro =>
+      'Starten Sie eine Engine und sprechen Sie in ihrem Protokoll mit ihr.';
 
   @override
   String consoleStarted(String name) => '$name gestartet';
@@ -417,10 +442,12 @@ class SDe extends S {
   String get startFirst => 'Starten Sie zuerst die Engine';
 
   @override
-  String get consoleEmpty => 'Tippen Sie auf Analysieren für einen fertigen Start, oder auf Starten und geben Sie Befehle selbst ein. Gesendete Zeilen sind golden, die Antworten der Engine grau.';
+  String get consoleEmpty =>
+      'Tippen Sie auf Analysieren für einen fertigen Start, oder auf Starten und geben Sie Befehle selbst ein. Gesendete Zeilen sind golden, die Antworten der Engine grau.';
 
   @override
-  String get consoleNoEngine => 'Noch keine Engine installiert. Installieren Sie eine auf der Seite Engines und kommen Sie zurück, um mit ihr zu sprechen.';
+  String get consoleNoEngine =>
+      'Noch keine Engine installiert. Installieren Sie eine auf der Seite Engines und kommen Sie zurück, um mit ihr zu sprechen.';
 
   @override
   String get analyse => 'Analysieren';
@@ -429,22 +456,23 @@ class SDe extends S {
   String get askMove => 'Zug anfordern';
 
   @override
-  String get depthLabel => 'TIEFE';
+  String get depthLabel => 'Tiefe';
 
   @override
-  String get speedLabel => 'TEMPO';
+  String get speedLabel => 'Tempo';
 
   @override
-  String get nodesLabel => 'KNOTEN';
+  String get nodesLabel => 'Knoten';
 
   @override
-  String get timeLabel => 'ZEIT';
+  String get timeLabel => 'Zeit';
 
   @override
   String bestMove(String m) => 'Bester Zug: $m';
 
   @override
-  String get appsIntro => 'Jede Engine hier funktioniert auch in anderen Programmen. Öffnen Sie eine App für die genauen Schritte; Programm und Argumente sind kopierbereit.';
+  String get appsIntro =>
+      'Jede Engine hier funktioniert auch in anderen Programmen. Öffnen Sie eine App für die genauen Schritte; Programm und Argumente sind kopierbereit.';
 
   @override
   String get thisEngine => 'Diese Engine';
@@ -456,10 +484,12 @@ class SDe extends S {
   String get assistantTitle => 'Eine Engine in einem anderen Programm nutzen';
 
   @override
-  String get assistantSub => 'Arena, Cute Chess, DroidFish, Sabaki… Schritt für Schritt';
+  String get assistantSub =>
+      'Arena, Cute Chess, DroidFish, Sabaki… Schritt für Schritt';
 
   @override
-  String get assistantIntro => 'Wählen Sie das Programm, in dem Sie spielen oder analysieren, und eine Ihrer Engines: Sie erhalten genau die Schritte für dieses Programm, mit Pfad und Argumenten der Engine zum Kopieren.';
+  String get assistantIntro =>
+      'Wählen Sie das Programm, in dem Sie spielen oder analysieren, und eine Ihrer Engines: Sie erhalten genau die Schritte für dieses Programm, mit Pfad und Argumenten der Engine zum Kopieren.';
 
   @override
   String get assistantWhichApp => 'Welches Programm?';
@@ -468,21 +498,21 @@ class SDe extends S {
   String get assistantWhichEngine => 'Welche Engine?';
 
   @override
-  String assistantDoThis(String app) =>
-      'In $app so vorgehen';
+  String assistantDoThis(String app) => 'In $app so vorgehen';
 
   @override
   String get assistantAllApps => 'Auch Programme für andere Geräte zeigen';
 
   @override
-  String get assistantThisDevice =>
-      'Nur Programme für dieses Gerät';
+  String get assistantThisDevice => 'Nur Programme für dieses Gerät';
 
   @override
-  String assistantNoEngine(String app) => 'Noch keine Ihrer installierten Engines spielt in $app. Installieren Sie auf der Engine-Seite eine, die dieses Spiel spielt.';
+  String assistantNoEngine(String app) =>
+      'Noch keine Ihrer installierten Engines spielt in $app. Installieren Sie auf der Engine-Seite eine, die dieses Spiel spielt.';
 
   @override
-  String get assistantAndroidNote => 'Unter Android kann eine andere App kein Programm dieser App selbst starten: Lassen Sie den Engine-Server an (Einstellungen, Server) und verbinden Sie sich damit, oder nutzen Sie den Engine-Import der App, falls vorhanden.';
+  String get assistantAndroidNote =>
+      'Unter Android kann eine andere App kein Programm dieser App selbst starten: Lassen Sie den Engine-Server an (Einstellungen, Server) und verbinden Sie sich damit, oder nutzen Sie den Engine-Import der App, falls vorhanden.';
 
   @override
   String get compareEngines => 'Engines vergleichen';
@@ -491,11 +521,11 @@ class SDe extends S {
   String get compareSub => 'Elo, Unterschiede und erwartete Ergebnisse';
 
   @override
-  String get compareTitle =>
-      'Wie stark ist jede Engine?';
+  String get compareTitle => 'Wie stark ist jede Engine?';
 
   @override
-  String get compareIntro => 'Tippen Sie auf eine Engine, um die anderen mit ihr zu vergleichen: Elo-Unterschied und das in einem Match erwartete Ergebnis.';
+  String get compareIntro =>
+      'Tippen Sie auf eine Engine, um die anderen mit ihr zu vergleichen: Elo-Unterschied und das in einem Match erwartete Ergebnis.';
 
   @override
   String get ratingsChess => 'Schach (CCRL)';
@@ -504,16 +534,20 @@ class SDe extends S {
   String get ratingsOwn => 'BoardCraft-Engines';
 
   @override
-  String get ratingsChessSource => 'CCRL Blitz (2 Min + 1 s), beste Version jeder Engine, 5. Dezember 2026. Die Engines hier können andere Versionen sein.';
+  String get ratingsChessSource =>
+      'CCRL Blitz (2 Min + 1 s), beste Version jeder Engine, 5. Dezember 2026. Die Engines hier können andere Versionen sein.';
 
   @override
-  String get ratingsOwnSource => 'Von BoardCraft gemessen: jede Version gegen die vorherige, erste gemessene Version = 1500. Nicht mit der Schachliste vergleichbar.';
+  String get ratingsOwnSource =>
+      'Von BoardCraft gemessen: jede Version gegen die vorherige, erste gemessene Version = 1500. Nicht mit der Schachliste vergleichbar.';
 
   @override
-  String get ratingsNotes => 'Die Wertungen gelten für viele Kerne; auf einem Telefon ist jede Engine etwa gleich viel schwächer. Leela Chess Zero steht mit Grafikkarte und großem Netz in der Liste: hier läuft sie auf dem Prozessor mit kleinem Netz und ist viel schwächer. Maia spielt wie ein Mensch ihrer Wertung (1100, 1500, 1900) und steht nicht in dieser Liste.';
+  String get ratingsNotes =>
+      'Die Wertungen gelten für viele Kerne; auf einem Telefon ist jede Engine etwa gleich viel schwächer. Leela Chess Zero steht mit Grafikkarte und großem Netz in der Liste: hier läuft sie auf dem Prozessor mit kleinem Netz und ist viel schwächer. Maia spielt wie ein Mensch ihrer Wertung (1100, 1500, 1900) und steht nicht in dieser Liste.';
 
   @override
-  String compareHow(String name) => 'Verglichen mit $name: + stärker, − schwächer; der Prozentwert ist das gegen sie erwartete Ergebnis.';
+  String compareHow(String name) =>
+      'Verglichen mit $name: + stärker, − schwächer; der Prozentwert ist das gegen sie erwartete Ergebnis.';
 
   @override
   String get reference => 'Referenz';
@@ -522,7 +556,8 @@ class SDe extends S {
   String get ratingGpu => '(Grafikkarte)';
 
   @override
-  String get learnIntro => 'Wie Engines denken und wie Programme mit ihnen sprechen – von der ersten Idee bis zur eigenen Steuerung.';
+  String get learnIntro =>
+      'Wie Engines denken und wie Programme mit ihnen sprechen – von der ersten Idee bis zur eigenen Steuerung.';
 
   @override
   String learnLevel(int level) => switch (level) {
@@ -541,14 +576,13 @@ class SDe extends S {
   String get learnConsoleSub => 'Die Befehle der Lektionen selbst eingeben';
 
   @override
-  String get startHere => 'HIER BEGINNEN';
+  String get startHere => 'Hier anfangen';
 
   @override
-  String get continueLearning => 'NÄCHSTE LEKTION';
+  String get continueLearning => 'Nächste Lektion';
 
   @override
-  String lessonsDone(int done, int all) =>
-      '$done von $all Lektionen gelesen';
+  String lessonsDone(int done, int all) => '$done von $all Lektionen gelesen';
 
   @override
   String minutes(int n) => '$n Min.';
@@ -588,13 +622,15 @@ class SDe extends S {
   String get engineServer => 'Engine-Server';
 
   @override
-  String get serverIdleNote => 'Er stoppt von selbst nach zehn Minuten ohne laufende Engine; BoardCraft startet ihn neu, wenn es eine braucht.';
+  String get serverIdleNote =>
+      'Er stoppt von selbst nach zehn Minuten ohne laufende Engine; BoardCraft startet ihn neu, wenn es eine braucht.';
 
   @override
   String get customPort => 'Eigener Port';
 
   @override
-  String get customPortNote => 'Aus: Standard 47811. Wenn Sie ihn ändern, stellen Sie in BoardCraft denselben Port ein (Einstellungen, Engines).';
+  String get customPortNote =>
+      'Aus: Standard 47811. Wenn Sie ihn ändern, stellen Sie in BoardCraft denselben Port ein (Einstellungen, Engines).';
 
   @override
   String get portLabel => 'Port';
@@ -609,10 +645,12 @@ class SDe extends S {
   String get ownEngines => 'Eigene Engines';
 
   @override
-  String get ownEnginesHint => 'Jedes Engine-Programm auf diesem Computer kann hinzugefügt werden: Es kommt in die Registry, sodass BoardCraft und die Konsole es auch nutzen können.';
+  String get ownEnginesHint =>
+      'Jedes Engine-Programm auf diesem Computer kann hinzugefügt werden: Es kommt in die Registry, sodass BoardCraft und die Konsole es auch nutzen können.';
 
   @override
-  String get ownEnginesAndroid => 'Unter Android laufen nur Engines, die diese App heruntergeladen hat; eigene hinzufügen geht unter Windows, Linux und macOS.';
+  String get ownEnginesAndroid =>
+      'Unter Android laufen nur Engines, die diese App heruntergeladen hat; eigene hinzufügen geht unter Windows, Linux und macOS.';
 
   @override
   String get addEngine => 'Engine hinzufügen';
@@ -624,14 +662,15 @@ class SDe extends S {
   String get protocolLabel => 'Protokoll';
 
   @override
-  String get useElsewhere =>
-      'In anderen Programmen nutzen';
+  String get useElsewhere => 'In anderen Programmen nutzen';
 
   @override
-  String get useElsewhereDesktop => 'Wählen Sie den Starter unten in jeder Oberfläche (Arena, Cute Chess, Sabaki, BanksiaGUI...) als Engine-Programm. Sein Pfad bleibt bei Engine-Updates gleich, und er startet die Engine mit ihrem Ordner und ihren Argumenten.';
+  String get useElsewhereDesktop =>
+      'Wählen Sie den Starter unten in jeder Oberfläche (Arena, Cute Chess, Sabaki, BanksiaGUI...) als Engine-Programm. Sein Pfad bleibt bei Engine-Updates gleich, und er startet die Engine mit ihrem Ordner und ihren Argumenten.';
 
   @override
-  String get useElsewhereAndroid => 'Andere Apps erreichen die Engine über den Engine-Server: Verbinden Sie sich mit der Adresse unten und senden Sie den Befehl; danach spricht die Verbindung direkt mit der Engine.';
+  String get useElsewhereAndroid =>
+      'Andere Apps erreichen die Engine über den Engine-Server: Verbinden Sie sich mit der Adresse unten und senden Sie den Befehl; danach spricht die Verbindung direkt mit der Engine.';
 
   @override
   String get launcher => 'Starter';
@@ -640,10 +679,12 @@ class SDe extends S {
   String get noConnection => 'keine Internetverbindung (viermal versucht)';
 
   @override
-  String get secureFailed => 'die sichere Verbindung kam nicht zustande (Datum und Uhrzeit prüfen)';
+  String get secureFailed =>
+      'die sichere Verbindung kam nicht zustande (Datum und Uhrzeit prüfen)';
 
   @override
-  String get fileMissing => 'die Datei ist noch nicht auf dem Server (später Aktualisieren versuchen)';
+  String get fileMissing =>
+      'die Datei ist noch nicht auf dem Server (später Aktualisieren versuchen)';
 
   @override
   String diskProblem(String why) =>
@@ -656,11 +697,11 @@ class SDe extends S {
   String get serverCommand => 'Befehl';
 
   @override
-  String get launchersTitle =>
-      'Starter für andere Programme';
+  String get launchersTitle => 'Starter für andere Programme';
 
   @override
-  String get launchersBody => 'Ein kleiner Starter je installierter Engine in einem Ordner, mit einem Pfad, der sich nie ändert.';
+  String get launchersBody =>
+      'Ein kleiner Starter je installierter Engine in einem Ordner, mit einem Pfad, der sich nie ändert.';
 
   @override
   String get launcherFolder => 'Starter-Ordner';
@@ -680,31 +721,31 @@ class SDe extends S {
   String get densityLabel => 'Dichte';
 
   @override
-  String densityName(String id) =>
-      id == 'compact' ? 'Kompakt' : 'Bequem';
+  String densityName(String id) => id == 'compact' ? 'Kompakt' : 'Bequem';
 
   @override
   String get behaviour => 'Verhalten';
 
   @override
-  String get catalogAtStart =>
-      'Katalog beim Start laden';
+  String get catalogAtStart => 'Katalog beim Start laden';
 
   @override
-  String get catalogAtStartSub => 'Aus: die letzte Kopie wird benutzt, bis Sie auf Aktualisieren tippen.';
+  String get catalogAtStartSub =>
+      'Aus: die letzte Kopie wird benutzt, bis Sie auf Aktualisieren tippen.';
 
   @override
-  String get showClosed =>
-      'Closed-Source-Engines zeigen';
+  String get showClosed => 'Closed-Source-Engines zeigen';
 
   @override
-  String get showClosedSub => 'Kostenlose Engines von den Seiten ihrer Autoren.';
+  String get showClosedSub =>
+      'Kostenlose Engines von den Seiten ihrer Autoren.';
 
   @override
   String get engineDefaults => 'Engine-Standards';
 
   @override
-  String get engineDefaultsSub => 'Jede Engine mit dieser Option erhält diese Werte, außer Sie setzen auf ihrer Optionsseite einen eigenen.';
+  String get engineDefaultsSub =>
+      'Jede Engine mit dieser Option erhält diese Werte, außer Sie setzen auf ihrer Optionsseite einen eigenen.';
 
   @override
   String get threadsLabel => 'Threads';
@@ -716,8 +757,7 @@ class SDe extends S {
   String get engineOwnDefault => 'Standard der Engine';
 
   @override
-  String deviceCores(int n) =>
-      'Dieses Gerät: $n logische Kerne';
+  String deviceCores(int n) => 'Dieses Gerät: $n logische Kerne';
 
   @override
   String get consoleLabel => 'Konsole';
@@ -726,15 +766,14 @@ class SDe extends S {
   String get consoleFontLabel => 'Textgröße';
 
   @override
-  String get consoleTimesLabel =>
-      'Uhrzeit vor jeder Zeile';
+  String get consoleTimesLabel => 'Uhrzeit vor jeder Zeile';
 
   @override
-  String get resetSettings =>
-      'Alle Einstellungen zurücksetzen';
+  String get resetSettings => 'Alle Einstellungen zurücksetzen';
 
   @override
-  String get resetSettingsSub => 'Aussehen, Verhalten, Engine-Standards und Konsole kehren zu den Standards zurück (Sprache und Lektionen bleiben).';
+  String get resetSettingsSub =>
+      'Aussehen, Verhalten, Engine-Standards und Konsole kehren zu den Standards zurück (Sprache und Lektionen bleiben).';
 
   @override
   String get resetDone => 'Einstellungen zurückgesetzt';
@@ -746,8 +785,7 @@ class SDe extends S {
   String get optionalLabel => 'optional';
 
   @override
-  String get noSuchFile =>
-      'Unter diesem Pfad gibt es keine Datei.';
+  String get noSuchFile => 'Unter diesem Pfad gibt es keine Datei.';
 
   @override
   String get storage => 'Speicher';
@@ -756,22 +794,22 @@ class SDe extends S {
   String get appFolder => 'App-Ordner';
 
   @override
-  String get usedSpace =>
-      'Von Engines belegter Platz';
+  String get usedSpace => 'Von Engines belegter Platz';
 
   @override
-  String get registryNote => 'Die Liste, die BoardCraft liest; tippen, um ihren Pfad zu kopieren';
+  String get registryNote =>
+      'Die Liste, die BoardCraft liest; tippen, um ihren Pfad zu kopieren';
 
   @override
   String get catalogue => 'Katalog';
 
   @override
-  String catalogueVersion(int v, int n) =>
-      'Version $v · $n Engines';
+  String catalogueVersion(int v, int n) => 'Version $v · $n Engines';
 
   @override
   String get about => 'Über';
 
   @override
-  String get aboutBody => 'Lädt die Engines für Schach, Shogi, Xiangqi, Go, Shatranj und Mangala herunter, testet sie, hält sie aktuell und führt sie für BoardCraft und jedes andere Programm aus. Freie Software unter der GPL.';
+  String get aboutBody =>
+      'Lädt die Engines für Schach, Shogi, Xiangqi, Go, Shatranj und Mangala herunter, testet sie, hält sie aktuell und führt sie für BoardCraft und jedes andere Programm aus. Freie Software unter der GPL.';
 }

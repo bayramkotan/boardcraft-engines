@@ -150,9 +150,7 @@ class _OptionsPageState extends State<OptionsPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: p.bg,
-          surfaceTintColor: Colors.transparent,
-          title: Text('${s.options} · ${widget.entry.name}'),
+          title: Text(widget.entry.name),
           actions: [
             IconButton(
               tooltip: s.readAgain,
@@ -202,27 +200,9 @@ class _OptionsPageState extends State<OptionsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Panel(
-                            padding: const EdgeInsets.all(14),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.info_outline_rounded,
-                                  color: p.accent,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    s.optionsHint,
-                                    style: TextStyle(
-                                      color: p.muted,
-                                      height: 1.45,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          Text(
+                            s.optionsHint,
+                            style: TextStyle(color: p.muted, height: 1.5),
                           ),
                           if (_error != null) ...[
                             const SizedBox(height: 12),
@@ -239,9 +219,6 @@ class _OptionsPageState extends State<OptionsPage> {
                                 isDense: true,
                                 prefixIcon: const Icon(Icons.search),
                                 hintText: s.searchOptions,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
                               ),
                             ),
                           ],
@@ -255,17 +232,11 @@ class _OptionsPageState extends State<OptionsPage> {
                               ),
                             ),
                           if (common.isNotEmpty) ...[
-                            SectionTitle(
-                              s.commonOptions,
-                              icon: Icons.star_rounded,
-                            ),
+                            SectionTitle(s.commonOptions),
                             for (final o in common) _tile(o),
                           ],
                           if (rest.isNotEmpty) ...[
-                            SectionTitle(
-                              s.allOptions(rest.length),
-                              icon: Icons.list_rounded,
-                            ),
+                            SectionTitle(s.allOptions(rest.length)),
                             for (final o in rest) _tile(o),
                           ],
                         ],

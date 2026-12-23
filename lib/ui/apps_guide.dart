@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../catalog.dart';
 import '../engine_protocol.dart';
 import '../store.dart';
+import 'boards.dart';
 import 'palette.dart';
 import 'strings.dart';
 import 'widgets.dart';
@@ -405,11 +406,7 @@ class _AppsGuidePageState extends State<AppsGuidePage> {
     ];
     final inst = e == null || store == null ? null : store.installed(e);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: p.bg,
-        surfaceTintColor: Colors.transparent,
-        title: Text(e == null ? s.otherApps : '${s.otherApps} · ${e.name}'),
-      ),
+      appBar: AppBar(title: Text(e == null ? s.otherApps : e.name)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           0,
@@ -429,7 +426,7 @@ class _AppsGuidePageState extends State<AppsGuidePage> {
                     style: TextStyle(color: p.muted, height: 1.5),
                   ),
                   if (e != null && store != null) ...[
-                    SectionTitle(s.thisEngine, icon: Icons.memory_rounded),
+                    SectionTitle(s.thisEngine),
                     CodeBlock(inst?.path ?? store.exeOf(e).path),
                     if (e.args.isNotEmpty) ...[
                       Text(
@@ -502,39 +499,19 @@ class _AppCard extends StatelessWidget {
           child: ExpansionTile(
             tilePadding: const EdgeInsets.fromLTRB(14, 4, 10, 4),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-            leading: Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: p.accent.withAlpha(36),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Text(
-                app.name.substring(0, 1),
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18,
-                  color: p.accent,
-                ),
-              ),
+            leading: GameBoard(
+              app.games.first,
+              size: 44,
+              square: true,
+              radius: 10,
             ),
             title: Text(
               app.name,
-              style: TextStyle(fontWeight: FontWeight.w800, color: p.text),
+              style: TextStyle(fontWeight: FontWeight.w700, color: p.text),
             ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Wrap(
-                spacing: 4,
-                runSpacing: 4,
-                children: [
-                  Tag(app.family, colour: p.accent),
-                  for (final g in app.games) Tag(s.game(g), colour: p.muted),
-                  for (final pl in app.platforms)
-                    Tag(_platformName(pl), colour: p.muted),
-                ],
-              ),
+            subtitle: Text(
+              '${app.games.map(s.game).join(', ')}\n'
+              '${app.platforms.map(_platformName).join(', ')}',
             ),
             children: [
               StepList(app.steps(s.tr)),

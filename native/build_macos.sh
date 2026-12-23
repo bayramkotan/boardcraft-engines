@@ -40,7 +40,7 @@ clone() { # repo dir [tag]
 # BoardCraft's own engines.
 for own in "bc-mancala mancala" "bc-shatranj shatranj" "bc-classics classics"; do
   read -r engine src <<<"$own"
-  clang -O2 -std=gnu11 -pthread -o "$OUT/$engine-macos-arm64" "$HERE/bcengines/$src.c"
+  clang -O3 -std=gnu11 -pthread -o "$OUT/$engine-macos-arm64" "$HERE/bcengines/$src.c"
   done_one "$engine" "$OUT/$engine-macos-arm64"
 done
 

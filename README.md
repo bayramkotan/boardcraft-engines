@@ -26,7 +26,9 @@ open-source engines for every game BoardCraft plays, keeps them up to date
 and runs them for BoardCraft. **Install an engine here and BoardCraft finds
 it by itself** — no paths, no configuration.
 
-- **Curated catalogue** — 18 engines, each with its author, licence and a
+- **Every game is its own board** — pick a board on the shelf and see its
+  engines; each engine's page has the board alive with a few moves of play.
+- **Curated catalogue** — 19 engines, each with its author, licence and a
   link to the exact source it was built from.
 - **Built here, from official sources** — every program in the releases is
   compiled by this repository's GitHub Actions from the unmodified upstream
@@ -34,7 +36,7 @@ it by itself** — no paths, no configuration.
 - **Our own engines** — BoardCraft Mancala, BoardCraft Shatranj and BoardCraft Classics, written
   for games no other open engine covers well.
 - **Updates and checks** — when a newer build is published, the engine's
-  card shows *Update*; every download is checked against the SHA-256 the
+  row shows *Update*; every download is checked against the SHA-256 the
   release publishes.
 - **Every option** — each engine's own options (Hash, Threads, MultiPV,
   Skill Level, network files…) read from the engine itself and edited on
@@ -42,8 +44,9 @@ it by itself** — no paths, no configuration.
   reading it start the engine with them. Its own speed test (*bench*)
   measures this device.
 - **Console** — start an engine and talk to it in its protocol: every line
-  sent and received, ready-made commands, and a live readout of its
-  analysis (score, depth, speed, best lines).
+  sent and received, ready-made commands, a live readout of its analysis
+  (score, depth, speed, best lines) and, in chess, shatranj and xiangqi,
+  the moves it is thinking about as arrows on the board.
 - **Learn** — fourteen lessons, from what an engine is to UCI, USI, GTP and
   the mancala and old-games protocols, reading the analysis, options, thinking time,
   networks, Android and engine matches.
@@ -55,7 +58,8 @@ it by itself** — no paths, no configuration.
   the registry and the console like the others.
 - **Ten languages, your colours** — English, Türkçe, Deutsch, Español,
   Français, Italiano, Português, Русский, 日本語, 中文; system, dark or light
-  look with six accent colours.
+  look with nine colours; on a wide screen the list and the engine's page
+  stand side by side.
 - **Gentle on your phone** — on Android the engine server asks before it
   starts, stops with one tap (in the app or the notification) and stops by
   itself after ten idle minutes.
@@ -64,14 +68,22 @@ it by itself** — no paths, no configuration.
 
 <!-- shots:start -->
 <p align="center">
-  <img src="docs/screenshots/engines-home-dark.png" width="24%" alt="The engine catalogue">
-  <img src="docs/screenshots/engines-connect-dark.png" width="24%" alt="Connect: how Stockfish starts and talks">
-  <img src="docs/screenshots/engines-home-light.png" width="24%" alt="The catalogue in the light theme">
-  <img src="docs/screenshots/engines-connect-mancala.png" width="24%" alt="Connect: BoardCraft Mancala">
+  <img src="docs/screenshots/engines-desktop.png" width="98%" alt="On a computer: the shelf of boards, the engines and an engine's page">
+</p>
+<p align="center">
+  <img src="docs/screenshots/engines-home-dark.png" width="24%" alt="The engines">
+  <img src="docs/screenshots/engines-engine.png" width="24%" alt="An engine's page">
+  <img src="docs/screenshots/engines-console.png" width="24%" alt="The console: the moves an engine thinks about">
+  <img src="docs/screenshots/engines-learn.png" width="24%" alt="Learn">
+</p>
+<p align="center">
+  <img src="docs/screenshots/engines-home-light.png" width="24%" alt="The light theme">
+  <img src="docs/screenshots/engines-options.png" width="24%" alt="Every option an engine has">
+  <img src="docs/screenshots/engines-apps.png" width="24%" alt="Other apps, step by step">
+  <img src="docs/screenshots/engines-settings.png" width="24%" alt="Settings">
 </p>
 
-<sub>The screenshots are taken by the apps themselves on GitHub Actions (the
-Screenshots workflows), so they always show the current versions.</sub>
+<sub>The interface of the app with sample data.</sub>
 <!-- shots:end -->
 
 ## Download
@@ -301,20 +313,44 @@ Small, fast C programs in [`native/bcengines`](native/bcengines), with the
 same rules as BoardCraft and checked against them move by move on thousands
 of random positions.
 
+Version 2.0 of all three (app 0.1.18) is a new generation. Each has a small
+neural network per game ([`net.h`](native/bcengines/net.h): one hidden
+layer, integers only, a fraction of a megabyte, built into the program),
+trained by [`tool/train/bctrain.c`](tool/train/bctrain.c) on games the
+engine played against itself; no outside games or engines were used. Fox
+and geese is still judged by hand: a network did not beat it.
+
+| Game | Against the previous version | 95% |
+|---|---|---|
+| Shatranj | +458 Elo | +357 to +675 |
+| Makruk | +436 | +352 to +585 |
+| Chaturanga | +458 | +348 to +733 |
+| Mangala | +70 | +39 to +103 |
+| Kalah | +83 | +49 to +118 |
+| Oware | +759 | from +627 |
+| Gomoku | +117 | +52 to +192 |
+| Nine men's morris | +191 | +127 to +269 |
+| Hnefatafl | +84 | +51 to +119 |
+| Alquerque | +75 | +47 to +104 |
+| Fanorona | +137 | +92 to +186 |
+| Fox and geese (13 / 17 geese) | +26 / +84 | +7 to +46 / +51 to +119 |
+| Konane | +168 | +100 to +253 |
+
+(60 to 120 games each, 40 ms a move, one thread.)
+
+`tool/match.py` plays these matches: pairs of games from the same random
+opening with the colours changed, so luck in the opening cancels out.
+
 ### BoardCraft Mancala
 
 Turkish **mangala** (Turkish Intelligence and Mind Games Federation rules),
 **Kalah** (6 pits, 4 stones) and **Oware / Awale** (Abapa rules).
-Iterative-deepening alpha-beta with principal variation search, a hash
-table and history ordering; extra turns are read as the same side moving
-again, captures and extra turns are played out past the horizon
-(quiescence, since 1.1), and positions near the end are solved exactly.
-Since 1.2 late quiet moves are searched one ply shallower first, and a
-depth cut short by the clock still gives its best move.
-Since 1.3 a store holding more than half of all stones counts as a won
-game at once (stores only grow), so the search stops there.
-Since 1.4 the oware evaluation counts the opponent's best capture if he
-were to move now (half of it: the side to move can often answer).
+Alpha-beta with principal variation search, a hash table and late move
+reductions; extra turns are read as the same side moving again. In mangala
+and kalah every position with 14 stones or fewer in the pits comes from a
+table made at the start (about four seconds in the background, while the
+engine already plays), so the ending is exact; a line proven to the end is
+reported as `info string solved`.
 
 ```text
 uci
@@ -336,19 +372,15 @@ bestmove 6
 
 ### BoardCraft Shatranj
 
-**Shatranj** (medieval Arabic chess) and **makruk** (Thai chess)
-over UCI, with Fairy-Stockfish's FEN letters — shatranj `K Q(firzan)
-B(alfil) N R P`, makruk `K M(met) S(khon) N R P`. It knows the bare-king
-rule, stalemate as a win in shatranj and a draw in makruk, the 70-move rule
-and makruk's counting rules. PVS with a hash table, quiescence, null move,
-late move reductions, killer and history moves and check extensions; since
-1.2 also reverse futility, futility and late move pruning near the leaves;
-since 1.3 aspiration windows, deeper reductions of very late moves, and a
-depth cut short by the clock still gives its best move; since 1.4 delta
-pruning of hopeless captures in quiescence, internal iterative reduction
-without a hash move, and smaller reductions for moves with a good history.
-Since 1.4.1 a pawn's promotion carries its letter (`a7a8q` in shatranj
-and chaturanga, `a5a6m` in makruk), as UCI and Fairy-Stockfish write it.
+**Shatranj** (medieval Arabic chess), **makruk** (Thai chess)
+and **chaturanga** over UCI, with Fairy-Stockfish's FEN letters — shatranj
+`K Q(firzan) B(alfil) N R P`, makruk `K M(met) S(khon) N R P`. It knows the
+bare-king rule, stalemate as a win in shatranj and a draw in makruk, the
+70-move rule and makruk's counting rules. Since 2.0: bitboards, several
+threads (`Threads`), `Ponder`, null move, singular extensions, static
+exchange evaluation, continuation and correction history. It answers every
+kind of `go` (clock, `nodes`, `mate`, `ponder`, `byoyomi`), and sees
+repetitions also when a program sends only positions.
 
 **Measured strength.** `tool/elo_anchor.py` plays the engine against
 Fairy-Stockfish 14 weakened with `UCI_Elo` (anchored to the CCRL list), at
@@ -358,9 +390,13 @@ NNUE (classical evaluation), so the scale is approximate.
 
 | Game | Elo | 95% | Games |
 |---|---|---|---|
-| Shatranj | 2518 | 2412–2626 | 80 |
-| Makruk | 2402 | 2298–2506 | 80 |
-| Chaturanga | 2443 | 2305–2582 | 36 |
+| Shatranj | 3117 | 2998–3260 | 72 |
+| Makruk | 3061 | 2953–3186 | 72 |
+| Chaturanga | 3130 | 3008–3278 | 72 |
+
+BoardCraft Shatranj 1.4.1 measured 2518, 2402 and 2443 the same way.
+Fairy-Stockfish's `UCI_Elo` ends at 2850, so ratings above it are
+extrapolated.
 
 ### BoardCraft Classics
 
@@ -368,20 +404,11 @@ Seven old games with BoardCraft's own rules: **nine men's morris**
 (flying with three men), **hnefatafl** (Fetlar rules on 11 x 11, and the
 same rules on tablut's 9 x 9 and brandubh's 7 x 7), **alquerque**,
 **fanorona** (approach and withdrawal, chains), **fox and geese** (13 or 17 geese),
-**konane** (8 x 8) and **gomoku** (freestyle and exactly five). Since 1.1:
-principal variation search with a hash table (compact move keys), killer
-and history moves, late move reductions and a capture quiescence search
-(morris, hnefatafl, alquerque, fox and geese) — two or three plies deeper
-than 1.0 in the same time. Gomoku reads only the points near the stones,
-wins and blocks first. Since 1.2: fanorona's moves are told apart by a
-numeric key (about four times faster), the game's earlier positions are
-looked up in a small hash set, mate scores are stored relative to the
-node, and a depth cut short by the clock still gives its best move. Since
-1.3 gomoku reads threats: four in a row with the move wins, two separate
-winning points of the other side cannot both be blocked, an open three
-of the side to move becomes an open four, and against the other side's
-open three only the blocks and our own fours are searched (+91 Elo
-against 1.2).
+**konane** (8 x 8) and **gomoku** (freestyle and exactly five). Principal
+variation search with a hash table, history, late move reductions and a
+capture search at the horizon. Gomoku has its own search: every line of
+the board is read from pattern tables, and a win by continuous fours is
+followed to its end, many moves deep.
 `result` prints -2 (going on), -1 (drawn) or the
 winning side, for match scripts.
 
@@ -399,6 +426,7 @@ bestmove -1-22
   a capital letter (A = 1, B = 2: the hnefatafl king is `b`), of the second
   as a small one, a run of empty points as its length; morris writes the
   men still in hand after the board.
+- A fifth field, the number of quiet plies so far, is optional.
 - **Moves:** squares numbered from the top left, row by row, from 0:
   `<from>-<to>`, every stop of a jump (`2-12-22`), `-1` for a man placed
   from the hand, then the taken pieces in ascending order after an `x`
@@ -432,9 +460,9 @@ bash native/build_engines.sh out    # every engine it can build lands in out/
 Our own engines need nothing but a C compiler:
 
 ```bash
-gcc -O2 -pthread -o bc-mancala  native/bcengines/mancala.c
-gcc -O2 -pthread -o bc-shatranj native/bcengines/shatranj.c
-gcc -O2 -pthread -o bc-classics native/bcengines/classics.c
+gcc -O3 -pthread -o bc-mancala  native/bcengines/mancala.c
+gcc -O3 -pthread -o bc-shatranj native/bcengines/shatranj.c
+gcc -O3 -pthread -o bc-classics native/bcengines/classics.c
 ```
 
 ### Adding an engine
@@ -451,7 +479,9 @@ stamp that turns on the *Update* button when it changes.
 BoardCraft Engines and its own engines are free software under the
 [GNU General Public License v3.0](LICENSE). Every engine in the releases
 keeps its own licence, shown in the app and in the table above; their
-sources are linked there and in each release's `sources.txt`.
+sources are linked there and in each release's `sources.txt`. The app's
+typefaces (Unbounded, Onest and a cut of Noto Serif SC) are under the
+[SIL Open Font License](assets/fonts/OFL.txt).
 
 <div align="center">
 <sub>Made for <a href="https://boardcraft.me">BoardCraft</a> by <a href="https://kotan.tech">Kotan Tech</a></sub>

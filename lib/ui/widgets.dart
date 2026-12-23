@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../catalog.dart';
+import 'boards.dart';
 import 'palette.dart';
 import 'strings.dart';
 
@@ -52,17 +53,9 @@ class PageTitle extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
-                    color: p.text,
-                  ),
-                ),
+                Text(title, style: titleStyle(22, p.text)),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
                   Text(
                     subtitle!,
                     style: TextStyle(color: p.muted, height: 1.35),
@@ -78,6 +71,7 @@ class PageTitle extends StatelessWidget {
   }
 }
 
+/// A short fact in a quiet box.
 class Tag extends StatelessWidget {
   const Tag(this.text, {super.key, required this.colour, this.icon});
 
@@ -87,25 +81,25 @@ class Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = Palette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: colour.withAlpha(28),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: colour.withAlpha(70)),
+        color: p.raised,
+        borderRadius: BorderRadius.circular(7),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: colour),
-            const SizedBox(width: 4),
+            Icon(icon, size: 14, color: colour),
+            const SizedBox(width: 5),
           ],
           Text(
             text,
             style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
               color: colour,
             ),
           ),
@@ -115,12 +109,11 @@ class Tag extends StatelessWidget {
   }
 }
 
-/// A small upper-case title over a group.
+/// The title over a group.
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.title, {super.key, this.icon, this.top = 22});
+  const SectionTitle(this.title, {super.key, this.top = 28});
 
   final String title;
-  final IconData? icon;
   final double top;
 
   @override
@@ -128,25 +121,7 @@ class SectionTitle extends StatelessWidget {
     final p = Palette.of(context);
     return Padding(
       padding: EdgeInsets.only(top: top, bottom: 10),
-      child: Row(
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 17, color: p.accent),
-            const SizedBox(width: 8),
-          ],
-          Flexible(
-            child: Text(
-              title.toUpperCase(),
-              style: TextStyle(
-                fontSize: 11.5,
-                letterSpacing: 0.9,
-                fontWeight: FontWeight.w800,
-                color: p.muted,
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: Text(title, style: titleStyle(14, p.text)),
     );
   }
 }
@@ -173,7 +148,9 @@ class Panel extends StatelessWidget {
       color: p.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: highlight?.withAlpha(90) ?? p.border),
+        side: highlight == null
+            ? BorderSide.none
+            : BorderSide(color: highlight!.withAlpha(150), width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -265,15 +242,15 @@ class StepList extends StatelessWidget {
                   height: 24,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: p.accent,
+                    color: p.raised,
                     shape: BoxShape.circle,
                   ),
                   child: Text(
                     '${i + 1}',
                     style: TextStyle(
-                      color: p.onAccent,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12,
+                      color: p.accent,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -292,30 +269,12 @@ class StepList extends StatelessWidget {
   }
 }
 
-/// A coloured square with the engine's initials (its game's colour).
+/// The engine's initials on a piece of the game it plays.
 class EngineMonogram extends StatelessWidget {
   const EngineMonogram(this.entry, {super.key, this.size = 46});
 
   final EngineEntry entry;
   final double size;
-
-  static Color gameColour(String game) => switch (game) {
-    'chess' => const Color(0xFFD9A441),
-    'chessvariants' => const Color(0xFF5E7FA3),
-    'shogi' => const Color(0xFFD0654F),
-    'xiangqi' => const Color(0xFFC4473D),
-    'janggi' => const Color(0xFF2F6DB5),
-    'go' => const Color(0xFF7C8A99),
-    'shatranj' => const Color(0xFF3FA37C),
-    'mangala' => const Color(0xFF9A6B3F),
-    'morris' => const Color(0xFF8C6A3F),
-    'hnefatafl' => const Color(0xFF6E7F45),
-    'alquerque' || 'fanorona' => const Color(0xFFB2703A),
-    'foxgeese' => const Color(0xFFD9692B),
-    'konane' => const Color(0xFF4A6FA5),
-    'gomoku' => const Color(0xFF7A5A26),
-    _ => const Color(0xFF6E86D6),
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -329,28 +288,10 @@ class EngineMonogram extends StatelessWidget {
         : words.length == 1
         ? words.first.substring(0, words.first.length.clamp(1, 2))
         : '${words[0][0]}${words[1][0]}';
-    final c = gameColour(entry.games.keys.firstOrNull ?? '');
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [c, Color.lerp(c, const Color(0xFF000000), 0.35)!],
-        ),
-        borderRadius: BorderRadius.circular(size * 0.28),
-      ),
-      child: Text(
-        letters.toUpperCase(),
-        style: TextStyle(
-          color: const Color(0xFFFFFFFF),
-          fontWeight: FontWeight.w800,
-          fontSize: size * 0.36,
-          letterSpacing: -0.5,
-        ),
-      ),
+    return PieceMark(
+      game: entry.games.keys.firstOrNull ?? 'chess',
+      letters: letters.toUpperCase(),
+      size: size,
     );
   }
 }
@@ -420,6 +361,73 @@ class _PulseState extends State<Pulse> with SingleTickerProviderStateMixin {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens a page of the app over the current one.
+Future<void> openPage(BuildContext context, WidgetBuilder page) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: page));
+
+/// A row that opens something: an icon, a title and one line under it.
+class LinkRow extends StatelessWidget {
+  const LinkRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.sub,
+    required this.onTap,
+    this.enabled = true,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? sub;
+  final VoidCallback onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 13, 12, 13),
+          child: Row(
+            children: [
+              Icon(icon, color: p.accent, size: 23),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        color: p.text,
+                      ),
+                    ),
+                    if (sub != null)
+                      Text(
+                        sub!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: p.muted,
+                          height: 1.35,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: p.muted),
+            ],
+          ),
         ),
       ),
     );

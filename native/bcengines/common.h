@@ -66,9 +66,11 @@ static uint64_t rng64(void) {
 
 /* The search thread and its limits. */
 static volatile int stop_flag = 0;
-static int64_t start_ms, soft_ms, hard_ms;
+static volatile int infinite_go = 0;
+static volatile int64_t start_ms;
+static int64_t soft_ms, hard_ms;
+static int64_t max_nodes = 0; /* "go nodes": 0 = no limit */
 static int max_depth = 99;
-static int infinite_go = 0;
 static pthread_t search_thread;
 static int searching = 0;
 
@@ -82,44 +84,97 @@ static int time_up(void) {
   return 0;
 }
 
-/* Reads "go" limits: movetime, depth, infinite or a clock (wtime/btime,
- * winc/binc, movestogo) for the side [white] to move. */
+#define NO_LIMIT (1LL << 40)
+
+/* Reads "go" limits: movetime, depth, nodes, mate, infinite, ponder or a
+ * clock (wtime/btime, winc/binc, movestogo, byoyomi) for the side [white]
+ * to move. A clock at or below zero still answers at once; only a bare
+ * "go", "infinite" and "ponder" wait for "stop". */
 static void parse_go(char *args, int white) {
-  int64_t movetime = -1, wtime = -1, btime = -1, winc = 0, binc = 0;
-  int mtg = 30;
-  max_depth = 99;
-  infinite_go = 0;
+  static const char *with_value[] = {"movetime", "depth", "nodes", "mate",
+                                     "wtime", "btime", "winc", "binc",
+                                     "movestogo", "byoyomi"};
+  enum { MOVETIME, DEPTH, NODES, MATEIN, WTIME, BTIME, WINC, BINC, MTG, BYO, NV };
+  int64_t v[NV];
+  int given[NV] = {0};
+  int wait = 0;
+  for (int i = 0; i < NV; i++) v[i] = 0;
   char *save = NULL;
-  for (char *t = next_token(args, &save); t;
-       t = next_token(NULL, &save)) {
-    char *v;
-    if (!strcmp(t, "infinite")) infinite_go = 1;
-    else if (!strcmp(t, "ponder")) infinite_go = 1;
-    else if ((v = next_token(NULL, &save)) == NULL) break;
-    else if (!strcmp(t, "movetime")) movetime = atoll(v);
-    else if (!strcmp(t, "depth")) max_depth = atoi(v);
-    else if (!strcmp(t, "wtime")) wtime = atoll(v);
-    else if (!strcmp(t, "btime")) btime = atoll(v);
-    else if (!strcmp(t, "winc")) winc = atoll(v);
-    else if (!strcmp(t, "binc")) binc = atoll(v);
-    else if (!strcmp(t, "movestogo")) mtg = atoi(v) > 0 ? atoi(v) : 30;
+  for (char *t = next_token(args, &save); t; t = next_token(NULL, &save)) {
+    if (!strcmp(t, "infinite") || !strcmp(t, "ponder")) wait = 1;
+    for (int i = 0; i < NV; i++)
+      if (!strcmp(t, with_value[i])) {
+        char *x = next_token(NULL, &save);
+        if (x) {
+          v[i] = atoll(x);
+          given[i] = 1;
+        }
+        break;
+      }
   }
   start_ms = now_ms();
-  if (movetime >= 0) {
-    soft_ms = hard_ms = movetime > 20 ? movetime - 10 : movetime;
-  } else if ((white ? wtime : btime) > 0) {
-    int64_t left = white ? wtime : btime, inc = white ? winc : binc;
+  max_depth = 99;
+  max_nodes = given[NODES] ? (v[NODES] > 0 ? v[NODES] : 1) : 0;
+  if (given[DEPTH]) max_depth = v[DEPTH] < 1 ? 1 : v[DEPTH] > 99 ? 99 : (int)v[DEPTH];
+  if (given[MATEIN]) max_depth = v[MATEIN] < 1 ? 1 : v[MATEIN] > 40 ? 80 : (int)v[MATEIN] * 2;
+  soft_ms = hard_ms = NO_LIMIT;
+  if (given[MOVETIME]) {
+    soft_ms = hard_ms = v[MOVETIME] > 20 ? v[MOVETIME] - 10 : v[MOVETIME];
+  } else if (given[WTIME] || given[BTIME] || given[BYO]) {
+    int64_t left = v[white ? WTIME : BTIME], inc = v[white ? WINC : BINC];
+    int64_t mtg = v[MTG] > 0 ? v[MTG] : 28;
+    if (mtg > 60) mtg = 60;
+    left -= 15; /* the way to the GUI and back */
+    if (left < 1) left = 1;
+    if (inc < 0) inc = 0;
     soft_ms = left / mtg + inc * 3 / 4;
-    hard_ms = soft_ms * 3;
-    if (hard_ms > left / 3) hard_ms = left / 3;
+    hard_ms = soft_ms * 4;
+    int64_t most = mtg == 1 ? left * 8 / 10 : left * 4 / 10;
+    if (hard_ms > most) hard_ms = most;
+    if (v[BYO] > 0) {
+      int64_t b = v[BYO] > 40 ? v[BYO] - 25 : v[BYO] / 2;
+      soft_ms += b;
+      hard_ms += b;
+    }
     if (soft_ms > hard_ms) soft_ms = hard_ms;
-  } else if (max_depth < 99) {
-    soft_ms = hard_ms = 1LL << 40;
-  } else {
-    infinite_go = 1;
-    soft_ms = hard_ms = 1LL << 40;
+  } else if (!max_nodes && !given[DEPTH] && !given[MATEIN]) {
+    wait = 1;
   }
-  if (soft_ms < 1) soft_ms = hard_ms = 1;
+  if (soft_ms < 1) soft_ms = 1;
+  if (hard_ms < 1) hard_ms = 1;
+  infinite_go = wait;
+}
+
+/* "ponderhit": the clock starts now. */
+static void ponder_hit(void) {
+  start_ms = now_ms();
+  infinite_go = 0;
+}
+
+/* Memory for [mb] MB of [size]-byte entries, a power of two of them; a
+ * smaller table when the device does not have that much. */
+static void *table_alloc(int64_t mb, size_t size, uint64_t *mask) {
+  if (mb < 1) mb = 1;
+  if (mb > 4096) mb = 4096;
+  uint64_t n = 1;
+  while (n * 2 * size <= (uint64_t)mb << 20) n *= 2;
+  void *t = NULL;
+  while (!(t = calloc(n, size)) && n > 1) n /= 2;
+  if (!t) {
+    fprintf(stderr, "out of memory\n");
+    exit(1);
+  }
+  *mask = n - 1;
+  return t;
+}
+
+/* After an answer that was ready early: "infinite" and "ponder" searches
+ * hold their bestmove back until "stop" (or "ponderhit"). */
+static void hold_answer(void) {
+  while (infinite_go && !stop_flag) {
+    struct timespec t = {0, 2000000};
+    nanosleep(&t, NULL);
+  }
 }
 
 /* "setoption name X Y value Z": the name and the value, or 0. */
@@ -147,6 +202,23 @@ static int parse_setoption(char *line, char *name, size_t nn, char *value,
   return 1;
 }
 
+/* Tabs and runs of blanks become one blank, the line end goes. */
+static void squeeze(char *s) {
+  char *o = s, *begin = s;
+  int blank = 1;
+  for (; *s; s++) {
+    if (*s == ' ' || *s == '\t' || *s == '\r' || *s == '\n') {
+      if (!blank) *o++ = ' ';
+      blank = 1;
+    } else {
+      *o++ = *s;
+      blank = 0;
+    }
+  }
+  if (blank && o > begin) o--;
+  *o = 0;
+}
+
 static int ieq(const char *a, const char *b) {
   for (; *a && *b; a++, b++) {
     int x = *a, y = *b;
@@ -159,10 +231,24 @@ static int ieq(const char *a, const char *b) {
 
 static void *search_main(void *arg);
 
+/* A thread with room for a deep search: the usual stack of a second
+ * thread is only 512 KB on macOS and 1 MB on Android and Windows. */
+static int big_thread(pthread_t *t, void *(*run)(void *), void *arg) {
+  pthread_attr_t a;
+  pthread_attr_init(&a);
+  pthread_attr_setstacksize(&a, 8 << 20);
+  int bad = pthread_create(t, &a, run, arg);
+  pthread_attr_destroy(&a);
+  return bad ? pthread_create(t, NULL, run, arg) : 0;
+}
+
 static void start_search(void) {
   stop_flag = 0;
   searching = 1;
-  pthread_create(&search_thread, NULL, search_main, NULL);
+  if (big_thread(&search_thread, search_main, NULL)) {
+    searching = 0;
+    search_main(NULL);
+  }
 }
 
 static void wait_search(void) {
