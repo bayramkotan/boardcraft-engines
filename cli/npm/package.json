@@ -1,6 +1,6 @@
 {
   "name": "bc-engine",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "description": "BoardCraft Engines from the command line: install, update and run chess, shogi, xiangqi, go and mancala engines",
   "license": "GPL-3.0-or-later",
   "author": "Kotan Tech",
@@ -13,6 +13,6 @@
   "keywords": ["chess", "engine", "uci", "stockfish", "go", "shogi"],
   "bin": { "bc-engine": "bin/bc-engine.js" },
   "files": ["bin/", "README.md"],
-  "os": ["linux", "win32", "darwin"],
+  "os": ["linux", "win32", "darwin", "freebsd"],
   "engines": { "node": ">=16" }
 }

@@ -1,7 +1,7 @@
 # bc-engine
 
 BoardCraft Engines from the command line: install, update and run strong
-game engines on Windows, Linux and macOS.
+game engines on Windows, Linux, macOS and FreeBSD.
 
 ```
 bc-engine list                  # engines for this computer

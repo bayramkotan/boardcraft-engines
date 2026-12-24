@@ -1,7 +1,8 @@
 // Installed engines, in the same folder and the same layout as the
 // BoardCraft Engines app, so the app, this command and BoardCraft see
 // one set of engines:
-//   Linux    $XDG_DATA_HOME or ~/.local/share/boardcraft-engines/
+//   Linux and FreeBSD
+//            $XDG_DATA_HOME or ~/.local/share/boardcraft-engines/
 //   Windows  %APPDATA%\boardcraft-engines\
 //   macOS    ~/Library/Application Support/boardcraft-engines/
 // engines/<id>/ holds a program and its data files, registry.json lists

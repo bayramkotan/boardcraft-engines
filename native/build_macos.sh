@@ -2,13 +2,13 @@
 # Builds the engines BoardCraft Engines offers on macOS (Apple silicon),
 # from the same unmodified sources as the other platforms (see
 # build_engines.sh): its own BoardCraft Mancala, Shatranj and Classics,
-# Stockfish 19, Fairy-Stockfish 14 (largeboards), Pikafish, RubiChess,
-# Berserk, Ethereal (classical), Caissa, Stormphrax, Lc0 (also for the Maia
-# networks), KataGo (Eigen CPU backend) and GNU Go. Not for macOS:
-# Obsidian (its code has only x86 paths) and Koivisto (its NEON path is
-# unfinished). The networks and data files (pikafish.nnue, the Lc0/Maia
-# networks, KataGo's network and settings) come from the Linux job and
-# serve every platform.
+# Stockfish 19, Pikafish, Berserk, Ethereal (classical), Caissa,
+# Stormphrax, Lc0 (also for the Maia networks), KataGo (Eigen CPU backend)
+# and GNU Go. Fairy-Stockfish, RubiChess, Obsidian and Koivisto, which do
+# not build here, and everything for Intel Macs come from build_cross.sh.
+# The networks and data files (pikafish.nnue, the Lc0/Maia networks,
+# KataGo's network and settings) come from the Linux job and serve every
+# platform.
 #
 # Run on a macOS machine (the release workflow's macos job; meson, ninja,
 # cmake and eigen from Homebrew): native/build_macos.sh <output dir>
@@ -58,7 +58,6 @@ sf_family() { # engine repo tag binary extra...
   done_one "$engine" "$OUT/$engine-macos-arm64"
 }
 sf_family stockfish official-stockfish/Stockfish sf_19 stockfish
-sf_family fairy-stockfish fairy-stockfish/Fairy-Stockfish fairy_sf_14 stockfish largeboards=yes
 sf_family pikafish official-pikafish/Pikafish "" pikafish
 
 # More chess engines, each with its own make arguments (as for Android
@@ -77,8 +76,6 @@ more() { # engine repo tag dir program make-args...
   echo "::endgroup::"
   done_one "$engine" "$OUT/$engine-macos-arm64"
 }
-more rubichess Matthies/RubiChess 20240817 src 'RubiChess*' \
-  build ARCH=armv8 COMP=clang EVALFILE=default
 more berserk jhonnold/berserk "" src 'berserk*' \
   build ARCH=arm64 ARM64=-mcpu=apple-m1 CC=clang
 more ethereal AndyGrant/Ethereal "" src 'ethereal*' \

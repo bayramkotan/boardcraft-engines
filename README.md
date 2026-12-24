@@ -95,8 +95,10 @@ Get the latest build from
 |---|---|
 | Android (arm64, x64) | `boardcraft-engines-vX.Y.Z.apk` |
 | Linux x64 | `boardcraft-engines-vX.Y.Z-linux-x64.AppImage` — one file: make it executable and run it; or the folder: `boardcraft-engines-vX.Y.Z-linux-x64.tar.gz` |
-| Windows x64 | `boardcraft-engines-vX.Y.Z-windows-x64-portable.exe` — one file, nothing to install; or the folder: `boardcraft-engines-vX.Y.Z-windows-x64.zip` |
-| macOS (Apple silicon) | `boardcraft-engines-vX.Y.Z-macos.zip` — not signed: open it the first time with a right click and *Open* |
+| Linux ARM (Raspberry Pi 4/5, ARM laptops) | `boardcraft-engines-vX.Y.Z-linux-arm64.tar.gz` |
+| Windows x64 (also runs on Windows ARM) | `boardcraft-engines-vX.Y.Z-windows-x64-portable.exe` — one file, nothing to install; or the folder: `boardcraft-engines-vX.Y.Z-windows-x64.zip` |
+| macOS (Apple silicon and Intel) | `boardcraft-engines-vX.Y.Z-macos.zip` — not signed: open it the first time with a right click and *Open* |
+| FreeBSD 14 (x64) | no app; the command line program [`bc-engine`](#from-the-command-line-bc-engine-since-0116-0114-and-0115-were-named-bc-engines) installs and runs every engine |
 
 > **Android:** the app targets API level 28 on purpose — newer targets may
 > not run programs an app downloads (Termux works the same way). That is why
@@ -104,40 +106,59 @@ Get the latest build from
 
 ## The engines
 
-| Game | Engine | Licence | Android | Linux | Windows | macOS |
-|---|---|---|:-:|:-:|:-:|:-:|
-| **Chess** | [Stockfish 19](https://github.com/official-stockfish/Stockfish/tree/sf_19) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| | [RubiChess](https://github.com/Matthies/RubiChess) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| | [Berserk](https://github.com/jhonnold/berserk) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| | [Caissa](https://github.com/Witek902/Caissa) | MIT | ✅ | ✅ | ✅ | ✅ |
-| | [Ethereal](https://github.com/AndyGrant/Ethereal) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| | [Obsidian](https://github.com/gab8192/Obsidian) | GPL-3.0 | | ✅ | ✅ | |
-| | [Stormphrax](https://github.com/Ciekce/Stormphrax) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| | [Koivisto](https://github.com/Luecx/Koivisto) | GPL-3.0 | | ✅ | ✅ | |
-| | [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (CPU, T1 network) 🧠 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| | [Maia 1100 / 1500 / 1900](https://github.com/CSSLab/maia-chess) — plays like a human 🧠 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| **Chess variants** (Chess960, Capablanca, Crazyhouse, Three-check, King of the Hill, Atomic, Antichess, Horde, Racing Kings) | Fairy-Stockfish 14 (`UCI_Variant` per game, `UCI_Chess960`) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| **Shogi** | [Fairy-Stockfish 14](https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| **Xiangqi** | [Pikafish](https://github.com/official-pikafish/Pikafish) | GPL-3.0 ¹ | ✅ | ✅ | ✅ | ✅ |
-| | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| **Janggi** | Fairy-Stockfish 14 (`UCI_Variant janggi`) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| **Shatranj · Makruk** | [BoardCraft Shatranj](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| | Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| **Mangala · Kalah · Oware** | [BoardCraft Mancala](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| **Chaturanga** | BoardCraft Shatranj · Fairy-Stockfish 14 | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| **Nine men's morris · Hnefatafl · Alquerque · Fanorona · Fox and geese · Konane · Gomoku** | [BoardCraft Classics](native/bcengines) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
-| **Go** | [KataGo](https://github.com/lightvector/KataGo) (CPU, b6 network) 🧠 | MIT | ✅ | ✅ | ✅ | ✅ |
-| | [GNU Go 3.8](https://www.gnu.org/software/gnugo/) | GPL-3.0 | ✅ | ✅ | ✅ | ✅ |
+Every engine is built for every platform:
+
+| | x64 | ARM (arm64) |
+|---|:-:|:-:|
+| Android | ✅ | ✅ |
+| Linux | ✅ | ✅ |
+| Windows | ✅ | ✅ |
+| macOS 11 or newer | ✅ Intel | ✅ Apple silicon |
+| FreeBSD 14 | ✅ | ✅ |
+
+| Game | Engine | Licence |
+|---|---|---|
+| **Chess** | [Stockfish 19](https://github.com/official-stockfish/Stockfish/tree/sf_19) | GPL-3.0 |
+| | [RubiChess](https://github.com/Matthies/RubiChess) | GPL-3.0 |
+| | [Berserk](https://github.com/jhonnold/berserk) | GPL-3.0 |
+| | [Caissa](https://github.com/Witek902/Caissa) | MIT |
+| | [Ethereal](https://github.com/AndyGrant/Ethereal) | GPL-3.0 |
+| | [Obsidian](https://github.com/gab8192/Obsidian) | GPL-3.0 |
+| | [Stormphrax](https://github.com/Ciekce/Stormphrax) | GPL-3.0 |
+| | [Koivisto](https://github.com/Luecx/Koivisto) | GPL-3.0 |
+| | [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (CPU, T1 network) 🧠 | GPL-3.0 |
+| | [Maia 1100 / 1500 / 1900](https://github.com/CSSLab/maia-chess) — plays like a human 🧠 | GPL-3.0 |
+| **Chess variants** (Chess960, Capablanca, Crazyhouse, Three-check, King of the Hill, Atomic, Antichess, Horde, Racing Kings) | Fairy-Stockfish 14 (`UCI_Variant` per game, `UCI_Chess960`) | GPL-3.0 |
+| **Shogi** | [Fairy-Stockfish 14](https://github.com/fairy-stockfish/Fairy-Stockfish/tree/fairy_sf_14) | GPL-3.0 |
+| **Xiangqi** | [Pikafish](https://github.com/official-pikafish/Pikafish) | GPL-3.0 ¹ |
+| | Fairy-Stockfish 14 | GPL-3.0 |
+| **Janggi** | Fairy-Stockfish 14 (`UCI_Variant janggi`) | GPL-3.0 |
+| **Shatranj · Makruk** | [BoardCraft Shatranj](native/bcengines) | GPL-3.0 |
+| | Fairy-Stockfish 14 | GPL-3.0 |
+| **Mangala · Kalah · Oware** | [BoardCraft Mancala](native/bcengines) | GPL-3.0 |
+| **Chaturanga** | BoardCraft Shatranj · Fairy-Stockfish 14 | GPL-3.0 |
+| **Nine men's morris · Hnefatafl · Alquerque · Fanorona · Fox and geese · Konane · Gomoku** | [BoardCraft Classics](native/bcengines) | GPL-3.0 |
+| **Go** | [KataGo](https://github.com/lightvector/KataGo) (CPU, b6 network) 🧠 | MIT |
+| | [GNU Go 3.8](https://www.gnu.org/software/gnugo/) | GPL-3.0 |
 
 🧠 a neural network that learned by itself · ¹ Pikafish's network has its
 own licence and forbids commercial use.
 
-On Android and macOS (Apple silicon), Obsidian and Koivisto are missing:
-Obsidian's code has only x86 paths and Koivisto's ARM path is unfinished,
-and their code is not changed here. Lc0, KataGo and GNU Go are built for
-Windows on Windows (MSYS2, MinGW-w64 GCC, static), the macOS engines on a
-Mac (native/build_macos.sh). Android x64 (emulators, Chromebooks) has the engines that
-build for it; the app shows only those.
+Linux x64, Windows x64 and Android are built on Linux
+(`native/build_engines.sh`), Apple silicon on a Mac
+(`native/build_macos.sh`), and everything else on Linux with Zig's C/C++
+compiler, which carries the headers and libraries of every system
+(`native/build_cross.sh`). Obsidian and Koivisto are written with SSE
+instructions only; on ARM the open
+[sse2neon](https://github.com/DLTcollab/sse2neon) header turns those into
+NEON ones, and both search exactly the same positions as on x64. x64 builds
+need a processor with AVX2 (since about 2013); Android x64 needs SSE4.1.
+
+Before a release is published, every program is started on its own system
+and asked for a move in each of its games (`tool/smoke.py`): Linux, Windows
+and macOS on x64 and ARM, and FreeBSD x64 in a virtual machine. One that
+does not answer is left out. Android and FreeBSD ARM builds are not tried
+this way.
 
 RubiChess is built from its latest release (20240817), the version the
 rating lists know. GNU Go gets one fix in its own sort routine (sorting no
@@ -151,7 +172,7 @@ releases; the catalogue points to their authors' own downloads.
 
 ### From the command line: `bc-engine` (since 0.1.16; 0.1.14 and 0.1.15 were named bc-engines)
 
-The same engines without the app, on Windows, Linux and macOS:
+The same engines without the app, on Windows, Linux, macOS and FreeBSD:
 
 ```
 cargo install bc-engine         # or: pip install bc-engine / npm install -g bc-engine
@@ -166,8 +187,14 @@ bc-engine add-path stockfish    # then just type stockfish
 It uses the app's catalogue, folder, `registry.json` and launchers, so
 BoardCraft and the app see what it installs (and the other way round).
 Written in Rust, in [`cli/`](cli/); each release also has the programs as
-`bc-engine-linux-x64`, `bc-engine-windows-x64.exe` and
-`bc-engine-macos-arm64`.
+`bc-engine-<platform>`: linux-x64, linux-arm64, windows-x64.exe,
+windows-arm64.exe, macos-arm64, macos-x64 and freebsd-x64. On FreeBSD:
+
+```
+fetch https://github.com/kotan-tech/boardcraft-engines/releases/latest/download/bc-engine-freebsd-x64
+chmod +x bc-engine-freebsd-x64
+./bc-engine-freebsd-x64 install stockfish
+```
 
 ## Using the engines in other GUIs
 
@@ -192,7 +219,7 @@ button; Settings shows the folder and can turn launchers off.
 
 | System | Path |
 |---|---|
-| Linux | `~/.local/share/boardcraft-engines/engines/<id>/<id>` |
+| Linux, FreeBSD | `~/.local/share/boardcraft-engines/engines/<id>/<id>` |
 | Windows | `%APPDATA%\boardcraft-engines\engines\<id>\<id>.exe` |
 | macOS | `~/Library/Application Support/boardcraft-engines/engines/<id>/<id>` |
 | Android | run by the engine server (below) |

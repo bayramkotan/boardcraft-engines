@@ -21,8 +21,13 @@ void main() {
       'android-arm64',
       'android-x64',
       'linux-x64',
+      'linux-arm64',
       'windows-x64',
+      'windows-arm64',
       'macos-arm64',
+      'macos-x64',
+      'freebsd-x64',
+      'freebsd-arm64',
     ];
     const protocols = {
       'uci',
@@ -48,13 +53,9 @@ void main() {
           }
         }
       }
-      // Every open engine is built at least for Linux; the platforms are
-      // the ones the release makes.
+      // Every open engine is made for every platform of the release.
       if (e.kind == 'open') {
-        expect(e.files.containsKey('linux-x64'), isTrue, reason: e.id);
-      }
-      for (final p in e.files.keys) {
-        expect(platforms.contains(p), isTrue, reason: '${e.id} $p');
+        expect(e.files.keys.toSet(), equals(platforms.toSet()), reason: e.id);
       }
     }
   });

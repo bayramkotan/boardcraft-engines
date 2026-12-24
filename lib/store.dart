@@ -37,7 +37,7 @@ class ChecksumMismatch implements Exception {
   String toString() => 'checksum mismatch: $file';
 }
 
-const String appVersion = '0.1.18';
+const String appVersion = '0.1.19';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.
@@ -45,7 +45,9 @@ String? get platformKey => switch (Abi.current()) {
   Abi.androidArm64 => 'android-arm64',
   Abi.androidX64 => 'android-x64',
   Abi.linuxX64 => 'linux-x64',
+  Abi.linuxArm64 => 'linux-arm64',
   Abi.windowsX64 => 'windows-x64',
+  Abi.windowsArm64 => 'windows-arm64',
   Abi.macosArm64 => 'macos-arm64',
   Abi.macosX64 => 'macos-x64',
   _ => null,

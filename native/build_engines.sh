@@ -199,9 +199,8 @@ recipe() {
   local win=""
   [ "$2" = windows-x64 ] && win="CXX=x86_64-w64-mingw32-g++ CC=x86_64-w64-mingw32-gcc OS=Windows_NT"
   if [ "$2" = android-arm64 ]; then
-    # Android (arm64, NDK clang, static C++ runtime). Not built for it:
-    # Obsidian (its code has only x86 paths) and Koivisto (its NEON path is
-    # unfinished: it does not compile and stores nothing). Ethereal is the
+    # Android (arm64, NDK clang, static C++ runtime). Obsidian and Koivisto,
+    # written with SSE only, come from build_cross.sh. Ethereal is the
     # classical (non-NNUE) build like on Linux; Stormphrax uses plain NEON
     # (armv8-a, no dot product) so it runs on every arm64 phone; its
     # network needs no permutation for that layout (see build_more).

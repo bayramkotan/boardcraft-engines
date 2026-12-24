@@ -1,5 +1,5 @@
 {
-  "version": 20,
+  "version": 21,
   "release": "https://github.com/kotan-tech/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -21,8 +21,13 @@
         "android-arm64": "stockfish-android-arm64",
         "android-x64": "stockfish-android-x64",
         "linux-x64": "stockfish-linux-x64",
+        "linux-arm64": "stockfish-linux-arm64",
         "windows-x64": "stockfish-windows-x64.exe",
-        "macos-arm64": "stockfish-macos-arm64"
+        "windows-arm64": "stockfish-windows-arm64.exe",
+        "macos-arm64": "stockfish-macos-arm64",
+        "macos-x64": "stockfish-macos-x64",
+        "freebsd-x64": "stockfish-freebsd-x64",
+        "freebsd-arm64": "stockfish-freebsd-arm64"
       }
     },
     {
@@ -65,8 +70,13 @@
         "android-arm64": "fairy-stockfish-android-arm64",
         "android-x64": "fairy-stockfish-android-x64",
         "linux-x64": "fairy-stockfish-linux-x64",
+        "linux-arm64": "fairy-stockfish-linux-arm64",
         "windows-x64": "fairy-stockfish-windows-x64.exe",
-        "macos-arm64": "fairy-stockfish-macos-arm64"
+        "windows-arm64": "fairy-stockfish-windows-arm64.exe",
+        "macos-arm64": "fairy-stockfish-macos-arm64",
+        "macos-x64": "fairy-stockfish-macos-x64",
+        "freebsd-x64": "fairy-stockfish-freebsd-x64",
+        "freebsd-arm64": "fairy-stockfish-freebsd-arm64"
       }
     },
     {
@@ -89,8 +99,13 @@
         "android-arm64": "bc-mancala-android-arm64",
         "android-x64": "bc-mancala-android-x64",
         "linux-x64": "bc-mancala-linux-x64",
+        "linux-arm64": "bc-mancala-linux-arm64",
         "windows-x64": "bc-mancala-windows-x64.exe",
-        "macos-arm64": "bc-mancala-macos-arm64"
+        "windows-arm64": "bc-mancala-windows-arm64.exe",
+        "macos-arm64": "bc-mancala-macos-arm64",
+        "macos-x64": "bc-mancala-macos-x64",
+        "freebsd-x64": "bc-mancala-freebsd-x64",
+        "freebsd-arm64": "bc-mancala-freebsd-arm64"
       }
     },
     {
@@ -116,8 +131,13 @@
         "android-arm64": "bc-shatranj-android-arm64",
         "android-x64": "bc-shatranj-android-x64",
         "linux-x64": "bc-shatranj-linux-x64",
+        "linux-arm64": "bc-shatranj-linux-arm64",
         "windows-x64": "bc-shatranj-windows-x64.exe",
-        "macos-arm64": "bc-shatranj-macos-arm64"
+        "windows-arm64": "bc-shatranj-windows-arm64.exe",
+        "macos-arm64": "bc-shatranj-macos-arm64",
+        "macos-x64": "bc-shatranj-macos-x64",
+        "freebsd-x64": "bc-shatranj-freebsd-x64",
+        "freebsd-arm64": "bc-shatranj-freebsd-arm64"
       }
     },
     {
@@ -179,8 +199,13 @@
         "android-arm64": "bc-classics-android-arm64",
         "android-x64": "bc-classics-android-x64",
         "linux-x64": "bc-classics-linux-x64",
+        "linux-arm64": "bc-classics-linux-arm64",
         "windows-x64": "bc-classics-windows-x64.exe",
-        "macos-arm64": "bc-classics-macos-arm64"
+        "windows-arm64": "bc-classics-windows-arm64.exe",
+        "macos-arm64": "bc-classics-macos-arm64",
+        "macos-x64": "bc-classics-macos-x64",
+        "freebsd-x64": "bc-classics-freebsd-x64",
+        "freebsd-arm64": "bc-classics-freebsd-arm64"
       }
     },
     {
@@ -205,8 +230,13 @@
         "android-arm64": "pikafish-android-arm64",
         "android-x64": "pikafish-android-x64",
         "linux-x64": "pikafish-linux-x64",
+        "linux-arm64": "pikafish-linux-arm64",
         "windows-x64": "pikafish-windows-x64.exe",
-        "macos-arm64": "pikafish-macos-arm64"
+        "windows-arm64": "pikafish-windows-arm64.exe",
+        "macos-arm64": "pikafish-macos-arm64",
+        "macos-x64": "pikafish-macos-x64",
+        "freebsd-x64": "pikafish-freebsd-x64",
+        "freebsd-arm64": "pikafish-freebsd-arm64"
       },
       "data": {
         "pikafish.nnue": "pikafish.nnue"
@@ -232,8 +262,13 @@
         "android-arm64": "rubichess-android-arm64",
         "android-x64": "rubichess-android-x64",
         "linux-x64": "rubichess-linux-x64",
+        "linux-arm64": "rubichess-linux-arm64",
         "windows-x64": "rubichess-windows-x64.exe",
-        "macos-arm64": "rubichess-macos-arm64"
+        "windows-arm64": "rubichess-windows-arm64.exe",
+        "macos-arm64": "rubichess-macos-arm64",
+        "macos-x64": "rubichess-macos-x64",
+        "freebsd-x64": "rubichess-freebsd-x64",
+        "freebsd-arm64": "rubichess-freebsd-arm64"
       }
     },
     {
@@ -255,8 +290,13 @@
         "android-arm64": "berserk-android-arm64",
         "android-x64": "berserk-android-x64",
         "linux-x64": "berserk-linux-x64",
+        "linux-arm64": "berserk-linux-arm64",
         "windows-x64": "berserk-windows-x64.exe",
-        "macos-arm64": "berserk-macos-arm64"
+        "windows-arm64": "berserk-windows-arm64.exe",
+        "macos-arm64": "berserk-macos-arm64",
+        "macos-x64": "berserk-macos-x64",
+        "freebsd-x64": "berserk-freebsd-x64",
+        "freebsd-arm64": "berserk-freebsd-arm64"
       }
     },
     {
@@ -278,8 +318,13 @@
         "android-arm64": "ethereal-android-arm64",
         "android-x64": "ethereal-android-x64",
         "linux-x64": "ethereal-linux-x64",
+        "linux-arm64": "ethereal-linux-arm64",
         "windows-x64": "ethereal-windows-x64.exe",
-        "macos-arm64": "ethereal-macos-arm64"
+        "windows-arm64": "ethereal-windows-arm64.exe",
+        "macos-arm64": "ethereal-macos-arm64",
+        "macos-x64": "ethereal-macos-x64",
+        "freebsd-x64": "ethereal-freebsd-x64",
+        "freebsd-arm64": "ethereal-freebsd-arm64"
       }
     },
     {
@@ -298,8 +343,16 @@
         }
       },
       "files": {
+        "android-arm64": "obsidian-android-arm64",
+        "android-x64": "obsidian-android-x64",
         "linux-x64": "obsidian-linux-x64",
-        "windows-x64": "obsidian-windows-x64.exe"
+        "linux-arm64": "obsidian-linux-arm64",
+        "windows-x64": "obsidian-windows-x64.exe",
+        "windows-arm64": "obsidian-windows-arm64.exe",
+        "macos-arm64": "obsidian-macos-arm64",
+        "macos-x64": "obsidian-macos-x64",
+        "freebsd-x64": "obsidian-freebsd-x64",
+        "freebsd-arm64": "obsidian-freebsd-arm64"
       }
     },
     {
@@ -319,9 +372,15 @@
       },
       "files": {
         "android-arm64": "stormphrax-android-arm64",
+        "android-x64": "stormphrax-android-x64",
         "linux-x64": "stormphrax-linux-x64",
+        "linux-arm64": "stormphrax-linux-arm64",
         "windows-x64": "stormphrax-windows-x64.exe",
-        "macos-arm64": "stormphrax-macos-arm64"
+        "windows-arm64": "stormphrax-windows-arm64.exe",
+        "macos-arm64": "stormphrax-macos-arm64",
+        "macos-x64": "stormphrax-macos-x64",
+        "freebsd-x64": "stormphrax-freebsd-x64",
+        "freebsd-arm64": "stormphrax-freebsd-arm64"
       }
     },
     {
@@ -340,8 +399,16 @@
         }
       },
       "files": {
+        "android-arm64": "koivisto-android-arm64",
+        "android-x64": "koivisto-android-x64",
         "linux-x64": "koivisto-linux-x64",
-        "windows-x64": "koivisto-windows-x64.exe"
+        "linux-arm64": "koivisto-linux-arm64",
+        "windows-x64": "koivisto-windows-x64.exe",
+        "windows-arm64": "koivisto-windows-arm64.exe",
+        "macos-arm64": "koivisto-macos-arm64",
+        "macos-x64": "koivisto-macos-x64",
+        "freebsd-x64": "koivisto-freebsd-x64",
+        "freebsd-arm64": "koivisto-freebsd-arm64"
       }
     },
     {
@@ -363,8 +430,13 @@
         "android-arm64": "caissa-android-arm64",
         "android-x64": "caissa-android-x64",
         "linux-x64": "caissa-linux-x64",
+        "linux-arm64": "caissa-linux-arm64",
         "windows-x64": "caissa-windows-x64.exe",
-        "macos-arm64": "caissa-macos-arm64"
+        "windows-arm64": "caissa-windows-arm64.exe",
+        "macos-arm64": "caissa-macos-arm64",
+        "macos-x64": "caissa-macos-x64",
+        "freebsd-x64": "caissa-freebsd-x64",
+        "freebsd-arm64": "caissa-freebsd-arm64"
       }
     },
     {
@@ -389,8 +461,13 @@
         "android-arm64": "lc0-android-arm64",
         "android-x64": "lc0-android-x64",
         "linux-x64": "lc0-linux-x64",
+        "linux-arm64": "lc0-linux-arm64",
         "windows-x64": "lc0-windows-x64.exe",
-        "macos-arm64": "lc0-macos-arm64"
+        "windows-arm64": "lc0-windows-arm64.exe",
+        "macos-arm64": "lc0-macos-arm64",
+        "macos-x64": "lc0-macos-x64",
+        "freebsd-x64": "lc0-freebsd-x64",
+        "freebsd-arm64": "lc0-freebsd-arm64"
       },
       "data": {
         "t1-256x10.pb.gz": "t1-256x10.pb.gz"
@@ -419,8 +496,13 @@
         "android-arm64": "lc0-android-arm64",
         "android-x64": "lc0-android-x64",
         "linux-x64": "lc0-linux-x64",
+        "linux-arm64": "lc0-linux-arm64",
         "windows-x64": "lc0-windows-x64.exe",
-        "macos-arm64": "lc0-macos-arm64"
+        "windows-arm64": "lc0-windows-arm64.exe",
+        "macos-arm64": "lc0-macos-arm64",
+        "macos-x64": "lc0-macos-x64",
+        "freebsd-x64": "lc0-freebsd-x64",
+        "freebsd-arm64": "lc0-freebsd-arm64"
       },
       "data": {
         "maia-1100.pb.gz": "maia-1100.pb.gz"
@@ -449,8 +531,13 @@
         "android-arm64": "lc0-android-arm64",
         "android-x64": "lc0-android-x64",
         "linux-x64": "lc0-linux-x64",
+        "linux-arm64": "lc0-linux-arm64",
         "windows-x64": "lc0-windows-x64.exe",
-        "macos-arm64": "lc0-macos-arm64"
+        "windows-arm64": "lc0-windows-arm64.exe",
+        "macos-arm64": "lc0-macos-arm64",
+        "macos-x64": "lc0-macos-x64",
+        "freebsd-x64": "lc0-freebsd-x64",
+        "freebsd-arm64": "lc0-freebsd-arm64"
       },
       "data": {
         "maia-1500.pb.gz": "maia-1500.pb.gz"
@@ -479,8 +566,13 @@
         "android-arm64": "lc0-android-arm64",
         "android-x64": "lc0-android-x64",
         "linux-x64": "lc0-linux-x64",
+        "linux-arm64": "lc0-linux-arm64",
         "windows-x64": "lc0-windows-x64.exe",
-        "macos-arm64": "lc0-macos-arm64"
+        "windows-arm64": "lc0-windows-arm64.exe",
+        "macos-arm64": "lc0-macos-arm64",
+        "macos-x64": "lc0-macos-x64",
+        "freebsd-x64": "lc0-freebsd-x64",
+        "freebsd-arm64": "lc0-freebsd-arm64"
       },
       "data": {
         "maia-1900.pb.gz": "maia-1900.pb.gz"
@@ -514,8 +606,13 @@
         "android-arm64": "katago-android-arm64",
         "android-x64": "katago-android-x64",
         "linux-x64": "katago-linux-x64",
+        "linux-arm64": "katago-linux-arm64",
         "windows-x64": "katago-windows-x64.exe",
-        "macos-arm64": "katago-macos-arm64"
+        "windows-arm64": "katago-windows-arm64.exe",
+        "macos-arm64": "katago-macos-arm64",
+        "macos-x64": "katago-macos-x64",
+        "freebsd-x64": "katago-freebsd-x64",
+        "freebsd-arm64": "katago-freebsd-arm64"
       },
       "data": {
         "katago-b6.bin.gz": "katago-b6.bin.gz",
@@ -546,8 +643,13 @@
         "android-arm64": "gnugo-android-arm64",
         "android-x64": "gnugo-android-x64",
         "linux-x64": "gnugo-linux-x64",
+        "linux-arm64": "gnugo-linux-arm64",
         "windows-x64": "gnugo-windows-x64.exe",
-        "macos-arm64": "gnugo-macos-arm64"
+        "windows-arm64": "gnugo-windows-arm64.exe",
+        "macos-arm64": "gnugo-macos-arm64",
+        "macos-x64": "gnugo-macos-x64",
+        "freebsd-x64": "gnugo-freebsd-x64",
+        "freebsd-arm64": "gnugo-freebsd-arm64"
       }
     }
   ]

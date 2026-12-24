@@ -11,11 +11,15 @@ const names = {
   'linux-x64': 'bc-engine-linux-x64',
   'win32-x64': 'bc-engine-windows-x64.exe',
   'darwin-arm64': 'bc-engine-macos-arm64',
+  'darwin-x64': 'bc-engine-macos-x64',
+  'linux-arm64': 'bc-engine-linux-arm64',
+  'win32-arm64': 'bc-engine-windows-arm64.exe',
+  'freebsd-x64': 'bc-engine-freebsd-x64',
 };
 const key = `${process.platform}-${process.arch}`;
 const exe = names[key] && path.join(__dirname, names[key]);
 if (!exe || !fs.existsSync(exe)) {
-  console.error(`bc-engine: no build for ${key} (Windows x64, Linux x64, macOS Apple silicon)`);
+  console.error(`bc-engine: no build for ${key} (Windows, Linux and macOS on x64 and ARM, FreeBSD on x64)`);
   process.exit(1);
 }
 if (process.platform !== 'win32') {

@@ -188,6 +188,14 @@ pub fn platform_key() -> Option<&'static str> {
         Some("linux-x64")
     } else if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
         Some("windows-x64")
+    } else if cfg!(all(target_os = "linux", target_arch = "aarch64")) {
+        Some("linux-arm64")
+    } else if cfg!(all(target_os = "windows", target_arch = "aarch64")) {
+        Some("windows-arm64")
+    } else if cfg!(all(target_os = "freebsd", target_arch = "x86_64")) {
+        Some("freebsd-x64")
+    } else if cfg!(all(target_os = "freebsd", target_arch = "aarch64")) {
+        Some("freebsd-arm64")
     } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
         Some("macos-arm64")
     } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
