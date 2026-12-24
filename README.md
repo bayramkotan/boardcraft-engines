@@ -365,6 +365,22 @@ and geese is still judged by hand: a network did not beat it.
 
 (60 to 120 games each, 40 ms a move, one thread.)
 
+Version 2.1 of BoardCraft Classics and BoardCraft Mancala (app 0.1.20)
+thinks on several processor cores (`Threads`, 1 to 64; the app picks half
+of the cores, up to four). Gomoku reads the board about two and a half
+times as fast and searches for wins by fours and open threes; nine men's
+morris has a new network.
+
+| Game | 2.1 against 2.0, one thread | 95% | Games |
+|---|---|---|---|
+| Gomoku | +165 Elo | +122 to +213 | 240 |
+| Gomoku, exactly five | +120 | +73 to +171 | 160 |
+| Nine men's morris | +108 | +66 to +152 | 160 |
+
+(80 ms a move and even openings in gomoku, 40 ms in morris.) The other
+games play as they did in 2.0 on one thread. The gain from more threads
+has not been measured yet.
+
 `tool/match.py` plays these matches: pairs of games from the same random
 opening with the colours changed, so luck in the opening cancels out.
 
@@ -384,6 +400,7 @@ uci
 setoption name UCI_Variant value oware      # mangala | kalah | oware
 setoption name MultiPV value 3              # 1-6
 setoption name Skill Level value 20         # 0-20
+setoption name Threads value 4              # 1-64
 position fen 4,4,4,4,4,4,0,4,4,4,4,4,4,0 w 0 moves 3 6
 go movetime 1000
 info depth 14 multipv 1 score cp 156 nodes 2862390 pv 6 1 4 6 ...
@@ -435,13 +452,14 @@ same rules on tablut's 9 x 9 and brandubh's 7 x 7), **alquerque**,
 variation search with a hash table, history, late move reductions and a
 capture search at the horizon. Gomoku has its own search: every line of
 the board is read from pattern tables, and a win by continuous fours is
-followed to its end, many moves deep.
+followed to its end, many moves deep, as is one by fours and open threes.
 `result` prints -2 (going on), -1 (drawn) or the
 winning side, for match scripts.
 
 ```text
 uci
 setoption name UCI_Variant value morris      # morris | hnefatafl | tablut | brandubh | alquerque | fanorona | foxgeese | foxgeese17 | konane | gomoku | gomokustd
+setoption name Threads value 4               # 1-64
 position code 0;7/7/7/7/7/7/7;9;9 moves -1-24
 go movetime 1000
 info depth 6 multipv 1 score cp 30 nodes 52011 time 412 pv -1-22

@@ -632,7 +632,7 @@ const lessons = <Lesson>[
       ),
       Talk([
         (true, 'uci', '', ''),
-        (false, 'id name BoardCraft Mancala 2.0  ·  uciok', '', ''),
+        (false, 'id name BoardCraft Mancala 2.1  ·  uciok', '', ''),
         (
           true,
           'setoption name UCI_Variant value mangala',
@@ -683,7 +683,7 @@ const lessons = <Lesson>[
       ),
       Talk([
         (true, 'uci', '', ''),
-        (false, 'id name BoardCraft Classics 2.0  ·  uciok', '', ''),
+        (false, 'id name BoardCraft Classics 2.1  ·  uciok', '', ''),
         (
           true,
           'setoption name UCI_Variant value morris',

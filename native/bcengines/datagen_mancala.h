@@ -35,11 +35,11 @@ static int datagen(int argc, char **argv) {
         max_nodes = 0;
         soft_nodes = budget;
         start_ms = now_ms();
-        nodes = 0;
-        memset(history, 0, sizeof history);
+        S->nodes = 0;
+        memset(S->history, 0, sizeof S->history);
         Line l[6];
         l[0].move = mv;
-        iterate(l, 1, 60, 1);
+        iterate(S, l, 1, 60, 1);
         soft_nodes = 0;
         if (n < 600 && abs(l[0].score) < WIN - 1000) {
           uint16_t fe[12];

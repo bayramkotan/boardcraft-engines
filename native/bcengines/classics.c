@@ -24,16 +24,19 @@
  * killer, counter and history moves, and captures played out at the
  * horizon. Evaluation: a small neural network per game (net.h), trained on
  * the engine's own games. Gomoku has a search of its own (gomoku.h).
+ * With several Threads each searches the same position and they share the
+ * hash table.
  *
  * Copyright (C) 2026 Bayram Kotan. GPL-3.0-or-later.
  */
-#define NAME "BoardCraft Classics 2.0"
+#define NAME "BoardCraft Classics 2.1"
 #include "common.h"
 
 #include <math.h>
 
-#include "gomoku.h"
 #include "net.h"
+
+#include "gomoku.h"
 
 enum { MORRIS, TAFL, ALQ, FAN, FOX, KONANE, GOMOKU, GOMOKUSTD, NGAMES };
 static int game = MORRIS;
@@ -77,6 +80,42 @@ typedef struct {
   short quiet;
   uint64_t hash;
 } Pos;
+
+typedef struct {
+  Move m;
+  int score, len;
+  Move line[24];
+} RootMove;
+
+/* Everything one searching thread keeps for itself; the hash table and
+ * the position at the root are shared. */
+typedef struct {
+  int id;
+  int64_t nodes;
+  int sel_depth;
+  /* The move being put together by the generators. */
+  short jp[MAXPATH], jt[MAXCAP], fpath[MAXPATH], fcap[MAXCAP];
+  int jnp, jnt, fnp, fnc, nseen;
+  uint64_t seen_keys[MAXM];
+  /* Move ordering: killers per ply, answers to the last move, history. */
+  uint16_t killers[MAXPLY + 8][2];
+  uint16_t counter[MAXSQ + 1][MAXSQ];
+  int16_t history[2][MAXSQ + 1][MAXSQ];
+  short last_move[MAXPLY + 8][2];
+  short pv_ply[MAXPLY + 2];
+  Move pv[MAXPLY + 2][24];
+  RootMove rm[MAXM], moved;
+  int nroot;
+  uint64_t path_h[MAXPLY + 8];
+  Move tmp[MAXM];
+  Move movebuf[MAXPLY + 2][MAXM];
+  GSearch g; /* gomoku */
+} Search;
+#define MAX_THREADS 64
+static Search main_search, *threads[MAX_THREADS] = {&main_search};
+static int n_threads = 1;
+/* Outside the search everything uses the first thread's. */
+static Search *const S = &main_search;
 
 static uint64_t zob[MAXSQ][5], zob_side, zob_hand[2][10];
 
@@ -244,9 +283,7 @@ static int in_list(const short *a, int n, int x) {
 }
 
 /* Alquerque and the fox: jump chains (lineJumps of the app). */
-static short jp[MAXPATH], jt[MAXCAP];
-static int jnp, jnt;
-static void line_jumps(const Pos *p, List *l, int from, int at, int enemy,
+static void line_jumps(Search *S, const Pos *p, List *l, int from, int at, int enemy,
                        int complete, const int *dirs, int nd) {
   int further = 0;
   for (int k = 0; k < nd; k++) {
@@ -255,29 +292,29 @@ static void line_jumps(const Pos *p, List *l, int from, int at, int enemy,
     if (over < 0) continue;
     int land = step_[d][over];
     if (land < 0) continue;
-    if (p->b[over] != enemy || in_list(jt, jnt, over)) continue;
+    if (p->b[over] != enemy || in_list(S->jt, S->jnt, over)) continue;
     if (p->b[land] != 0 && land != from) continue;
-    if (land == from || in_list(jp, jnp, land)) continue;
-    if (jnp >= MAXPATH || jnt >= MAXCAP) continue;
+    if (land == from || in_list(S->jp, S->jnp, land)) continue;
+    if (S->jnp >= MAXPATH || S->jnt >= MAXCAP) continue;
     further = 1;
-    jp[jnp++] = (short)land;
-    jt[jnt++] = (short)over;
-    if (!complete) push(l, from, land, jp, jnp, jt, jnt);
-    line_jumps(p, l, from, land, enemy, complete, dirs, nd);
-    jnp--;
-    jnt--;
+    S->jp[S->jnp++] = (short)land;
+    S->jt[S->jnt++] = (short)over;
+    if (!complete) push(l, from, land, S->jp, S->jnp, S->jt, S->jnt);
+    line_jumps(S, p, l, from, land, enemy, complete, dirs, nd);
+    S->jnp--;
+    S->jnt--;
   }
-  if (complete && !further && jnp > 0) push(l, from, jp[jnp - 1], jp, jnp, jt, jnt);
+  if (complete && !further && S->jnp > 0) push(l, from, S->jp[S->jnp - 1], S->jp, S->jnp, S->jt, S->jnt);
 }
 
 static const int all_dirs[8] = {0, 1, 2, 3, 4, 5, 6, 7};
 
-static void gen_alquerque(const Pos *p, List *l) {
+static void gen_alquerque(Search *S, const Pos *p, List *l) {
   int own = p->side == 0 ? 1 : -1;
   for (int sq = 0; sq < 25; sq++) {
     if (p->b[sq] != own) continue;
-    jnp = jnt = 0;
-    line_jumps(p, l, sq, sq, -own, 1, all_dirs, 8);
+    S->jnp = S->jnt = 0;
+    line_jumps(S, p, l, sq, sq, -own, 1, all_dirs, 8);
   }
   if (l->n) return;
   static const int fwd[2][5] = {{0, 1, 2, 6, 7}, {2, 3, 4, 5, 6}};
@@ -296,7 +333,7 @@ static int geese_left(const Pos *p) {
   return n;
 }
 
-static void gen_fox(const Pos *p, List *l) {
+static void gen_fox(Search *S, const Pos *p, List *l) {
   if (p->side == 0) {
     if (geese_left(p) <= FOX_WINS_AT) return;
     static const int gd[5] = {0, 1, 2, 6, 7};
@@ -313,8 +350,8 @@ static void gen_fox(const Pos *p, List *l) {
   for (int sq = 0; sq < 49; sq++)
     if (p->b[sq] == -1) fox = sq;
   if (fox < 0) return;
-  jnp = jnt = 0;
-  line_jumps(p, l, fox, fox, 1, 0, all_dirs, 8);
+  S->jnp = S->jnt = 0;
+  line_jumps(S, p, l, fox, fox, 1, 0, all_dirs, 8);
   for (int d = 0; d < 8; d++) {
     int to = step_[d][fox];
     if (to >= 0 && p->b[to] == 0) push(l, fox, to, NULL, 0, NULL, 0);
@@ -340,8 +377,6 @@ static int fan_line(const signed char *b, int first, int d, int enemy,
 /* Moves already listed, by a 64-bit key of what tells them apart (the
    start, the path and the captured set in any order): far faster than
    comparing their text ids. */
-static uint64_t seen_keys[MAXM];
-static int nseen;
 
 static uint64_t fan_key(int from, int to, const short *path, int np,
                         const short *cap, int nc) {
@@ -358,18 +393,16 @@ static uint64_t fan_key(int from, int to, const short *path, int np,
   return k ^ (c * 0xBF58476D1CE4E5B9ull) ^ ((uint64_t)nc << 56);
 }
 
-static void fan_add(List *l, int from, int to, const short *path, int np,
+static void fan_add(Search *S, List *l, int from, int to, const short *path, int np,
                     const short *cap, int nc) {
   uint64_t key = fan_key(from, to, path, np, cap, nc);
-  for (int i = 0; i < nseen; i++)
-    if (seen_keys[i] == key) return;
-  if (nseen < MAXM) seen_keys[nseen++] = key;
+  for (int i = 0; i < S->nseen; i++)
+    if (S->seen_keys[i] == key) return;
+  if (S->nseen < MAXM) S->seen_keys[S->nseen++] = key;
   push(l, from, to, path, np, cap, nc);
 }
 
-static short fpath[MAXPATH], fcap[MAXCAP];
-static int fnp, fnc;
-static void fan_go(List *l, const signed char *b, int from, int at, int own,
+static void fan_go(Search *S, List *l, const signed char *b, int from, int at, int own,
                    int last_dir, unsigned char *visited, int first) {
   for (int d = 0; d < 8; d++) {
     if (d == last_dir) continue;
@@ -386,37 +419,37 @@ static void fan_go(List *l, const signed char *b, int from, int at, int own,
         if (back >= 0 && b[back] == -own)
           nc = fan_line(b, back, (d + 4) % 8, -own, caps);
       }
-      if (!nc || fnp >= MAXPATH || fnc + nc > MAXCAP) continue;
+      if (!nc || S->fnp >= MAXPATH || S->fnc + nc > MAXCAP) continue;
       signed char nb[45];
       memcpy(nb, b, 45);
       nb[to] = (signed char)own;
       nb[at] = 0;
       for (int i = 0; i < nc; i++) nb[caps[i]] = 0;
-      fpath[fnp++] = (short)to;
-      memcpy(fcap + fnc, caps, sizeof(short) * nc);
-      fnc += nc;
-      fan_add(l, from, to, fpath, fnp, fcap, fnc);
+      S->fpath[S->fnp++] = (short)to;
+      memcpy(S->fcap + S->fnc, caps, sizeof(short) * nc);
+      S->fnc += nc;
+      fan_add(S, l, from, to, S->fpath, S->fnp, S->fcap, S->fnc);
       if (!first) {
         visited[to] = 1;
-        fan_go(l, nb, from, to, own, d, visited, first);
+        fan_go(S, l, nb, from, to, own, d, visited, first);
         visited[to] = 0;
       }
-      fnp--;
-      fnc -= nc;
+      S->fnp--;
+      S->fnc -= nc;
     }
   }
 }
 
-static void gen_fanorona(const Pos *p, List *l) {
+static void gen_fanorona(Search *S, const Pos *p, List *l) {
   int own = p->side == 0 ? 1 : -1;
   int first = p->side == 0 && !memcmp(p->b, fan_start, 45);
-  nseen = 0;
+  S->nseen = 0;
   for (int from = 0; from < 45; from++) {
     if (p->b[from] != own) continue;
     unsigned char visited[45] = {0};
     visited[from] = 1;
-    fnp = fnc = 0;
-    fan_go(l, p->b, from, from, own, -1, visited, first);
+    S->fnp = S->fnc = 0;
+    fan_go(S, l, p->b, from, from, own, -1, visited, first);
   }
   if (l->n) return;
   for (int from = 0; from < 45; from++) {
@@ -648,14 +681,14 @@ static void gen_gomoku(const Pos *p, List *l) {
     if (!p->b[sq]) push(l, -1, sq, NULL, 0, NULL, 0);
 }
 
-static void generate(const Pos *p, List *l) {
+static void generate(Search *S, const Pos *p, List *l) {
   l->n = 0;
   switch (game) {
     case MORRIS: gen_morris(p, l); break;
     case TAFL: gen_tafl(p, l); break;
-    case ALQ: gen_alquerque(p, l); break;
-    case FAN: gen_fanorona(p, l); break;
-    case FOX: gen_fox(p, l); break;
+    case ALQ: gen_alquerque(S, p, l); break;
+    case FAN: gen_fanorona(S, p, l); break;
+    case FOX: gen_fox(S, p, l); break;
     case KONANE: gen_konane(p, l); break;
     default: gen_gomoku(p, l); break;
   }
@@ -710,9 +743,9 @@ static int two_men(const Pos *p, int *own, int *other) {
   return n == 2 && *own >= 0 && *other >= 0;
 }
 
-static void generate(const Pos *p, List *l);
+static void generate(Search *S, const Pos *p, List *l);
 
-static void bare_solve(void) {
+static void bare_solve(Search *S) {
   int g = game == FAN;
   signed char *t = calloc((size_t)(2 * N * N), 1);
   if (!t) exit(1);
@@ -731,7 +764,7 @@ static void bare_solve(void) {
           p.b[a] = side == 0 ? 1 : -1;
           p.b[b] = (signed char)-p.b[a];
           List l = {ms, 0};
-          generate(&p, &l);
+          generate(S, &p, &l);
           int win = 0, lost = 1;
           for (int i = 0; i < l.n && !win; i++) {
             if (l.m[i].nc) win = 1;
@@ -751,16 +784,16 @@ static void bare_solve(void) {
   bare_table[g] = t;
 }
 
-static int bare_draw(const Pos *p) {
+static int bare_draw(Search *S, const Pos *p) {
   int a, b;
   if (!two_men(p, &a, &b)) return 0;
-  if (!bare_table[game == FAN]) bare_solve();
+  if (!bare_table[game == FAN]) bare_solve(S);
   return bare_table[game == FAN][(p->side * N + a) * N + b] == 0;
 }
 
 /* Result without looking at repetition: -2 play on, -1 draw, 0/1 the
  * winner. [nmoves]: legal moves of the side to move. */
-static int result_of(const Pos *p, int nmoves) {
+static int result_of(Search *S, const Pos *p, int nmoves) {
   switch (game) {
     case MORRIS:
       if (morris_lost(p)) return 1 - p->side;
@@ -779,12 +812,12 @@ static int result_of(const Pos *p, int nmoves) {
       return -2;
     case ALQ:
       if (!nmoves) return 1 - p->side;
-      if (bare_draw(p)) return -1;
+      if (bare_draw(S, p)) return -1;
       if (p->quiet >= 80) return -1;
       return -2;
     case FAN:
       if (!nmoves) return 1 - p->side;
-      if (bare_draw(p)) return -1;
+      if (bare_draw(S, p)) return -1;
       if (p->quiet >= 100) return -1;
       return -2;
     case KONANE:
@@ -809,6 +842,8 @@ static int result_of(const Pos *p, int nmoves) {
 #include "nets/foxgeese.h"
 #include "nets/foxgeese17.h"
 #include "nets/konane.h"
+#include "nets/gomoku.h"
+#include "nets/gomokustd.h"
 static const Net *const nets[] = {&net_morris,   &net_hnefatafl, &net_tablut,     &net_brandubh, &net_alquerque,
                                   &net_fanorona, &net_foxgeese,  &net_foxgeese17, &net_konane};
 #endif
@@ -920,16 +955,15 @@ static int eval_tafl(const Pos *p) {
 }
 
 /* By hand, before there were networks. */
-static int hand_eval(const Pos *p, int nmoves) {
+static int hand_eval(Search *S, const Pos *p, int nmoves) {
   int score = 0;
   switch (game) {
     case TAFL: return eval_tafl(p);
     case KONANE: {
       Pos q = *p;
       q.side = 1 - p->side;
-      static _Thread_local Move tmp[MAXM];
-      List l = {tmp, 0};
-      generate(&q, &l);
+      List l = {S->tmp, 0};
+      generate(S, &q, &l);
       return (nmoves - l.n) * 30;
     }
     case MORRIS:
@@ -1006,7 +1040,7 @@ static int hybrid(void) {
   return game == KONANE || game == TAFL || game == FOX || game == MORRIS;
 }
 
-static int evaluate(const Pos *p, int nmoves) {
+static int evaluate(Search *S, const Pos *p, int nmoves) {
   int v;
 #ifndef BC_NO_NETS
   const Net *net = current < 9 ? nets[current] : NULL;
@@ -1014,10 +1048,10 @@ static int evaluate(const Pos *p, int nmoves) {
     uint16_t f[128];
     int n = features(p, f);
     v = net_eval(net, f, n, bucket_of(p, n));
-    if (hybrid()) v += hand_eval(p, nmoves);
+    if (hybrid()) v += hand_eval(S, p, nmoves);
   } else
 #endif
-    v = hand_eval(p, nmoves);
+    v = hand_eval(S, p, nmoves);
   /* Nearer to the draw an advantage is worth less; not in fox and geese,
      where the geese win by many quiet moves. */
   int lim = game == FOX ? 0 : quiet_limit();
@@ -1037,6 +1071,13 @@ typedef struct {
   uint8_t depth, flag; /* 1 upper, 2 lower, 3 exact */
   uint16_t move;       /* move_key */
 } TT;
+/* The key is stored xored with the rest, so an entry torn by two threads
+ * does not match. */
+static inline uint64_t tt_rest(const TT *e) {
+  uint64_t x;
+  memcpy(&x, (const char *)e + 8, 8);
+  return x;
+}
 static TT *tt;
 static uint64_t tt_mask;
 static int tt_mb = 32;
@@ -1051,25 +1092,17 @@ static void tt_alloc(int mb) {
 static Pos pos;
 static uint64_t hist[4096];
 static int hist_len;
-static uint64_t path_h[MAXPLY + 8];
-static Move movebuf[MAXPLY + 2][MAXM];
-static Move rootbuf[MAXM];
 static int multipv = 1, skill = 20;
-static int64_t nodes, soft_nodes = 0;
-static int sel_depth;
+static int64_t soft_nodes = 0;
 
-/* Move ordering: killers per ply, answers to the last move, history. */
-static uint16_t killers[MAXPLY + 8][2];
-static uint16_t counter[MAXSQ + 1][MAXSQ];
-static int16_t history[2][MAXSQ + 1][MAXSQ];
-static short last_move[MAXPLY + 8][2];
-static short pv_ply[MAXPLY + 2];
-static Move pv[MAXPLY + 2][24];
 
 static void clear_tables(void) {
   memset(tt, 0, (tt_mask + 1) * sizeof(TT));
-  memset(history, 0, sizeof history);
-  memset(counter, 0, sizeof counter);
+  for (int i = 0; i < n_threads; i++) {
+    memset(threads[i]->history, 0, sizeof threads[i]->history);
+    memset(threads[i]->counter, 0, sizeof threads[i]->counter);
+    memset(threads[i]->g.g_history, 0, sizeof threads[i]->g.g_history);
+  }
   g_clear();
 }
 
@@ -1112,10 +1145,10 @@ static int times_seen(uint64_t h) {
 }
 
 /* No repetition in games where every move changes the board for good. */
-static int repeated(const Pos *p, int ply) {
+static int repeated(Search *S, const Pos *p, int ply) {
   if (ply == 0 || game == KONANE || (game != TAFL && p->quiet == 0)) return 0;
   for (int i = ply - 2; i >= 0; i -= 2)
-    if (path_h[i] == p->hash) return 1;
+    if (S->path_h[i] == p->hash) return 1;
   return times_seen(p->hash) >= (game == FOX ? 1 : 2);
 }
 
@@ -1124,11 +1157,11 @@ static int repeated(const Pos *p, int ply) {
 static int to_tt(int s, int ply) { return s > MATE_BOUND ? s + ply : s < -MATE_BOUND ? s - ply : s; }
 static int from_tt(int s, int ply) { return s > MATE_BOUND ? s - ply : s < -MATE_BOUND ? s + ply : s; }
 
-static inline int tick(void) {
+static inline int tick(Search *S) {
   if (stop_flag) return 1;
-  nodes++;
-  if (max_nodes && nodes >= max_nodes) stop_flag = 1;
-  else if ((nodes & 511) == 0) time_up();
+  S->nodes++;
+  if (max_nodes && S->nodes >= max_nodes) stop_flag = 1;
+  else if ((S->nodes & 511) == 0) time_up();
   return stop_flag;
 }
 
@@ -1140,8 +1173,8 @@ typedef struct {
 
 /* The hash move, captures (the most taken first), killers, the usual
    answer to the last move, and the quiet moves by their history. */
-static void score_moves(const Pos *p, const List *l, Order *o, uint16_t first, int ply) {
-  uint16_t answer = ply > 0 ? counter[last_move[ply - 1][0] + 1][last_move[ply - 1][1]] : 0;
+static void score_moves(Search *S, const Pos *p, const List *l, Order *o, uint16_t first, int ply) {
+  uint16_t answer = ply > 0 ? S->counter[S->last_move[ply - 1][0] + 1][S->last_move[ply - 1][1]] : 0;
   for (int i = 0; i < l->n; i++) {
     const Move *m = &l->m[i];
     uint16_t k = o->k[i] = move_key(m);
@@ -1151,11 +1184,11 @@ static void score_moves(const Pos *p, const List *l, Order *o, uint16_t first, i
       int king = 0;
       if (game == TAFL)
         for (int c = 0; c < m->nc; c++) king |= p->b[m->cap[c]] == -2;
-      o->s[i] = (1 << 26) + king * (1 << 25) + m->nc * 65536 + history[p->side][m->from + 1][m->to];
-    } else if (k == killers[ply][0]) o->s[i] = (1 << 25) + 2;
-    else if (k == killers[ply][1]) o->s[i] = (1 << 25) + 1;
+      o->s[i] = (1 << 26) + king * (1 << 25) + m->nc * 65536 + S->history[p->side][m->from + 1][m->to];
+    } else if (k == S->killers[ply][0]) o->s[i] = (1 << 25) + 2;
+    else if (k == S->killers[ply][1]) o->s[i] = (1 << 25) + 1;
     else if (k == answer) o->s[i] = 1 << 25;
-    else o->s[i] = history[p->side][m->from + 1][m->to];
+    else o->s[i] = S->history[p->side][m->from + 1][m->to];
   }
 }
 static inline const Move *pick(const List *l, Order *o, int i, uint16_t *key) {
@@ -1176,28 +1209,28 @@ static inline void bump(int16_t *h, int bonus) {
   *h = (int16_t)(*h + bonus - *h * a / 16384);
 }
 
-static inline void pv_set(int ply, const Move *m) {
-  pv[ply][0] = *m;
-  int n = pv_ply[ply + 1];
+static inline void pv_set(Search *S, int ply, const Move *m) {
+  S->pv[ply][0] = *m;
+  int n = S->pv_ply[ply + 1];
   if (n > 23) n = 23;
-  memcpy(&pv[ply][1], &pv[ply + 1][0], sizeof(Move) * (size_t)n);
-  pv_ply[ply] = (short)(n + 1);
+  memcpy(&S->pv[ply][1], &S->pv[ply + 1][0], sizeof(Move) * (size_t)n);
+  S->pv_ply[ply] = (short)(n + 1);
 }
 
 /* At the horizon the captures are played out. Where taking is an
    obligation (alquerque) a side that can take may not stand still. */
-static int qsearch(const Pos *p, int alpha, int beta, int ply, int qply) {
-  pv_ply[ply] = 0;
-  if (tick()) return 0;
-  if (ply > sel_depth) sel_depth = ply;
-  List l = {movebuf[ply], 0};
-  generate(p, &l);
-  int res = result_of(p, l.n);
+static int qsearch(Search *S, const Pos *p, int alpha, int beta, int ply, int qply) {
+  S->pv_ply[ply] = 0;
+  if (tick(S)) return 0;
+  if (ply > S->sel_depth) S->sel_depth = ply;
+  List l = {S->movebuf[ply], 0};
+  generate(S, p, &l);
+  int res = result_of(S, p, l.n);
   if (res != -2) return res == -1 ? 0 : res == p->side ? WIN - ply : -WIN + ply;
-  if (ply >= MAXPLY - 1) return evaluate(p, l.n);
+  if (ply >= MAXPLY - 1) return evaluate(S, p, l.n);
   int best = -WIN + ply, must = game == ALQ && l.m[0].nc && qply < 12;
   if (!must) {
-    best = evaluate(p, l.n);
+    best = evaluate(S, p, l.n);
     if (best >= beta || qply >= 8 || game == KONANE) return best;
     if (best > alpha) alpha = best;
     int n = 0;
@@ -1207,23 +1240,23 @@ static int qsearch(const Pos *p, int alpha, int beta, int ply, int qply) {
     if (!n) return best;
   }
   Order o;
-  score_moves(p, &l, &o, 0, ply);
+  score_moves(S, p, &l, &o, 0, ply);
   for (int i = 0; i < l.n; i++) {
     uint16_t k;
     const Move *m = pick(&l, &o, i, &k);
     if (game == FAN && qply >= 1 && i >= 3) break; /* the big takes only */
     Pos q;
     play(p, m, &q);
-    last_move[ply][0] = m->from;
-    last_move[ply][1] = m->to;
-    path_h[ply] = p->hash;
-    int v = -qsearch(&q, -beta, -alpha, ply + 1, qply + 1);
+    S->last_move[ply][0] = m->from;
+    S->last_move[ply][1] = m->to;
+    S->path_h[ply] = p->hash;
+    int v = -qsearch(S, &q, -beta, -alpha, ply + 1, qply + 1);
     if (stop_flag) return 0;
     if (v > best) {
       best = v;
       if (v > alpha) {
         alpha = v;
-        pv_set(ply, m);
+        pv_set(S, ply, m);
       }
       if (v >= beta) break;
     }
@@ -1233,27 +1266,28 @@ static int qsearch(const Pos *p, int alpha, int beta, int ply, int qply) {
 
 static int lmr[64][64];
 
-static int negamax(const Pos *p, int depth, int alpha, int beta, int ply, int null_ok) {
+static int negamax(Search *S, const Pos *p, int depth, int alpha, int beta, int ply, int null_ok) {
   if (depth <= 0) {
-    if (repeated(p, ply)) return 0;
-    return qsearch(p, alpha, beta, ply, 0);
+    if (repeated(S, p, ply)) return 0;
+    return qsearch(S, p, alpha, beta, ply, 0);
   }
-  pv_ply[ply] = 0;
-  if (tick()) return 0;
-  if (ply > sel_depth) sel_depth = ply;
-  if (repeated(p, ply)) return 0;
-  List l = {movebuf[ply], 0};
-  generate(p, &l);
-  int res = result_of(p, l.n);
+  S->pv_ply[ply] = 0;
+  if (tick(S)) return 0;
+  if (ply > S->sel_depth) S->sel_depth = ply;
+  if (repeated(S, p, ply)) return 0;
+  List l = {S->movebuf[ply], 0};
+  generate(S, p, &l);
+  int res = result_of(S, p, l.n);
   if (res != -2) return res == -1 ? 0 : res == p->side ? WIN - ply : -WIN + ply;
-  if (ply >= MAXPLY - 1) return evaluate(p, l.n);
+  if (ply >= MAXPLY - 1) return evaluate(S, p, l.n);
   if (alpha < -WIN + ply) alpha = -WIN + ply;
   if (beta > WIN - ply - 1) beta = WIN - ply - 1;
   if (alpha >= beta) return alpha;
   int pvn = beta - alpha > 1, lim = quiet_limit();
-  TT *e = &tt[p->hash & tt_mask];
+  TT *slot = &tt[p->hash & tt_mask], entry = *slot;
+  const TT *e = &entry;
   uint16_t ttmove = 0;
-  int raw = NOEVAL, hit = e->key == p->hash, tts = 0;
+  int raw = NOEVAL, hit = (e->key ^ tt_rest(e)) == p->hash, tts = 0;
   if (hit) {
     ttmove = e->move;
     raw = e->eval;
@@ -1264,7 +1298,7 @@ static int negamax(const Pos *p, int depth, int alpha, int beta, int ply, int nu
   }
   /* A single answer costs no depth. */
   if (l.n == 1 && ply < 60) depth++;
-  if (raw == NOEVAL) raw = evaluate(p, l.n);
+  if (raw == NOEVAL) raw = evaluate(S, p, l.n);
   int ev = raw, taking = l.m[0].nc && (game == ALQ || game == FAN);
   if (hit && (e->flag == 3 || (e->flag == 2 && tts > ev) || (e->flag == 1 && tts < ev))) ev = tts;
   if (!pvn && !taking && depth <= 5 && game != FOX && ev - 95 * depth >= beta && ev < MATE_BOUND && beta > -MATE_BOUND) return ev;
@@ -1273,27 +1307,27 @@ static int negamax(const Pos *p, int depth, int alpha, int beta, int ply, int nu
     q.side = (signed char)(1 - p->side);
     q.hash ^= zob_side;
     q.quiet = 0;
-    last_move[ply][0] = -1;
-    last_move[ply][1] = 0;
-    path_h[ply] = p->hash;
-    int v = -negamax(&q, depth - 3 - depth / 5, -beta, -beta + 1, ply + 1, 0);
+    S->last_move[ply][0] = -1;
+    S->last_move[ply][1] = 0;
+    S->path_h[ply] = p->hash;
+    int v = -negamax(S, &q, depth - 3 - depth / 5, -beta, -beta + 1, ply + 1, 0);
     if (stop_flag) return 0;
     if (v >= beta) return v > MATE_BOUND ? beta : v;
-    generate(p, &l); /* the list was kept, the lines were not */
-    pv_ply[ply] = 0;
+    generate(S, p, &l); /* the list was kept, the lines were not */
+    S->pv_ply[ply] = 0;
   }
   if (!ttmove && depth >= 5) depth--;
   Order o;
-  score_moves(p, &l, &o, ttmove, ply);
+  score_moves(S, p, &l, &o, ttmove, ply);
   int a0 = alpha, best = -WIN * 2;
   uint16_t bkey = 0;
-  path_h[ply] = p->hash;
-  killers[ply + 1][0] = killers[ply + 1][1] = 0;
+  S->path_h[ply] = p->hash;
+  S->killers[ply + 1][0] = S->killers[ply + 1][1] = 0;
   int tried[64], nt = 0;
   for (int i = 0; i < l.n; i++) {
     uint16_t mk;
     const Move *m = pick(&l, &o, i, &mk);
-    int16_t *h = &history[p->side][m->from + 1][m->to];
+    int16_t *h = &S->history[p->side][m->from + 1][m->to];
     int quiet = !m->nc;
     if (!pvn && quiet && best > -MATE_BOUND && depth <= 4 && l.n > 6) {
       if (i >= 5 + depth * depth * 2 + l.n / 12) break;
@@ -1301,22 +1335,22 @@ static int negamax(const Pos *p, int depth, int alpha, int beta, int ply, int nu
     }
     Pos q;
     play(p, m, &q);
-    last_move[ply][0] = m->from;
-    last_move[ply][1] = m->to;
+    S->last_move[ply][0] = m->from;
+    S->last_move[ply][1] = m->to;
     int v;
     if (i == 0) {
-      v = -negamax(&q, depth - 1, -beta, -alpha, ply + 1, 1);
+      v = -negamax(S, &q, depth - 1, -beta, -alpha, ply + 1, 1);
     } else {
       int r = 0;
       if (depth >= 3 && i >= 2 + pvn && (quiet || taking)) {
         r = lmr[depth > 63 ? 63 : depth][i > 63 ? 63 : i] - (pvn ? 700 : 0) - *h / 12;
-        if (mk == killers[ply][0] || mk == killers[ply][1]) r -= 1024;
+        if (mk == S->killers[ply][0] || mk == S->killers[ply][1]) r -= 1024;
         r = r < 0 ? 0 : r / 1024;
         if (r > depth - 2) r = depth - 2;
       }
-      v = -negamax(&q, depth - 1 - r, -alpha - 1, -alpha, ply + 1, 1);
-      if (r && v > alpha && !stop_flag) v = -negamax(&q, depth - 1, -alpha - 1, -alpha, ply + 1, 1);
-      if (v > alpha && v < beta && !stop_flag) v = -negamax(&q, depth - 1, -beta, -alpha, ply + 1, 1);
+      v = -negamax(S, &q, depth - 1 - r, -alpha - 1, -alpha, ply + 1, 1);
+      if (r && v > alpha && !stop_flag) v = -negamax(S, &q, depth - 1, -alpha - 1, -alpha, ply + 1, 1);
+      if (v > alpha && v < beta && !stop_flag) v = -negamax(S, &q, depth - 1, -beta, -alpha, ply + 1, 1);
     }
     if (stop_flag) return 0;
     if (v > best) {
@@ -1324,40 +1358,31 @@ static int negamax(const Pos *p, int depth, int alpha, int beta, int ply, int nu
       if (v > alpha) {
         bkey = mk;
         alpha = v;
-        if (pvn) pv_set(ply, m);
+        if (pvn) pv_set(S, ply, m);
       }
     }
     if (alpha >= beta) {
       int bonus = depth * 180 > 1800 ? 1800 : depth * 180;
       if (quiet) {
-        if (killers[ply][0] != mk) {
-          killers[ply][1] = killers[ply][0];
-          killers[ply][0] = mk;
+        if (S->killers[ply][0] != mk) {
+          S->killers[ply][1] = S->killers[ply][0];
+          S->killers[ply][0] = mk;
         }
-        if (ply > 0) counter[last_move[ply - 1][0] + 1][last_move[ply - 1][1]] = mk;
+        if (ply > 0) S->counter[S->last_move[ply - 1][0] + 1][S->last_move[ply - 1][1]] = mk;
       }
       bump(h, bonus);
-      for (int x = 0; x < nt; x++) bump(&history[p->side][l.m[tried[x]].from + 1][l.m[tried[x]].to], -bonus);
+      for (int x = 0; x < nt; x++) bump(&S->history[p->side][l.m[tried[x]].from + 1][l.m[tried[x]].to], -bonus);
       break;
     }
     if (nt < 64) tried[nt++] = o.i[i];
   }
-  e->key = p->hash;
-  e->score = (int16_t)to_tt(best, ply);
-  e->eval = (int16_t)raw;
-  e->depth = (uint8_t)(depth > 255 ? 255 : depth);
-  e->flag = best <= a0 ? 1 : best >= beta ? 2 : 3;
-  if (bkey || !hit) e->move = bkey;
+  TT now = {0, (int16_t)to_tt(best, ply), (int16_t)raw, (uint8_t)(depth > 255 ? 255 : depth),
+            (uint8_t)(best <= a0 ? 1 : best >= beta ? 2 : 3), (uint16_t)(bkey || !hit ? bkey : ttmove)};
+  now.key = p->hash ^ tt_rest(&now);
+  *slot = now;
   return best;
 }
 
-typedef struct {
-  Move m;
-  int score, len;
-  Move line[24];
-} RootMove;
-static RootMove rm[MAXM];
-static int nroot;
 
 static void score_text(int v, char *o, size_t n) {
   if (v > MATE_BOUND) snprintf(o, n, "mate %d", (WIN - v + 1) / 2);
@@ -1365,7 +1390,7 @@ static void score_text(int v, char *o, size_t n) {
   else snprintf(o, n, "cp %d", v);
 }
 
-static void print_line(int depth, int k, const RootMove *r) {
+static void print_line(Search *S, int depth, int k, const RootMove *r) {
   char sc[32], text[2048], id[256];
   int o = 0;
   score_text(r->score, sc, sizeof sc);
@@ -1375,36 +1400,37 @@ static void print_line(int depth, int k, const RootMove *r) {
     move_id(&r->line[i], id);
     o += snprintf(text + o, sizeof text - (size_t)o, " %s", id);
   }
-  int64_t ms = now_ms() - start_ms;
-  say("info depth %d seldepth %d multipv %d score %s nodes %lld nps %lld time %lld pv%s", depth, sel_depth, k, sc,
-      (long long)nodes, (long long)(ms > 0 ? nodes * 1000 / ms : nodes), (long long)ms, text);
+  int64_t ms = now_ms() - start_ms, all = g_all_nodes();
+  say("info depth %d seldepth %d multipv %d score %s nodes %lld nps %lld time %lld pv%s", depth, S->sel_depth, k, sc,
+      (long long)all, (long long)(ms > 0 ? all * 1000 / ms : all), (long long)ms, text);
 }
 
 /* Iterative deepening over the root moves: rm[0] is the best. [lines]
  * moves get an exact score; their number back. */
-static int iterate(int lines, int cap, int show) {
+static int iterate(Search *S, int lines, int cap, int show) {
   int got = 0;
-  for (int depth = 1; depth <= cap; depth++) {
-    path_h[0] = pos.hash;
+  /* Helper threads start a step apart, so they are not all alike. */
+  for (int depth = 1 + (S->id & 1); depth <= cap; depth++) {
+    S->path_h[0] = pos.hash;
     int cut = 0;
     for (int k = 0; k < lines; k++) {
       int alpha = -WIN * 2, d = 45, lo = -WIN * 2;
-      if (depth >= 4 && got > k && abs(rm[k].score) < MATE_BOUND) lo = rm[k].score - d;
+      if (depth >= 4 && got > k && abs(S->rm[k].score) < MATE_BOUND) lo = S->rm[k].score - d;
       for (;;) {
         alpha = lo;
         int found = -1;
-        for (int i = k; i < nroot; i++) {
+        for (int i = k; i < S->nroot; i++) {
           Pos q;
-          play(&pos, &rm[i].m, &q);
-          last_move[0][0] = rm[i].m.from;
-          last_move[0][1] = rm[i].m.to;
+          play(&pos, &S->rm[i].m, &q);
+          S->last_move[0][0] = S->rm[i].m.from;
+          S->last_move[0][1] = S->rm[i].m.to;
           int v;
-          if (i == k) v = -negamax(&q, depth - 1, -WIN * 2, -alpha, 1, 1);
+          if (i == k) v = -negamax(S, &q, depth - 1, -WIN * 2, -alpha, 1, 1);
           else {
-            int r = depth >= 4 && i > k + 5 && !rm[i].m.nc ? 1 + (i > k + 20) : 0;
-            v = -negamax(&q, depth - 1 - r, -alpha - 1, -alpha, 1, 1);
-            if (r && v > alpha && !stop_flag) v = -negamax(&q, depth - 1, -alpha - 1, -alpha, 1, 1);
-            if (v > alpha && !stop_flag) v = -negamax(&q, depth - 1, -WIN * 2, -alpha, 1, 1);
+            int r = depth >= 4 && i > k + 5 && !S->rm[i].m.nc ? 1 + (i > k + 20) : 0;
+            v = -negamax(S, &q, depth - 1 - r, -alpha - 1, -alpha, 1, 1);
+            if (r && v > alpha && !stop_flag) v = -negamax(S, &q, depth - 1, -alpha - 1, -alpha, 1, 1);
+            if (v > alpha && !stop_flag) v = -negamax(S, &q, depth - 1, -WIN * 2, -alpha, 1, 1);
           }
           if (stop_flag) {
             cut = 1;
@@ -1413,13 +1439,12 @@ static int iterate(int lines, int cap, int show) {
           if (v > alpha) {
             /* Proven better than all before it: moves to the front. */
             alpha = v;
-            rm[i].score = v;
-            rm[i].len = pv_ply[1] > 23 ? 23 : pv_ply[1];
-            memcpy(rm[i].line, pv[1], sizeof(Move) * (size_t)rm[i].len);
-            static RootMove t;
-            t = rm[i];
-            for (int x = i; x > k; x--) rm[x] = rm[x - 1];
-            rm[k] = t;
+            S->rm[i].score = v;
+            S->rm[i].len = S->pv_ply[1] > 23 ? 23 : S->pv_ply[1];
+            memcpy(S->rm[i].line, S->pv[1], sizeof(Move) * (size_t)S->rm[i].len);
+            S->moved = S->rm[i];
+            for (int x = i; x > k; x--) S->rm[x] = S->rm[x - 1];
+            S->rm[k] = S->moved;
             found = k;
           }
         }
@@ -1428,38 +1453,39 @@ static int iterate(int lines, int cap, int show) {
         lo = d > 1500 ? -WIN * 2 : lo - d;
       }
       if (cut) break;
-      if (show && k < show) print_line(depth, k + 1, &rm[k]);
+      if (show && k < show) print_line(S, depth, k + 1, &S->rm[k]);
     }
     if (cut) break;
     got = lines;
-    if (abs(rm[0].score) > MATE_BOUND && !infinite_go && lines == 1 && depth > WIN - abs(rm[0].score)) break;
-    if (soft_nodes && nodes >= soft_nodes) break;
+    if (abs(S->rm[0].score) > MATE_BOUND && !infinite_go && lines == 1 && depth > WIN - abs(S->rm[0].score)) break;
+    if (soft_nodes && S->nodes >= soft_nodes) break;
     if (infinite_go) continue;
     if (now_ms() - start_ms > soft_ms * 55 / 100) break;
-    if (nroot == 1 && depth >= 6 && hard_ms < NO_LIMIT) break;
+    if (S->nroot == 1 && depth >= 6 && hard_ms < NO_LIMIT) break;
   }
   return got;
 }
 
 /* Fills rm[] and clears what belongs to one search. */
-static void prepare_root(void) {
-  nodes = 0;
-  sel_depth = 0;
-  memset(killers, 0, sizeof killers);
+static void prepare_root(Search *S) {
+  S->nodes = 0;
+  S->sel_depth = 0;
+  memset(S->killers, 0, sizeof S->killers);
   for (int s = 0; s < 2; s++)
     for (int a = 0; a <= MAXSQ; a++)
-      for (int b = 0; b < MAXSQ; b++) history[s][a][b] /= 2;
-  hset_build();
-  List l = {rootbuf, 0};
-  generate(&pos, &l);
-  nroot = l.n;
+      for (int b = 0; b < MAXSQ; b++) S->history[s][a][b] /= 2;
+  if (!S->id) hset_build();
+  List l = {S->movebuf[0], 0};
+  generate(S, &pos, &l);
+  S->nroot = l.n;
   Order o;
-  score_moves(&pos, &l, &o, tt[pos.hash & tt_mask].key == pos.hash ? tt[pos.hash & tt_mask].move : 0, 0);
+  TT root_entry = tt[pos.hash & tt_mask];
+  score_moves(S, &pos, &l, &o, root_entry.key == (pos.hash ^ tt_rest(&root_entry)) ? root_entry.move : 0, 0);
   for (int i = 0; i < l.n; i++) {
     uint16_t k;
-    rm[i].m = *pick(&l, &o, i, &k);
-    rm[i].score = -WIN * 2;
-    rm[i].len = 0;
+    S->rm[i].m = *pick(&l, &o, i, &k);
+    S->rm[i].score = -WIN * 2;
+    S->rm[i].len = 0;
   }
 }
 
@@ -1473,10 +1499,62 @@ static void gomoku_ready(void) {
 static void gomoku_board(GBoard *g, const Pos *p) {
   g_setup(g, game == GOMOKUSTD);
   for (int s = 0; s < GCELLS; s++)
-    if (p->b[s]) g_change(g, s, p->b[s] < 0, 1);
+    if (p->b[s]) g_put(g, s, p->b[s] < 0);
   g->side = p->side;
   if (g->side) g->hash ^= g_zob_side;
   g->winner = p->winner;
+}
+
+/* The positions read by all threads so far. */
+static int64_t g_all_nodes(void) {
+  int64_t n = 0;
+  for (int i = 0; i < n_threads; i++) n += threads[i]->nodes + threads[i]->g.g_nodes;
+  return n;
+}
+
+/* Helper threads search the same position with tables of their own and
+ * leave what they find in the shared hash table. */
+static void *helper_main(void *arg) {
+  Search *S = arg;
+  if (is_gomoku()) {
+    GBoard *g = malloc(sizeof *g);
+    if (!g) return NULL;
+    GLineOut l[8];
+    gomoku_board(g, &pos);
+    g_think(&S->g, g, 1, GPLY - 28, 0, l);
+    free(g);
+  } else {
+    prepare_root(S);
+    iterate(S, 1, MAXPLY - 20, 0);
+  }
+  return NULL;
+}
+static pthread_t helper[MAX_THREADS];
+static int helpers = 0;
+static void helpers_start(void) {
+  helpers = 0;
+  for (int i = 0; i < n_threads; i++) threads[i]->nodes = threads[i]->g.g_nodes = 0;
+  if (skill < 20 || max_nodes) return;
+  for (int i = 1; i < n_threads; i++) {
+    if (big_thread(&helper[helpers], helper_main, threads[i])) break;
+    helpers++;
+  }
+}
+static void helpers_stop(void) {
+  stop_flag = 1;
+  for (int i = 0; i < helpers; i++) pthread_join(helper[i], NULL);
+  helpers = 0;
+}
+
+static void set_threads(int n) {
+  if (n > MAX_THREADS) n = MAX_THREADS;
+  while (n_threads > n) free(threads[--n_threads]);
+  while (n_threads < n) {
+    Search *t = calloc(1, sizeof(Search));
+    if (!t) return;
+    t->id = t->g.id = n_threads;
+    threads[n_threads++] = t;
+  }
 }
 
 static void *search_main(void *arg) {
@@ -1499,37 +1577,40 @@ static void *search_main(void *arg) {
     if (skill < 20 && weak < cap) cap = weak;
     GLineOut l[8];
     int first[GCELLS];
-    g_moves(&g, 0, -1, first, GCELLS);
+    g_moves(&S->g, &g, 0, -1, first, GCELLS);
     l[0].move = first[0];
-    int got = g_think(&g, want, cap, multipv, l), best = l[0].move, top = -GWIN * 3;
+    helpers_start();
+    int got = g_think(&S->g, &g, want, cap, multipv, l), best = l[0].move, top = -GWIN * 3;
     for (int k = 0; k < got && skill < 20; k++) {
       int v = l[k].score + (int)(rng64() % (uint64_t)(2 * noise + 1)) - noise;
       if (v > top) top = v, best = l[k].move;
     }
-    nodes = g_nodes;
     hold_answer();
+    helpers_stop();
     say("bestmove -1-%d", best);
     return NULL;
   }
-  prepare_root();
-  if (!nroot) {
+  prepare_root(S);
+  if (!S->nroot) {
     hold_answer();
     say("bestmove (none)");
     return NULL;
   }
-  int lines = multipv < nroot ? multipv : nroot, best = 0;
+  helpers_start();
+  int lines = multipv < S->nroot ? multipv : S->nroot, best = 0;
   if (skill < 20) {
     if (weak < cap) cap = weak;
-    int want = lines < 6 ? (nroot < 6 ? nroot : 6) : lines, got = iterate(want, cap, multipv), top = -WIN * 3;
+    int want = lines < 6 ? (S->nroot < 6 ? S->nroot : 6) : lines, got = iterate(S, want, cap, multipv), top = -WIN * 3;
     for (int k = 0; k < got; k++) {
-      int v = rm[k].score + (int)(rng64() % (uint64_t)(2 * noise + 1)) - noise;
+      int v = S->rm[k].score + (int)(rng64() % (uint64_t)(2 * noise + 1)) - noise;
       if (v > top) top = v, best = k;
     }
   } else {
-    iterate(lines, cap, multipv);
+    iterate(S, lines, cap, multipv);
   }
   hold_answer();
-  move_id(&rm[best].m, id);
+  helpers_stop();
+  move_id(&S->rm[best].m, id);
   say("bestmove %s", id);
   return NULL;
 }
@@ -1670,10 +1751,10 @@ static int read_code(const char *code, Pos *p) {
   return 1;
 }
 
-static int play_id(Pos *p, const char *id) {
+static int play_id(Search *S, Pos *p, const char *id) {
   static Move ms[MAXM];
   List l = {ms, 0};
-  generate(p, &l);
+  generate(S, p, &l);
   char buf[256];
   for (int i = 0; i < l.n; i++) {
     move_id(&l.m[i], buf);
@@ -1697,12 +1778,12 @@ static void remember(void) {
   }
   hist[hist_len++] = pos.hash;
 }
-static int follows(uint64_t to, int side) {
+static int follows(Search *S, uint64_t to, int side) {
   static Move a[MAXM], b[MAXM];
   List l = {a, 0}, k = {b, 0};
   if (is_gomoku()) return 0;
-  generate(&pos, &l);
-  if (result_of(&pos, l.n) != -2) return 0;
+  generate(S, &pos, &l);
+  if (result_of(S, &pos, l.n) != -2) return 0;
   Pos p, q;
   for (int i = 0; i < l.n; i++) {
     play(&pos, &l.m[i], &p);
@@ -1712,8 +1793,8 @@ static int follows(uint64_t to, int side) {
       pos = p;
       return 1;
     }
-    generate(&p, &k);
-    if (result_of(&p, k.n) != -2) continue;
+    generate(S, &p, &k);
+    if (result_of(S, &p, k.n) != -2) continue;
     for (int j = 0; j < k.n; j++) {
       play(&p, &k.m[j], &q);
       if (q.hash != to) continue;
@@ -1727,15 +1808,15 @@ static int follows(uint64_t to, int side) {
   return 0;
 }
 
-static long long perft(const Pos *p, int depth, int ply) {
-  List l = {movebuf[ply], 0};
-  generate(p, &l);
-  if (depth <= 1 || result_of(p, l.n) != -2) return depth <= 0 ? 1 : l.n;
+static long long perft(Search *S, const Pos *p, int depth, int ply) {
+  List l = {S->movebuf[ply], 0};
+  generate(S, p, &l);
+  if (depth <= 1 || result_of(S, p, l.n) != -2) return depth <= 0 ? 1 : l.n;
   long long n = 0;
   for (int i = 0; i < l.n; i++) {
     Pos q;
     play(p, &l.m[i], &q);
-    n += perft(&q, depth - 1, ply + 1);
+    n += perft(S, &q, depth - 1, ply + 1);
   }
   return n;
 }
@@ -1766,18 +1847,18 @@ static void set_variant(int v) {
 
 /* The result with repetitions, for match scripts: -2 going on, -1 drawn,
  * 0 / 1 the winner. */
-static int full_result(void) {
+static int full_result(Search *S) {
   static Move ms[MAXM];
   List l = {ms, 0};
-  generate(&pos, &l);
-  int r = result_of(&pos, l.n), seen = 0;
+  generate(S, &pos, &l);
+  int r = result_of(S, &pos, l.n), seen = 0;
   if (r != -2 || is_gomoku() || game == KONANE) return r;
   for (int i = 0; i < hist_len; i++) seen += hist[i] == pos.hash;
   return seen >= 2 ? -1 : -2;
 }
 
 /* A fixed search of every game's start, like Stockfish's bench. */
-static void bench(int depth) {
+static void bench(Search *S, int depth) {
   int saved = current, saved_skill = skill, saved_pv = multipv;
   skill = 20;
   multipv = 1;
@@ -1790,7 +1871,7 @@ static void bench(int depth) {
     parse_go(go, 1);
     start_search();
     wait_search();
-    total += nodes;
+    total += S->nodes;
   }
   int64_t ms = now_ms() - t0;
   skill = saved_skill;
@@ -1803,7 +1884,7 @@ static void bench(int depth) {
   say("Nodes/second    : %lld", (long long)(ms > 0 ? total * 1000 / ms : total));
 }
 
-static void cmd_position(char *line) {
+static void cmd_position(Search *S, char *line) {
   char *save = NULL;
   next_token(line, &save);
   char *t = next_token(NULL, &save);
@@ -1821,14 +1902,14 @@ static void cmd_position(char *line) {
     }
     t = next_token(NULL, &save);
     if (!t && p.hash == pos.hash) fresh = 0; /* the same again */
-    else if (!t && follows(p.hash, p.side)) fresh = 0;
+    else if (!t && follows(S, p.hash, p.side)) fresh = 0;
     else pos = p;
   }
   if (fresh) hist_len = 0;
   if (t && !strcmp(t, "moves")) {
     while ((t = next_token(NULL, &save)) != NULL) {
       uint64_t before = pos.hash;
-      if (!play_id(&pos, t)) {
+      if (!play_id(S, &pos, t)) {
         say("info string illegal move %s", t);
         break;
       }
@@ -1838,6 +1919,7 @@ static void cmd_position(char *line) {
 }
 
 #ifdef BC_DATAGEN
+#include "datagen_gomoku.h"
 #include "datagen_classics.h"
 #endif
 
@@ -1851,13 +1933,18 @@ int main(int argc, char **argv) {
     for (int m = 1; m < 64; m++) lmr[d][m] = (int)(1024 * (0.35 + log(d) * log(m) / 2.3));
   net_init();
   g_init();
+  if (net_gomoku.hidden) g_net[0] = &net_gomoku;
+  if (net_gomokustd.hidden) g_net[1] = &net_gomokustd;
+#if defined(__x86_64__) && defined(__GNUC__)
+  if (__builtin_cpu_supports("avx2")) g_net_eval = g_net_avx2;
+#endif
   tt_alloc(32);
   set_variant(0);
 #ifdef BC_DATAGEN
   if (argc > 1 && !strcmp(argv[1], "datagen")) return datagen(argc - 2, argv + 2);
 #endif
   if (argc > 1 && !strcmp(argv[1], "bench")) {
-    bench(argc > 2 ? atoi(argv[2]) : 8);
+    bench(S, argc > 2 ? atoi(argv[2]) : 8);
     return 0;
   }
   static char line[131072];
@@ -1874,6 +1961,7 @@ int main(int argc, char **argv) {
       say("option name UCI_Variant type combo default morris%s", vars);
       say("option name MultiPV type spin default 1 min 1 max 8");
       say("option name Skill Level type spin default 20 min 0 max 20");
+      say("option name Threads type spin default 1 min 1 max %d", MAX_THREADS);
       say("option name Hash type spin default 32 min 1 max 4096");
       say("option name Clear Hash type button");
       say("uciok");
@@ -1898,6 +1986,8 @@ int main(int argc, char **argv) {
         multipv = atoi(value) < 1 ? 1 : atoi(value) > 8 ? 8 : atoi(value);
       } else if (ieq(name, "Skill Level")) {
         skill = atoi(value) < 0 ? 0 : atoi(value) > 20 ? 20 : atoi(value);
+      } else if (ieq(name, "Threads")) {
+        if (atoi(value) > 0) set_threads(atoi(value));
       } else if (ieq(name, "Hash")) {
         if (atoi(value) > 0) tt_alloc(atoi(value));
       } else if (ieq(name, "Clear Hash")) {
@@ -1905,7 +1995,7 @@ int main(int argc, char **argv) {
       }
     } else if (!strcmp(cmd, "position")) {
       stop_search();
-      cmd_position(line);
+      cmd_position(S, line);
     } else if (!strcmp(cmd, "go")) {
       stop_search();
       if (is_gomoku()) gomoku_ready();
@@ -1921,7 +2011,7 @@ int main(int argc, char **argv) {
       static Move ms[MAXM];
       static char out[MAXM * 40];
       List l = {ms, 0};
-      generate(&pos, &l);
+      generate(S, &pos, &l);
       char buf[256];
       int o = 0;
       out[0] = 0;
@@ -1931,20 +2021,20 @@ int main(int argc, char **argv) {
       }
       say("moves%s", out);
     } else if (!strcmp(cmd, "result")) {
-      say("result %d", full_result());
+      say("result %d", full_result(S));
     } else if (!strcmp(cmd, "side")) {
       say("side %d", pos.side);
     } else if (!strcmp(cmd, "eval")) {
       static Move ms[MAXM];
       List l = {ms, 0};
-      generate(&pos, &l);
+      generate(S, &pos, &l);
       if (is_gomoku()) {
         static GBoard g;
         gomoku_ready();
         gomoku_board(&g, &pos);
         say("eval %d (from the side to move)", g_evaluate(&g));
       } else {
-        say("eval %d (from the side to move)", evaluate(&pos, l.n));
+        say("eval %d (from the side to move)", evaluate(S, &pos, l.n));
       }
     } else if (!strcmp(cmd, "d")) {
       print_board(&pos);
@@ -1953,12 +2043,12 @@ int main(int argc, char **argv) {
       int d = atoi(line + 5);
       if (d > MAXPLY - 2) d = MAXPLY - 2;
       int64_t t0 = now_ms();
-      long long n = perft(&pos, d, 0);
+      long long n = perft(S, &pos, d, 0);
       say("perft %d %lld (%lld ms)", d, n, (long long)(now_ms() - t0));
     } else if (!strcmp(cmd, "bench")) {
       stop_search();
       int d = atoi(line + 5);
-      bench(d > 0 ? d : 8);
+      bench(S, d > 0 ? d : 8);
     }
   }
   stop_search();

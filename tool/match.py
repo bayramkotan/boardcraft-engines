@@ -78,8 +78,23 @@ def opening(args, seed):
                 break
             moves.append(rng.choice(legal))
         ref.send('position startpos moves ' + ' '.join(moves))
-        if ref.ask('result', 'result')[1] == '-2':
-            return moves
+        if ref.ask('result', 'result')[1] != '-2':
+            continue
+        if args.balance:
+            # The referee thinks a moment: decided openings tell nothing.
+            ref.send('go nodes 30000')
+            score = 0
+            while True:
+                line = ref.p.stdout.readline()
+                if ' score mate ' in line:
+                    score = 99999
+                elif ' score cp ' in line:
+                    score = int(line.split(' score cp ')[1].split()[0])
+                if line.startswith('bestmove'):
+                    break
+            if abs(score) > args.balance:
+                continue
+        return moves
 
 
 def play(args, moves, a_first):
@@ -144,6 +159,8 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--opt-a', action='append', default=[])
     ap.add_argument('--opt-b', action='append', default=[])
+    ap.add_argument('--balance', type=int, default=0,
+                    help='only openings within so many centipawns')
     ap.add_argument('--moves-word', default='moves')
     args = ap.parse_args()
     args.base = args.inc = 0.0

@@ -19,6 +19,7 @@
  *   setoption name MultiPV value 1..6
  *   setoption name Skill Level value 0..20
  *   setoption name Hash value <MB>
+ *   setoption name Threads value <n>
  *   position startpos [moves 3 6 ...]
  *   position fen <14 counts, comma separated> <w|b> [plies without capture]
  *                [moves ...]
@@ -36,7 +37,7 @@
 
 #include "net.h"
 
-#define NAME "BoardCraft Mancala 2.0"
+#define NAME "BoardCraft Mancala 2.1"
 enum { TURKISH, KALAH, OWARE };
 static const char *variant_names[] = {"mangala", "kalah", "oware"};
 static int variant = TURKISH;
@@ -420,58 +421,69 @@ static int evaluate(const Pos *p) {
 
 /* ------------------------------------------------------------- search */
 
-static int64_t nodes;
-static int history[14];
-static int pv[MAX_PLY + 2][MAX_PLY + 2], pv_len[MAX_PLY + 2];
-static int root_excluded[6], n_excluded;
+/* Everything one searching thread keeps for itself; the hash table and
+ * the position at the root are shared. */
+typedef struct {
+  int id;
+  int64_t nodes;
+  int history[14];
+  int pv[MAX_PLY + 2][MAX_PLY + 2], pv_len[MAX_PLY + 2];
+  int root_excluded[6], n_excluded;
+  int sel_depth;
+  int proven; /* the last score returned was read to the end */
+  uint64_t path[MAX_PLY + 8];
+} Search;
+#define MAX_THREADS 64
+static Search main_search, *threads[MAX_THREADS] = {&main_search};
+static int n_threads = 1;
+/* Outside the search everything uses the first thread's. */
+static Search *const S = &main_search;
+
 static int skill = 20, multipv = 1;
 static Pos root;
-static int sel_depth;
-static int proven;            /* the last score returned was read to the end */
-static uint64_t path[MAX_PLY + 8];
 static uint64_t game_hist[1024]; /* oware: the positions before the root */
 static int game_len = 0;
 static int64_t soft_nodes = 0;
 
-static inline int tick(void) {
+static inline int tick(Search *S) {
   if (stop_flag) return 1;
-  nodes++;
-  if (max_nodes && nodes >= max_nodes) stop_flag = 1;
-  else if ((nodes & 2047) == 0) time_up();
+  S->nodes++;
+  if (max_nodes && S->nodes >= max_nodes) stop_flag = 1;
+  else if ((S->nodes & 2047) == 0) time_up();
   return stop_flag;
 }
 
 /* Scores are margins at the end of the game (stores included), oware wins
  * by reaching 25 WIN less the plies to it. */
-static int search(const Pos *p, int depth, int alpha, int beta, int ply) {
-  pv_len[ply] = ply;
-  proven = 0;
-  if (tick()) return 0;
-  if (ply > sel_depth) sel_depth = ply;
+static int search(Search *S, const Pos *p, int depth, int alpha, int beta, int ply) {
+  S->pv_len[ply] = ply;
+  S->proven = 0;
+  if (tick(S)) return 0;
+  if (ply > S->sel_depth) S->sel_depth = ply;
   int now = margin(p) * 100;
   int s0 = row_sum(p->b, 0), s1 = row_sum(p->b, 1), stones = s0 + s1;
   if (variant == OWARE) {
     if (p->b[6] > 24 || p->b[13] > 24) {
-      proven = 1;
+      S->proven = 1;
       return margin(p) > 0 ? WIN - ply : -WIN + ply;
     }
     if (p->quiet >= OWARE_LIMIT) {
-      proven = 1;
+      S->proven = 1;
       return final_margin(p) * 100;
     }
   } else {
     if (s0 == 0 || s1 == 0) {
-      proven = 1;
+      S->proven = 1;
       return now;
     }
     int x;
     if (ply > 0 && db_probe(p, stones, &x)) {
-      proven = 1;
+      S->proven = 1;
       return now + x * 100;
     }
     /* Nobody can make more than every stone left. */
     if (now + stones * 100 <= alpha || now - stones * 100 >= beta) {
-      proven = 1;
+      S->proven = 1;
       return now + stones * 100 <= alpha ? now + stones * 100 : now - stones * 100;
     }
   }
@@ -479,15 +491,16 @@ static int search(const Pos *p, int depth, int alpha, int beta, int ply) {
   if (variant == OWARE && ply > 0) {
     /* A cycle: the game ends, each player takes his own side. */
     int seen = 0;
-    for (int k = ply - 2; k >= 0; k -= 2) seen += 2 * (path[k] == h);
+    for (int k = ply - 2; k >= 0; k -= 2) seen += 2 * (S->path[k] == h);
     for (int k = game_len - 1; k >= 0 && k >= game_len - p->quiet && seen < 2; k--) seen += game_hist[k] == h;
     if (seen >= 2) return final_margin(p) * 100;
   }
-  path[ply] = h;
+  S->path[ply] = h;
   if (ply >= MAX_PLY - 1) return now + evaluate(p);
   /* Relative scores in the table where the stores do not matter. */
   int base = variant == OWARE ? 0 : now;
-  TT *e = &tt[h & tt_mask];
+  TT *slot = &tt[h & tt_mask], entry = *slot;
+  const TT *e = &entry;
   uint32_t key = (uint32_t)(h >> 32);
   int tt_move = -1, want = depth < 0 ? 0 : depth;
   if (e->key == key && e->flag) {
@@ -497,7 +510,7 @@ static int search(const Pos *p, int depth, int alpha, int beta, int ply) {
       if (variant == OWARE && e->score > WIN - 1000) s = e->score - ply;
       if (variant == OWARE && e->score < -WIN + 1000) s = e->score + ply;
       if (f == 1 || (f == 2 && s >= beta) || (f == 3 && s <= alpha)) {
-        proven = e->depth == SOLVED;
+        S->proven = e->depth == SOLVED;
         return s;
       }
     }
@@ -513,14 +526,14 @@ static int search(const Pos *p, int depth, int alpha, int beta, int ply) {
 
   int m[6], n = gen_moves(p, m);
   if (n == 0) { /* oware */
-    proven = 1;
+    S->proven = 1;
     return final_margin(p) * 100;
   }
   Pos child[6];
   int score[6], again[6], took[6];
   for (int k = 0; k < n; k++) {
     again[k] = sow(p, m[k], &child[k], &took[k]);
-    score[k] = (m[k] == tt_move ? 1 << 28 : 0) + (again[k] ? 1 << 24 : 0) + (took[k] << 18) + history[m[k]];
+    score[k] = (m[k] == tt_move ? 1 << 28 : 0) + (again[k] ? 1 << 24 : 0) + (took[k] << 18) + S->history[m[k]];
     if (again[k]) score[k] += (m[k] - first_pit(p->side)) << 16; /* the nearest pit first */
   }
   for (int k = 0; k < n; k++) {
@@ -539,60 +552,61 @@ static int search(const Pos *p, int depth, int alpha, int beta, int ply) {
     }
     if (ply == 0) {
       int skip = 0;
-      for (int x = 0; x < n_excluded; x++) skip |= root_excluded[x] == m[k];
+      for (int x = 0; x < S->n_excluded; x++) skip |= S->root_excluded[x] == m[k];
       if (skip) continue;
     }
     if (depth <= 0 && !again[k] && !took[k]) continue;
     const Pos *q = &child[k];
     int nd = depth - (again[k] && depth > 0 && ply < 60 ? 0 : 1), v;
     int first = best_move < 0;
-#define DOWN(d, lo, hi) (again[k] ? search(q, d, lo, hi, ply + 1) : -search(q, d, -(hi), -(lo), ply + 1))
+#define DOWN(d, lo, hi) (again[k] ? search(S, q, d, lo, hi, ply + 1) : -search(S, q, d, -(hi), -(lo), ply + 1))
     if (first || depth <= 0) {
       v = DOWN(nd, alpha, beta);
     } else {
       int red = depth >= 3 && !took[k] && !again[k] ? (k >= 3 && depth >= 6 ? 2 : 1) : 0;
       v = DOWN(nd - red, alpha, alpha + 1);
-      if (red && v > alpha && !proven && !stop_flag) v = DOWN(nd, alpha, alpha + 1);
+      if (red && v > alpha && !S->proven && !stop_flag) v = DOWN(nd, alpha, alpha + 1);
       if (v > alpha && v < beta && !stop_flag) v = DOWN(nd, alpha, beta);
     }
 #undef DOWN
     if (stop_flag) return 0;
-    all_proven &= proven;
+    all_proven &= S->proven;
     if (v > best || best_move < 0) {
       if (v > best) {
         best = v;
-        best_proven = proven;
+        best_proven = S->proven;
       }
       best_move = m[k];
       if (v > alpha || ply == 0) {
-        pv[ply][ply] = m[k];
-        for (int x = ply + 1; x < pv_len[ply + 1]; x++) pv[ply][x] = pv[ply + 1][x];
-        pv_len[ply] = pv_len[ply + 1] > ply + 1 ? pv_len[ply + 1] : ply + 1;
+        S->pv[ply][ply] = m[k];
+        for (int x = ply + 1; x < S->pv_len[ply + 1]; x++) S->pv[ply][x] = S->pv[ply + 1][x];
+        S->pv_len[ply] = S->pv_len[ply + 1] > ply + 1 ? S->pv_len[ply + 1] : ply + 1;
       }
     }
     if (v > alpha) alpha = v;
     if (alpha >= beta) {
       if (depth > 0) {
-        history[m[k]] += depth * depth;
-        if (history[m[k]] > 60000)
-          for (int i = 0; i < 14; i++) history[i] /= 2;
+        S->history[m[k]] += depth * depth;
+        if (S->history[m[k]] > 60000)
+          for (int i = 0; i < 14; i++) S->history[i] /= 2;
       }
       break;
     }
   }
   if (ply == 0 && best == -INF) return -INF; /* every move reported */
   /* Proven: a cut by a proven move, or every move proven. */
-  proven = best >= beta ? best_proven : all_proven;
+  S->proven = best >= beta ? best_proven : all_proven;
   if (depth <= 0 && best_move < 0) best_move = first_pit(p->side);
-  if (!(ply == 0 && n_excluded) && (depth > 0 || proven)) {
+  if (!(ply == 0 && S->n_excluded) && (depth > 0 || S->proven)) {
     int s = best - base;
     if (variant == OWARE && best > WIN - 1000) s = best + ply;
     if (variant == OWARE && best < -WIN + 1000) s = best - ply;
-    if (e->key == key || e->depth != SOLVED || proven || (nodes & 3) == 0) {
-      e->key = key;
-      e->score = (int16_t)s;
-      e->depth = proven ? SOLVED : (uint8_t)want;
-      e->flag = (uint8_t)((best >= beta ? 2 : best <= a0 ? 3 : 1) | (best_move - first_pit(p->side)) << 2);
+    if (e->key == key || e->depth != SOLVED || S->proven || (S->nodes & 3) == 0) {
+      entry.key = key;
+      entry.score = (int16_t)s;
+      entry.depth = S->proven ? SOLVED : (uint8_t)want;
+      entry.flag = (uint8_t)((best >= beta ? 2 : best <= a0 ? 3 : 1) | (best_move - first_pit(p->side)) << 2);
+      *slot = entry; /* eight bytes at once */
     }
   }
   return best;
@@ -614,7 +628,7 @@ static int parse_move(const Pos *p, const char *t) {
   return -1;
 }
 
-static void print_info(int depth, int k, int score, int solved, const int *line, int len) {
+static void print_info(Search *S, int depth, int k, int score, int solved, const int *line, int len) {
   char text[1024], s[4];
   int o = 0, t;
   Pos q = root, r;
@@ -647,13 +661,14 @@ static void print_info(int depth, int k, int score, int solved, const int *line,
     sow(&q, mv, &r, &t);
     q = r;
   }
-  int64_t ms = now_ms() - start_ms;
+  int64_t ms = now_ms() - start_ms, all = 0;
+  for (int i = 0; i < n_threads; i++) all += threads[i]->nodes;
   char sc[32];
   if (score > WIN - 1000) snprintf(sc, sizeof sc, "mate %d", (WIN - score + 1) / 2);
   else if (score < -WIN + 1000) snprintf(sc, sizeof sc, "mate -%d", (WIN + score + 1) / 2);
   else snprintf(sc, sizeof sc, "cp %d", score);
-  say("info depth %d seldepth %d multipv %d score %s nodes %lld nps %lld time %lld pv%s", depth, sel_depth, k, sc,
-      (long long)nodes, (long long)(ms > 0 ? nodes * 1000 / ms : nodes), (long long)ms, text);
+  say("info depth %d seldepth %d multipv %d score %s nodes %lld nps %lld time %lld pv%s", depth, S->sel_depth, k, sc,
+      (long long)all, (long long)(ms > 0 ? all * 1000 / ms : all), (long long)ms, text);
   if (solved && k == 1) say("info string solved: %s by best play", score > 0 ? "won" : score < 0 ? "lost" : "drawn");
 }
 
@@ -662,18 +677,19 @@ typedef struct {
 } Line;
 
 /* Iterative deepening; the lines found (best first) and their number. */
-static int iterate(Line *out, int lines, int cap, int quiet) {
+static int iterate(Search *S, Line *out, int lines, int cap, int quiet) {
   int got = 0;
-  for (int depth = 1; depth <= cap; depth++) {
-    n_excluded = 0;
+  /* Helper threads start a step apart, so they are not all alike. */
+  for (int depth = 1 + (S->id & 1); depth <= cap; depth++) {
+    S->n_excluded = 0;
     Line now[6];
     int k, solved = 1;
     for (k = 0; k < lines; k++) {
-      sel_depth = 0;
+      S->sel_depth = 0;
       int prev = k < got ? out[k].score : 0, d = 60, lo = -INF, hi = INF, v;
       if (depth >= 4 && k < got && abs(prev) < WIN - 1000) lo = prev - d, hi = prev + d;
       for (;;) {
-        v = search(&root, depth, lo, hi, 0);
+        v = search(S, &root, depth, lo, hi, 0);
         if (stop_flag) break;
         d *= 3;
         if (v <= lo && lo > -INF) lo = d > 2000 ? -INF : v - d;
@@ -681,25 +697,46 @@ static int iterate(Line *out, int lines, int cap, int quiet) {
         else break;
       }
       if (stop_flag || v == -INF) break;
-      now[k] = (Line){pv[0][0], v, proven};
-      solved &= proven;
-      root_excluded[n_excluded++] = pv[0][0];
-      if (!quiet && k < multipv) print_info(depth, k + 1, v, proven, pv[0], pv_len[0]);
+      now[k] = (Line){S->pv[0][0], v, S->proven};
+      solved &= S->proven;
+      S->root_excluded[S->n_excluded++] = S->pv[0][0];
+      if (!quiet && k < multipv) print_info(S, depth, k + 1, v, S->proven, S->pv[0], S->pv_len[0]);
     }
     if (stop_flag) break;
     memcpy(out, now, sizeof(Line) * (size_t)k);
     got = k;
-    if (solved || (n_excluded == 1 && lines == 1 && proven)) break;
-    if (soft_nodes && nodes >= soft_nodes) break;
+    if (solved || (S->n_excluded == 1 && lines == 1 && S->proven)) break;
+    if (soft_nodes && S->nodes >= soft_nodes) break;
     if (!infinite_go && now_ms() - start_ms > soft_ms * 55 / 100) break;
   }
   return got;
 }
 
+/* Helper threads search the same position with tables of their own and
+ * leave what they find in the shared hash table. */
+static void *helper_main(void *arg) {
+  Search *S = arg;
+  Line l[6];
+  memset(S->history, 0, sizeof S->history);
+  iterate(S, l, 1, MAX_PLY - 20, 1);
+  return NULL;
+}
+
+static void set_threads(int n) {
+  if (n > MAX_THREADS) n = MAX_THREADS;
+  while (n_threads > n) free(threads[--n_threads]);
+  while (n_threads < n) {
+    Search *t = calloc(1, sizeof(Search));
+    if (!t) return;
+    t->id = n_threads;
+    threads[n_threads++] = t;
+  }
+}
+
 static void *search_main(void *arg) {
   (void)arg;
-  nodes = 0;
-  memset(history, 0, sizeof history);
+  for (int i = 0; i < n_threads; i++) threads[i]->nodes = 0;
+  memset(S->history, 0, sizeof S->history);
   int m[6], n = gen_moves(&root, m);
   if (n == 0 || (variant != OWARE && game_over(&root))) {
     say("info depth 0 score cp %d", final_margin(&root) * 100);
@@ -708,18 +745,24 @@ static void *search_main(void *arg) {
     return NULL;
   }
   Line l[6];
+  pthread_t helper[MAX_THREADS];
+  int running = 0;
   l[0].move = m[0];
   char s[4];
   if (skill >= 20) {
     int cap = max_depth < MAX_PLY - 20 ? max_depth : MAX_PLY - 20;
     int lines = multipv < n ? multipv : n;
     if (variant == OWARE && game_over(&root)) lines = 0;
-    iterate(l, lines, cap, 0);
+    for (int i = 1; i < n_threads && lines && !max_nodes; i++) {
+      if (big_thread(&helper[running], helper_main, threads[i])) break;
+      running++;
+    }
+    iterate(S, l, lines, cap, 0);
   } else {
     /* Weak levels: a shallow look at every move and a noisy pick. */
     int cap = 1 + skill / 3, noise = (20 - skill) * 22, pick_v = -INF * 2;
     if (max_depth < cap) cap = max_depth;
-    int got = iterate(l, n, cap, 0), pick = l[0].move;
+    int got = iterate(S, l, n, cap, 0), pick = l[0].move;
     for (int k = 0; k < got; k++) {
       int v = l[k].score + (int)(rng64() % (uint64_t)(2 * noise + 1)) - noise;
       if (v > pick_v) pick_v = v, pick = l[k].move;
@@ -727,6 +770,8 @@ static void *search_main(void *arg) {
     l[0].move = pick;
   }
   hold_answer();
+  stop_flag = 1;
+  for (int i = 0; i < running; i++) pthread_join(helper[i], NULL);
   say("bestmove %s", move_name(&root, l[0].move, s));
   return NULL;
 }
@@ -862,7 +907,7 @@ static void show(const Pos *p) {
 }
 
 /* A fixed search of each rule set's start, like Stockfish's bench. */
-static void bench(int depth) {
+static void bench(Search *S, int depth) {
   int saved = variant, saved_skill = skill, saved_pv = multipv;
   Pos saved_root = root;
   skill = 20;
@@ -878,7 +923,7 @@ static void bench(int depth) {
     parse_go(go, 1);
     start_search();
     wait_search();
-    total += nodes;
+    total += S->nodes;
   }
   int64_t ms = now_ms() - t0;
   variant = saved;
@@ -913,7 +958,7 @@ int main(int argc, char **argv) {
   }
 #endif
   if (argc > 1 && !strcmp(argv[1], "bench")) {
-    bench(argc > 2 ? atoi(argv[2]) : 18);
+    bench(S, argc > 2 ? atoi(argv[2]) : 18);
     return 0;
   }
   static char line[65536];
@@ -927,6 +972,7 @@ int main(int argc, char **argv) {
       say("option name UCI_Variant type combo default mangala var mangala var kalah var oware");
       say("option name MultiPV type spin default 1 min 1 max 6");
       say("option name Skill Level type spin default 20 min 0 max 20");
+      say("option name Threads type spin default 1 min 1 max %d", MAX_THREADS);
       say("option name Hash type spin default 16 min 1 max 4096");
       say("option name Clear Hash type button");
       say("uciok");
@@ -953,6 +999,8 @@ int main(int argc, char **argv) {
         multipv = atoi(value) < 1 ? 1 : atoi(value) > 6 ? 6 : atoi(value);
       } else if (ieq(name, "Skill Level")) {
         skill = atoi(value) < 0 ? 0 : atoi(value) > 20 ? 20 : atoi(value);
+      } else if (ieq(name, "Threads")) {
+        if (atoi(value) > 0) set_threads(atoi(value));
       } else if (ieq(name, "Hash")) {
         if (atoi(value) > 0) tt_alloc(atoi(value));
       } else if (ieq(name, "Clear Hash")) {
@@ -1000,7 +1048,7 @@ int main(int argc, char **argv) {
     } else if (!strcmp(cmd, "bench")) {
       stop_search();
       int d = atoi(line + 5);
-      bench(d > 0 ? d : 18);
+      bench(S, d > 0 ? d : 18);
     } else if (!strcmp(cmd, "fen")) {
       char buf[128];
       int o = 0;

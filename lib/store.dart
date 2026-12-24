@@ -37,7 +37,7 @@ class ChecksumMismatch implements Exception {
   String toString() => 'checksum mismatch: $file';
 }
 
-const String appVersion = '0.1.19';
+const String appVersion = '0.1.20';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.
@@ -649,12 +649,19 @@ class EngineStore {
   /// (as it said last time it was asked) and no value of its own.
   Map<String, String> _defaultOptions(EngineEntry e) {
     final prefs = Prefs.instance;
-    if (!hasOptions(e)) return const {};
-    if (prefs.defaultThreads <= 0 && prefs.defaultHash <= 0) return const {};
+    // BoardCraft's own engines take half the cores by themselves (four at
+    // most, so a phone stays cool) when nothing else was chosen.
+    final own = {
+      if (e.id.startsWith('bc-') && prefs.defaultThreads <= 0)
+        'Threads': '${(Platform.numberOfProcessors ~/ 2).clamp(1, 4)}',
+    };
+    if (!hasOptions(e)) return own;
+    if (prefs.defaultThreads <= 0 && prefs.defaultHash <= 0) return own;
     final names = {
       for (final o in cachedInfo(e)?.options ?? const <EngineOption>[]) o.name,
     };
     return {
+      ...own,
       if (prefs.defaultThreads > 0 && names.contains('Threads'))
         'Threads': '${prefs.defaultThreads}',
       if (prefs.defaultHash > 0 && names.contains('Hash'))

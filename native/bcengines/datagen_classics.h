@@ -11,8 +11,8 @@
 static int16_t hand_of(const Pos *p) {
   static Move tmp[MAXM];
   List l = {tmp, 0};
-  generate(p, &l);
-  int v = hand_eval(p, l.n);
+  generate(S, p, &l);
+  int v = hand_eval(S, p, l.n);
   return (int16_t)(v > 3000 ? 3000 : v < -3000 ? -3000 : v);
 }
 
@@ -61,6 +61,8 @@ static int datagen(int argc, char **argv) {
     return rehand(argv[2], argv[3]);
   }
   if (argc < 5) return 1;
+  if (ieq(argv[0], "gomoku") || ieq(argv[0], "gomokustd"))
+    return datagen_gomoku(ieq(argv[0], "gomokustd"), argv[1], atoi(argv[2]), atoll(argv[3]), (uint64_t)atoll(argv[4]));
   for (int v = 0; v < NVARIANTS; v++)
     if (ieq(argv[0], variants[v].name)) set_variant(v);
   FILE *f = fopen(argv[1], "ab");
@@ -82,23 +84,23 @@ static int datagen(int argc, char **argv) {
     int n = 0, res = -2, high = 0, high_side = 0, first = -1;
     int plies = (game == KONANE ? 6 : game == MORRIS || game == FAN ? 3 : 4) + (int)(rng64() % 7);
     for (int ply = 0; ply < most; ply++) {
-      res = full_result();
+      res = full_result(S);
       if (res != -2) break;
       Move mv;
       if (ply < plies) {
         List l = {ms, 0};
-        generate(&pos, &l);
+        generate(S, &pos, &l);
         mv = l.m[rng64() % (uint64_t)l.n];
       } else {
         stop_flag = 0;
         max_nodes = 0;
         soft_nodes = budget;
         start_ms = now_ms();
-        prepare_root();
-        iterate(1, 40, 0);
+        prepare_root(S);
+        iterate(S, 1, 40, 0);
         soft_nodes = 0;
-        mv = rm[0].m;
-        int sc = rm[0].score;
+        mv = S->rm[0].m;
+        int sc = S->rm[0].score;
         if (first < 0) {
           first = sc;
           if (abs(sc) > (game == FOX ? 2200 : 900)) break; /* a decided opening */
@@ -128,7 +130,7 @@ static int datagen(int argc, char **argv) {
           high = 0;
         }
         /* Now and then another move, for variety. */
-        if (nroot > 1 && ply < 40 && rng64() % 24 == 0) mv = rm[rng64() % (uint64_t)(nroot < 4 ? nroot : 4)].m;
+        if (S->nroot > 1 && ply < 40 && rng64() % 24 == 0) mv = S->rm[rng64() % (uint64_t)(S->nroot < 4 ? S->nroot : 4)].m;
       }
       if (hist_len < 4096) hist[hist_len++] = pos.hash;
       Pos q;

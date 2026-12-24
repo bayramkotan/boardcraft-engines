@@ -1,5 +1,5 @@
 {
-  "version": 21,
+  "version": 22,
   "release": "https://github.com/kotan-tech/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -85,7 +85,7 @@
       "author": "Kotan Tech",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "2.0",
+      "build": "2.1",
       "homepage": "https://github.com/kotan-tech/boardcraft-engines",
       "source": "https://github.com/kotan-tech/boardcraft-engines/tree/main/native/bcengines",
       "about_tr": "BoardCraft'ın kendi mangala motoru: Türk mangalası, Kalah ve Oware. Kendi oyunlarından öğrenen küçük bir ağla değerlendirir; mangala ve kalahta son 14 taşı kesin bilir.",
@@ -146,7 +146,7 @@
       "author": "Kotan Tech",
       "license": "GPL-3.0",
       "kind": "open",
-      "build": "2.0",
+      "build": "2.1",
       "homepage": "https://github.com/kotan-tech/boardcraft-engines",
       "source": "https://github.com/kotan-tech/boardcraft-engines/tree/main/native/bcengines",
       "about_tr": "BoardCraft'ın eski oyunlar motoru: Dokuz Taş, Hnefatafl (tablut ve brandubh da), Alquerque, Fanorona, Tilki ve Kazlar, Konane ve Gomoku. Gomokuda zorlamalı kazancı sonuna kadar hesaplar.",
