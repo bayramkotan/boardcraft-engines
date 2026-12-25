@@ -39,6 +39,15 @@ class EnginesModel extends ChangeNotifier {
   /// The engine the console should open next (set by an engine's page).
   String? consoleEngine;
 
+  /// The game whose engines the list shows: 'all', 'ai' or a game.
+  String filter = 'all';
+
+  void showGame(String g) {
+    filter = g;
+    tab = 0;
+    notifyListeners();
+  }
+
   void openTab(int i) {
     tab = i;
     notifyListeners();

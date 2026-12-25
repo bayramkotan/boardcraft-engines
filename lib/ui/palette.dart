@@ -1,7 +1,7 @@
-// Colours and theme. The app is a table with boards on it: the ground is
-// the cloth of that table (bottle green with the brass of the icon, or the
-// cloth that goes with another chosen colour), the text is ivory, and the
-// boards bring their own materials. Unbounded for titles, Onest for text.
+// Colours and theme, those of BoardCraft: a table with boards on it. The
+// ground is the cloth of that table (petrol with brass, or the cloth that
+// goes with another chosen colour), the text is ivory, and the boards bring
+// their own materials. Unbounded for titles, Onest for text.
 
 import 'package:flutter/material.dart';
 
@@ -40,7 +40,7 @@ class Palette extends ThemeExtension<Palette> {
 
   /// The cloth: hue and strength for each accent colour.
   static const Map<String, (double, double)> _cloth = {
-    'brass': (158, 1),
+    'brass': (190, 1),
     'emerald': (172, 0.95),
     'ocean': (212, 1.05),
     'violet': (258, 0.8),
@@ -51,12 +51,41 @@ class Palette extends ThemeExtension<Palette> {
     'amber': (27, 0.85),
   };
 
+  /// BoardCraft's own two.
+  static const _dark = Palette(
+    bg: Color(0xFF0C1E22),
+    surface: Color(0xFF13292E),
+    raised: Color(0xFF1B363C),
+    border: Color(0xFF2B4A51),
+    text: Color(0xFFF5EFE0),
+    muted: Color(0xFF9DB3B5),
+    accent: Color(0xFFF2B950),
+    onAccent: Color(0xFF1C1405),
+    good: Color(0xFF6CC28A),
+    bad: Color(0xFFFF8A78),
+  );
+  static const _light = Palette(
+    bg: Color(0xFFE3ECEB),
+    surface: Color(0xFFF9FCFB),
+    raised: Color(0xFFEAF1F0),
+    border: Color(0xFFC3D3D2),
+    text: Color(0xFF10262A),
+    muted: Color(0xFF4C6467),
+    accent: Color(0xFF9A5608),
+    onAccent: Color(0xFFFFFFFF),
+    good: Color(0xFF237A45),
+    bad: Color(0xFFB93A2E),
+  );
+
   /// The colours for a brightness, an accent and (dark only) true black.
   static Palette make(Brightness b, String accent, {bool black = false}) {
     final (h, k) = _cloth[accent] ?? _cloth['brass']!;
     Color c(double sat, double light) =>
         HSLColor.fromAHSL(1, h, (sat * k).clamp(0, 1), light).toColor();
     final a = accentColour(accent, b);
+    if (accent == 'brass' && !black) {
+      return b == Brightness.light ? _light : _dark;
+    }
     if (b == Brightness.light) {
       return Palette(
         bg: c(.20, .905),

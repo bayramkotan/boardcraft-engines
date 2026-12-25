@@ -84,13 +84,13 @@ class _Scene {
 const _ivory = Color(0xFFF3EAD3);
 
 const _chessWood = BoardMaterial(
-  base: Color(0xFFEDE3C8),
-  second: Color(0xFF3E7A5C),
-  ink: Color(0xFF1E3E30),
-  first: Color(0xFFFBF7EC),
-  firstEdge: Color(0xFF33413A),
-  other: Color(0xFF20302A),
-  otherEdge: Color(0xFFD9E3D6),
+  base: Color(0xFFF0E7D0),
+  second: Color(0xFF437F87),
+  ink: Color(0xFF1B3F46),
+  first: Color(0xFFFDF4DD),
+  firstEdge: Color(0xFF4A3420),
+  other: Color(0xFF33241F),
+  otherEdge: Color(0xFFE9D3AE),
 );
 
 final Map<String, _Scene> _scenes = {

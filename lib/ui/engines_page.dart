@@ -30,8 +30,7 @@ class _EnginesPageState extends State<EnginesPage> {
   EnginesModel get m => widget.model;
   S get s => S.instance;
 
-  /// 'all', 'ai' or a game.
-  String _filter = 'all';
+  String get _filter => m.filter;
   String _query = '';
 
   /// The engine beside the list on wide screens.
@@ -227,8 +226,7 @@ class _EnginesPageState extends State<EnginesPage> {
                     ai: all.any((e) => e.ai),
                     selected: _filter,
                     pad: pad,
-                    onSelect: (g) =>
-                        setState(() => _filter = g == _filter ? 'all' : g),
+                    onSelect: (g) => m.showGame(g == _filter ? 'all' : g),
                   ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(pad, 14, pad, 0),

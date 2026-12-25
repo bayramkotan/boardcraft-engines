@@ -553,7 +553,7 @@ class _ConsolePageState extends State<ConsolePage> {
     final glass = dark
         ? Color.lerp(p.bg, const Color(0xFF000000), 0.5)!
         : p.text;
-    const pale = Color(0xFFE9E6DA), dim = Color(0xFF93A39B);
+    const pale = Color(0xFFE9E6DA), dim = Color(0xFF9DB3B5);
     return Material(
       color: glass,
       borderRadius: BorderRadius.circular(20),
@@ -584,7 +584,7 @@ class _ConsolePageState extends State<ConsolePage> {
                 ),
                 TextButton(
                   style: TextButton.styleFrom(
-                    foregroundColor: _hideInfo ? const Color(0xFFE0A84A) : dim,
+                    foregroundColor: _hideInfo ? const Color(0xFFF2B950) : dim,
                   ),
                   onPressed: () => setState(() => _hideInfo = !_hideInfo),
                   child: Text(s.hideInfo),
@@ -642,7 +642,7 @@ class _ConsolePageState extends State<ConsolePage> {
               focusNode: _focus,
               enabled: running,
               style: monoStyle.copyWith(color: pale, fontSize: 13.5),
-              cursorColor: const Color(0xFFE0A84A),
+              cursorColor: const Color(0xFFF2B950),
               textInputAction: TextInputAction.send,
               onSubmitted: (v) {
                 _send(v);
@@ -656,11 +656,11 @@ class _ConsolePageState extends State<ConsolePage> {
                 fillColor: const Color(0x14FFFFFF),
                 prefixIcon: const Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFFE0A84A),
+                  color: Color(0xFFF2B950),
                 ),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.send_rounded),
-                  color: const Color(0xFFE0A84A),
+                  color: const Color(0xFFF2B950),
                   disabledColor: const Color(0x4493A39B),
                   onPressed: running
                       ? () {
@@ -719,7 +719,7 @@ class _ConsolePageState extends State<ConsolePage> {
       itemBuilder: (context, i) {
         final l = shown[i];
         final (colour, mark) = switch (l.kind) {
-          LineKind.sent => (const Color(0xFFE0A84A), '›'),
+          LineKind.sent => (const Color(0xFFF2B950), '›'),
           LineKind.received => (const Color(0xFFD5DAE0), '‹'),
           LineKind.error => (const Color(0xFFE5675C), '!'),
           LineKind.note => (const Color(0xFF5BC48D), '•'),
@@ -863,7 +863,7 @@ class _AnalysisCard extends StatelessWidget {
         value: bar,
         minHeight: 9,
         color: const Color(0xFFF6EFDD),
-        backgroundColor: const Color(0xFF26352F),
+        backgroundColor: const Color(0xFF1B363C),
       ),
     );
     Widget? board(double size) => hasStart(game)

@@ -497,7 +497,7 @@ class _LessonPageState extends State<LessonPage> {
                               text: sent ? '›  ' : '‹  ',
                               style: monoStyle.copyWith(
                                 color: sent
-                                    ? const Color(0xFFE0A84A)
+                                    ? const Color(0xFFF2B950)
                                     : const Color(0xFF5BC48D),
                               ),
                             ),

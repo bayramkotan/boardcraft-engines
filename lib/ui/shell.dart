@@ -1,12 +1,14 @@
 // The frame of the app: four places — Engines, Console, Learn and
 // Settings — in a bar at the bottom on phones and at the side on wide
-// screens. The place you are in is marked by a man that slides along the
-// bar, as on a board. Pages stay alive while another is shown, so a
+// screens, as in BoardCraft. Pages stay alive while another is shown, so a
 // console session keeps running; pages opened inside a place keep the bar.
 
 import 'package:flutter/material.dart';
 
 import '../prefs.dart';
+import '../store.dart' show appVersion;
+import 'bc_icons.dart';
+import 'boards.dart';
 import 'console_page.dart';
 import 'engines_page.dart';
 import 'learn_page.dart';
@@ -127,10 +129,10 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final items = [
-      (Icons.grid_view_outlined, Icons.grid_view_rounded, s.navEngines),
-      (Icons.terminal_outlined, Icons.terminal_rounded, s.navConsole),
-      (Icons.school_outlined, Icons.school_rounded, s.navLearn),
-      (Icons.tune_outlined, Icons.tune_rounded, s.navSettings),
+      (BcGlyph.engines, s.navEngines),
+      (BcGlyph.console, s.navConsole),
+      (BcGlyph.learn, s.navLearn),
+      (BcGlyph.settings, s.navSettings),
     ];
     final body = IndexedStack(
       index: model.tab,
@@ -141,156 +143,333 @@ class _ShellState extends State<Shell> {
         _place(3, (_) => SettingsPage(model: model)),
       ],
     );
-    final wide = MediaQuery.sizeOf(context).width >= 840;
-    final bar = _PlaceBar(
-      items: items,
-      selected: model.tab,
-      onSelect: _go,
-      axis: wide ? Axis.vertical : Axis.horizontal,
-    );
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= 840;
     return Scaffold(
       body: Row(
         children: [
           if (wide)
-            ColoredBox(
+            Material(
               color: p.surface,
               child: SafeArea(
                 right: false,
-                child: Column(
-                  children: [
-                    const SizedBox(height: 18),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(13),
-                      child: Image.asset(
-                        'assets/icon.png',
-                        width: 46,
-                        height: 46,
-                      ),
-                    ),
-                    const SizedBox(height: 26),
-                    bar,
-                  ],
+                child: _SideMenu(
+                  model: model,
+                  items: items,
+                  names: width >= 1150,
+                  onSelect: _go,
+                  onGame: (g) {
+                    _places[0].currentState?.popUntil((r) => r.isFirst);
+                    model.showGame(g);
+                  },
                 ),
               ),
             ),
           Expanded(key: const ValueKey('body'), child: body),
         ],
       ),
-      bottomNavigationBar: wide ? null : bar,
+      bottomNavigationBar: wide
+          ? null
+          : _PlaceBar(items: items, selected: model.tab, onSelect: _go),
     );
   }
 }
 
-/// The places of the app, with a man standing on the one shown.
-class _PlaceBar extends StatelessWidget {
-  const _PlaceBar({
+/// The menu at the side of a wide window: the places with their names, and
+/// under the engines the games they play. In a narrower one the pictures
+/// only.
+class _SideMenu extends StatelessWidget {
+  const _SideMenu({
+    required this.model,
     required this.items,
-    required this.selected,
+    required this.names,
     required this.onSelect,
-    required this.axis,
+    required this.onGame,
   });
 
-  final List<(IconData, IconData, String)> items;
-  final int selected;
+  final EnginesModel model;
+  final List<(BcGlyph, String)> items;
+  final bool names;
   final ValueChanged<int> onSelect;
-  final Axis axis;
+  final ValueChanged<String> onGame;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    final side = axis == Axis.vertical;
-    final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
-    // The height of a cell grows with the text.
-    final cell = side ? 62 + 16 * scale : 54 + 14 * scale;
-    final still = MediaQuery.disableAnimationsOf(context);
-    final n = items.length;
-    final cells = [
-      for (var i = 0; i < n; i++)
-        Semantics(
-          selected: i == selected,
-          button: true,
-          child: InkResponse(
-            onTap: () => onSelect(i),
-            radius: 44,
-            highlightShape: BoxShape.circle,
-            child: SizedBox(
-              width: side ? 96 : null,
-              height: cell,
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 46,
-                    child: Icon(
-                      i == selected ? items[i].$2 : items[i].$1,
-                      size: 23,
-                      color: i == selected ? p.onAccent : p.muted,
+    final s = S.instance;
+    final logo = Image.asset(
+      'assets/icon.png',
+      width: 34,
+      height: 34,
+      filterQuality: FilterQuality.medium,
+    );
+    final games = <String>{for (final e in model.engines) ...e.games.keys}
+        .toList();
+    return SizedBox(
+      width: names ? 236 : 76,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              names ? 16 : 0,
+              16,
+              names ? 10 : 0,
+              14,
+            ),
+            child: names
+                ? Row(
+                    children: [
+                      logo,
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('BoardCraft', style: titleStyle(14, p.text)),
+                            Text(
+                              'Engines',
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.2,
+                                fontWeight: FontWeight.w600,
+                                color: p.accent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                : Center(child: logo),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 8),
+              children: [
+                for (final (i, (glyph, label)) in items.indexed) ...[
+                  _entry(p, i, glyph, label),
+                  if (i == 0 && names && model.tab == 0)
+                    Container(
+                      margin: const EdgeInsets.fromLTRB(31, 2, 10, 8),
+                      padding: const EdgeInsets.only(left: 8),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          left: BorderSide(color: p.border, width: 1.5),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _game(p, 'all', s.all),
+                          for (final g in games) _game(p, g, s.game(g)),
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(
-                    items[i].$3,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.1,
-                      fontWeight: FontWeight.w600,
-                      color: i == selected ? p.text : p.muted,
+                ],
+              ],
+            ),
+          ),
+          if (names)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 10, 12, 16),
+              child: Text(
+                '${s.engineCount(model.engines.length, model.installedEngines.length)}\n'
+                'BoardCraft Engines v$appVersion',
+                style: TextStyle(fontSize: 12, height: 1.5, color: p.muted),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _entry(Palette p, int i, BcGlyph glyph, String label) {
+    final here = i == model.tab;
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      child: Semantics(
+        button: true,
+        selected: here,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => onSelect(i),
+          child: Ink(
+            height: 44,
+            padding: EdgeInsets.symmetric(horizontal: names ? 12 : 0),
+            decoration: BoxDecoration(
+              color: here ? p.raised : null,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisAlignment: names
+                  ? MainAxisAlignment.start
+                  : MainAxisAlignment.center,
+              children: [
+                BcIcon(glyph, size: 22, color: here ? p.accent : p.muted),
+                if (names) ...[
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        color: here ? p.text : p.muted,
+                      ),
                     ),
                   ),
                 ],
-              ),
-            ),
-          ),
-        ),
-    ];
-    final man = AnimatedAlign(
-      duration: Duration(milliseconds: still ? 0 : 320),
-      curve: Curves.easeInOutCubic,
-      alignment: side
-          ? Alignment(0, -1 + 2 * selected / (n - 1))
-          : Alignment(-1 + 2 * selected / (n - 1), 0),
-      child: SizedBox(
-        width: side ? 96 : null,
-        height: cell,
-        child: FractionallySizedBox(
-          widthFactor: side ? 1 : 1 / n,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: CustomPaint(
-                size: const Size(44, 44),
-                painter: _ManPainter(p.accent),
-              ),
+              ],
             ),
           ),
         ),
       ),
     );
-    if (side) {
-      return SizedBox(
-        width: 96,
-        height: cell * n,
-        child: Stack(
-          children: [
-            man,
-            Column(children: cells),
-          ],
+    return names ? row : Tooltip(message: label, child: row);
+  }
+
+  Widget _game(Palette p, String id, String label) {
+    final on = model.filter == id;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(7),
+        onTap: () => onGame(id),
+        child: Ink(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: on ? p.accent.withAlpha(26) : null,
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: Row(
+            children: [
+              SizedBox.square(
+                dimension: 20,
+                child: id == 'all'
+                    ? BcIcon(
+                        BcGlyph.engines,
+                        size: 20,
+                        color: on ? p.accent : p.muted,
+                      )
+                    : GameBoard(id, size: 20, square: true, radius: 5),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                    color: on ? p.accent : p.text.withAlpha(215),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      );
-    }
-    return ColoredBox(
+      ),
+    );
+  }
+}
+
+/// The main menu of a phone: the places on one bar, and a draughts man that
+/// slides to the one you are in.
+class _PlaceBar extends StatelessWidget {
+  const _PlaceBar({
+    required this.items,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<(BcGlyph, String)> items;
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    // The bar grows with the text.
+    final h = 56 + 14 * MediaQuery.textScalerOf(context).scale(12) / 12;
+    final n = items.length;
+    final still = MediaQuery.disableAnimationsOf(context);
+    return Material(
       color: p.surface,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: 10),
           child: SizedBox(
-            height: cell,
+            height: h,
             child: Stack(
               children: [
-                Positioned.fill(child: man),
-                Row(children: [for (final c in cells) Expanded(child: c)]),
+                Positioned.fill(
+                  child: AnimatedAlign(
+                    duration: Duration(milliseconds: still ? 0 : 300),
+                    curve: Curves.easeInOutCubic,
+                    alignment: Alignment(-1 + 2 * selected / (n - 1), -1),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / n,
+                      child: Center(
+                        heightFactor: 1,
+                        child: CustomPaint(
+                          size: const Size(46, 46),
+                          painter: _ManPainter(p.accent),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (i, (glyph, label)) in items.indexed)
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: i == selected,
+                          child: InkResponse(
+                            onTap: () => onSelect(i),
+                            radius: 40,
+                            child: Column(
+                              children: [
+                                SizedBox(
+                                  height: 46,
+                                  child: Center(
+                                    child: BcIcon(
+                                      glyph,
+                                      size: 25,
+                                      color: i == selected
+                                          ? p.onAccent
+                                          : p.muted,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    height: 1.1,
+                                    fontWeight: FontWeight.w600,
+                                    color: i == selected ? p.text : p.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),

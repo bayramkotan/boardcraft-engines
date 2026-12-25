@@ -44,7 +44,7 @@ class SettingsPage extends StatelessWidget {
                     s.navSettings,
                     padding: const EdgeInsets.fromLTRB(0, 22, 0, 14),
                   ),
-                  SectionTitle(s.appearance, top: 4),
+                  SectionTitle(s.appearance, top: 4, gold: true),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -184,7 +184,7 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SectionTitle(s.behaviour),
+                  SectionTitle(s.behaviour, gold: true),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -217,7 +217,7 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SectionTitle(s.engineDefaults),
+                  SectionTitle(s.engineDefaults, gold: true),
                   Panel(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     child: Column(
@@ -274,7 +274,7 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ),
                   if (EngineStore.launchersSupported) ...[
-                    SectionTitle(s.launchersTitle),
+                    SectionTitle(s.launchersTitle, gold: true),
                     Panel(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -320,7 +320,7 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                   ],
-                  SectionTitle(s.consoleLabel),
+                  SectionTitle(s.consoleLabel, gold: true),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -363,7 +363,7 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ),
                   if (EngineHost.supported) ...[
-                    SectionTitle(s.engineServer),
+                    SectionTitle(s.engineServer, gold: true),
                     Panel(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -448,7 +448,7 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                   ],
-                  SectionTitle(s.ownEngines),
+                  SectionTitle(s.ownEngines, gold: true),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -506,7 +506,7 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SectionTitle(s.storage),
+                  SectionTitle(s.storage, gold: true),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -562,7 +562,7 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SectionTitle(s.catalogue),
+                  SectionTitle(s.catalogue, gold: true),
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(
@@ -623,18 +623,16 @@ class SettingsPage extends StatelessWidget {
                       },
                     ),
                   ),
-                  SectionTitle(s.about),
+                  SectionTitle(s.about, gold: true),
                   Panel(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(
-                            'assets/icon.png',
-                            width: 56,
-                            height: 56,
-                          ),
+                        Image.asset(
+                          'assets/icon.png',
+                          width: 56,
+                          height: 56,
+                          filterQuality: FilterQuality.medium,
                         ),
                         const SizedBox(width: 14),
                         Expanded(

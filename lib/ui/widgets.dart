@@ -111,17 +111,29 @@ class Tag extends StatelessWidget {
 
 /// The title over a group.
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.title, {super.key, this.top = 28});
+  const SectionTitle(this.title, {super.key, this.top = 28, this.gold = false});
 
   final String title;
   final double top;
+
+  /// A quiet line in the accent colour (the settings).
+  final bool gold;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     return Padding(
       padding: EdgeInsets.only(top: top, bottom: 10),
-      child: Text(title, style: titleStyle(14, p.text)),
+      child: Text(
+        title,
+        style: gold
+            ? TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: p.accent,
+              )
+            : titleStyle(14, p.text),
+      ),
     );
   }
 }
