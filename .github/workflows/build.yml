@@ -222,11 +222,15 @@ jobs:
           path: dist/
 
   # macOS (Apple silicon): the app (not signed: first open with a right
-  # click and Open) and the engines built for it. A failure here does not
-  # stop the release.
+  # click and Open) and the engines built for it.
+  #
+  # GitHub does not always have a Mac to give: the job then waits or ends
+  # with an error. So the release needs no job that runs on a Mac; what the
+  # Macs make is added to it afterwards (release-macos).
   macos:
     runs-on: macos-latest
     continue-on-error: true
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
 
@@ -302,7 +306,7 @@ jobs:
   # move in each of its games (tool/smoke.py). What does not answer is
   # left out of the release's list, so the app never offers it.
   smoke:
-    needs: [engines, engines-cross, macos]
+    needs: [engines, engines-cross]
     if: ${{ !cancelled() && needs.engines.result == 'success' }}
     strategy:
       fail-fast: false
@@ -312,8 +316,6 @@ jobs:
           - { platform: linux-arm64, os: ubuntu-24.04-arm }
           - { platform: windows-x64, os: windows-latest }
           - { platform: windows-arm64, os: windows-11-arm }
-          - { platform: macos-arm64, os: macos-latest }
-          - { platform: macos-x64, os: macos-15-intel }
           - { platform: freebsd-x64, os: ubuntu-latest }
     runs-on: ${{ matrix.os }}
     continue-on-error: true
@@ -331,12 +333,6 @@ jobs:
           pattern: engines-cross-${{ matrix.platform }}
           path: files
           merge-multiple: true
-
-      - uses: actions/download-artifact@v7
-        if: matrix.platform == 'macos-arm64'
-        with:
-          name: macos
-          path: files
 
       - uses: actions/setup-python@v6
         if: runner.os == 'Windows'
@@ -371,6 +367,50 @@ jobs:
           path: smoke-*.json
           if-no-files-found: ignore
 
+  # The same on Macs. Nothing in the release waits for it.
+  smoke-macos:
+    needs: [engines, engines-cross, macos]
+    if: ${{ always() && needs.engines.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: macos-arm64, os: macos-latest }
+          - { platform: macos-x64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: engines
+          path: files
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: engines-cross-${{ matrix.platform }}
+          path: files
+          merge-multiple: true
+
+      # Not there when the macos job got no Mac: the rest is still tried.
+      - uses: actions/download-artifact@v7
+        if: matrix.platform == 'macos-arm64'
+        continue-on-error: true
+        with:
+          name: macos
+          path: files
+
+      - name: Try the engines
+        run: python3 tool/smoke.py ${{ matrix.platform }} files --report smoke-${{ matrix.platform }}.json
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: smoke-${{ matrix.platform }}
+          path: smoke-*.json
+          if-no-files-found: ignore
+
   # bc-engine, the command line program (Rust, cli/): one build per
   # platform for the release and the npm package, and wheels for pip.
   cli:
@@ -386,10 +426,6 @@ jobs:
             target: x86_64-pc-windows-msvc
             wheel: x86_64-pc-windows-msvc
             name: bc-engine-windows-x64.exe
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            wheel: aarch64-apple-darwin
-            name: bc-engine-macos-arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -435,7 +471,7 @@ jobs:
           path: wheels/
 
   # bc-engine for the other systems, cross-compiled with Zig as linker
-  # (the Intel Mac on a Mac). A failure here does not stop the release.
+  # A failure here does not stop the release.
   cli-more:
     strategy:
       fail-fast: false
@@ -444,7 +480,6 @@ jobs:
           - { os: ubuntu-latest, target: aarch64-unknown-linux-musl, name: bc-engine-linux-arm64 }
           - { os: ubuntu-latest, target: x86_64-unknown-freebsd, name: bc-engine-freebsd-x64 }
           - { os: ubuntu-latest, target: aarch64-pc-windows-gnullvm, name: bc-engine-windows-arm64.exe }
-          - { os: macos-latest, target: x86_64-apple-darwin, name: bc-engine-macos-x64 }
     runs-on: ${{ matrix.os }}
     continue-on-error: true
     steps:
@@ -457,12 +492,8 @@ jobs:
       - name: Build bc-engine
         working-directory: cli
         run: |
-          if [ "$RUNNER_OS" = Linux ]; then
-            pip install --break-system-packages ziglang==0.17.1 cargo-zigbuild
-            cargo zigbuild --release --locked --target ${{ matrix.target }}
-          else
-            cargo build --release --locked --target ${{ matrix.target }}
-          fi
+          pip install --break-system-packages ziglang==0.17.1 cargo-zigbuild
+          cargo zigbuild --release --locked --target ${{ matrix.target }}
           src=target/${{ matrix.target }}/release/bc-engine
           [ -f "$src.exe" ] && src="$src.exe"
           mkdir -p ../cli-out
@@ -473,10 +504,54 @@ jobs:
           name: cli-${{ matrix.name }}
           path: cli-out/
 
+  # bc-engine for Macs, with the wheels for pip. Nothing in the release
+  # waits for it.
+  cli-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, name: bc-engine-macos-arm64 }
+          - { target: x86_64-apple-darwin, name: bc-engine-macos-x64 }
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build bc-engine
+        working-directory: cli
+        run: |
+          cargo build --release --locked --target ${{ matrix.target }}
+          mkdir -p ../cli-out
+          cp target/${{ matrix.target }}/release/bc-engine "../cli-out/${{ matrix.name }}"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cli-${{ matrix.name }}
+          path: cli-out/
+
+      - name: Wheel for pip
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: cli
+          target: ${{ matrix.target }}
+          args: --release --locked --out ../wheels
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheels/
+
   release:
-    needs: [engines, engines-cross, smoke, android, linux, linux-arm64, windows, macos, cli, cli-more]
-    # engines-cross, smoke, linux-arm64, macos and cli-more may fail without
-    # stopping the release.
+    # No job of a Mac is here: a Mac that does not come would hold the
+    # release up. engines-cross, smoke, linux-arm64 and cli-more may fail
+    # without stopping it.
+    needs: [engines, engines-cross, smoke, android, linux, linux-arm64, windows, cli, cli-more]
     if: ${{ !cancelled() && needs.engines.result == 'success' && needs.android.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.cli.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     steps:
@@ -514,6 +589,41 @@ jobs:
           files: artifacts/*
           fail_on_unmatched_files: false
 
+  # What the Macs made joins the release once it is there: the app, the
+  # engines built on a Mac and bc-engine. Engines that did not play on a
+  # Mac are taken out. Without any Mac this job has nothing to do.
+  release-macos:
+    needs: [release, macos, smoke-macos, cli-macos]
+    if: ${{ always() && needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: src
+
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: '*macos*'
+          path: all
+
+      - name: Add to the release
+        run: |
+          mkdir -p all add
+          for d in all/macos all/cli-bc-engine-macos-* all/smoke-macos-*; do
+            if [ -d "$d" ]; then cp -r "$d"/. add/; fi
+          done
+          gh release download "$TAG" -p builds.json -D now
+          python3 src/tool/release_add.py now/builds.json add remove.txt
+          ls -la add
+          find add -type f ! -name builds.json -exec gh release upload "$TAG" --clobber {} +
+          gh release upload "$TAG" --clobber add/builds.json
+          while read -r f; do gh release delete-asset "$TAG" "$f" --yes || true; done < remove.txt
+
   # bc-engine on crates.io, from the kotan-tech repository only (both
   # accounts build this public repository). The token is the secret
   # CARGO_REGISTRY_TOKEN; without it the step is skipped with a warning.
@@ -545,8 +655,9 @@ jobs:
   # kotan-tech, repository boardcraft-engines, workflow build.yml, no
   # environment).
   publish-pypi:
-    if: startsWith(github.ref, 'refs/tags/') && github.repository == 'kotan-tech/boardcraft-engines'
-    needs: [cli, release]
+    # The wheels for Macs go along when there are any.
+    if: ${{ always() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') && github.repository == 'kotan-tech/boardcraft-engines' }}
+    needs: [cli, cli-macos, release]
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -567,8 +678,10 @@ jobs:
   # publisher. No registry-url for setup-node: it would put a token in
   # the way.
   publish-npm:
-    if: startsWith(github.ref, 'refs/tags/') && github.repository == 'kotan-tech/boardcraft-engines'
-    needs: [cli, cli-more, release]
+    # npm takes a version only once, so this one waits for the Macs to
+    # finish or fail; without them the package has the other systems.
+    if: ${{ always() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') && github.repository == 'kotan-tech/boardcraft-engines' }}
+    needs: [cli, cli-more, cli-macos, release]
     runs-on: ubuntu-latest
     permissions:
       contents: read
