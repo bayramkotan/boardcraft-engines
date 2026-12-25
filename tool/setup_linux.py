@@ -8,10 +8,13 @@ in the title bar and the task bar.
 """
 
 from pathlib import Path
+import re
 import sys
 
 SRC = Path("linux/runner/my_application.cc")
 MARK = "BoardCraft Engines: window icon"
+CMAKE = Path("linux/CMakeLists.txt")
+APP_ID = "tech.kotan.boardcraft_engines"  # lib/desktop_icon.dart: linuxAppId
 
 
 def main() -> None:
@@ -39,6 +42,13 @@ def main() -> None:
         )
         text = text[:end] + icon + text[end:]
     SRC.write_text(text, encoding="utf-8")
+    # Under Wayland the desktop finds the icon by the id of the app.
+    cmake, n = re.subn(r'set\(APPLICATION_ID "[^"]*"\)',
+                       f'set(APPLICATION_ID "{APP_ID}")',
+                       CMAKE.read_text(encoding="utf-8"))
+    if n != 1:
+        sys.exit("APPLICATION_ID not found in linux/CMakeLists.txt")
+    CMAKE.write_text(cmake, encoding="utf-8")
     print("linux runner ready")
 
 

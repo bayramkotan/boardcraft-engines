@@ -31,7 +31,7 @@ Comment=Download and run chess, shogi, xiangqi, go and draughts engines
 Exec={BINARY}
 Icon={APP_ID}
 Categories=Game;BoardGame;
-StartupWMClass={BINARY}
+StartupWMClass={APP_ID}
 Terminal=false
 """
 

@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'desktop_icon.dart';
 import 'prefs.dart';
 import 'screenshots.dart';
 import 'store.dart';
@@ -13,6 +17,9 @@ Future<void> main() async {
   await Prefs.instance.load(store.root);
   final model = EnginesModel(store);
   runApp(EnginesApp(model: model));
+  if (kReleaseMode && screenshotDir == null) {
+    unawaited(refreshDesktopIcon(store));
+  }
   // README screenshots (BCE_SCREENSHOTS=<folder>, the screenshots workflow).
   if (screenshotDir != null) takeScreenshots(model);
 }
