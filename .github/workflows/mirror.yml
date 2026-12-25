@@ -1,0 +1,96 @@
+name: Mirror
+
+# The release of kotan-tech/boardcraft-engines, copied to this repository.
+# The programs are built and published once, by build.yml there; this
+# waits for that run and takes over every file, so both releases hold the
+# same files with the same checksums. Started in the bayramkotan
+# repository in place of build.yml:
+#   gh workflow run mirror.yml --ref vX.Y.Z -f version=vX.Y.Z -f title="..."
+run-name: "${{ inputs.version }}: ${{ inputs.title }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (the tag), e.g. v0.1.23'
+        required: true
+      title:
+        description: 'A very short title'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FROM: kotan-tech/boardcraft-engines
+      TO: ${{ github.repository }}
+      TAG: ${{ inputs.version }}
+    steps:
+      - name: Wait for the build in kotan-tech
+        run: |
+          if [ "$FROM" = "$TO" ]; then echo "::error::Nothing to copy: this is the source"; exit 1; fi
+          # Five hours at most; a question GitHub does not answer is asked
+          # again.
+          for _ in $(seq 300); do
+            state=$(gh run list -R "$FROM" --workflow build.yml --branch "$TAG" --limit 1 --json status --jq '.[0].status // "none"' || echo unknown)
+            echo "$(date -u +%H:%M) $state"
+            if [ "$state" = completed ]; then exit 0; fi
+            sleep 60
+          done
+          echo "::error::The build of $TAG in $FROM did not finish"
+          exit 1
+
+      - name: Copy the release
+        run: |
+          set -o pipefail
+          again() {
+            for i in 1 2 3 4 5; do
+              if "$@"; then return 0; fi
+              echo "Try $i failed: $1 $2 $3"
+              sleep $((i * 15))
+            done
+            return 1
+          }
+          # Name and SHA-256 of every file of a release.
+          files() {
+            local id
+            id=$(gh api "repos/$1/releases/tags/$TAG" --jq .id) || return 1
+            gh api --paginate "repos/$1/releases/$id/assets?per_page=100" --jq '.[] | "\(.name) \(.digest)"' | sort
+          }
+          list() { files "$1" > "$2"; }
+
+          again list "$FROM" want.txt
+          test -s want.txt
+          if ! gh release view "$TAG" -R "$TO" > /dev/null 2>&1; then
+            gh release view "$TAG" -R "$FROM" --json body --jq .body > notes.md
+            again gh release create "$TAG" -R "$TO" --verify-tag --title "$TAG" --notes-file notes.md
+          fi
+          again list "$TO" have.txt
+
+          # What is missing here or differs; the list with the checksums
+          # goes last.
+          mkdir -p files
+          comm -23 want.txt have.txt | cut -d' ' -f1 | grep -vx builds.json > todo.txt || true
+          comm -23 want.txt have.txt | cut -d' ' -f1 | grep -x builds.json >> todo.txt || true
+          echo "$(wc -l < want.txt) files, $(wc -l < todo.txt) to copy"
+          while read -r f; do
+            again gh release download "$TAG" -R "$FROM" -p "$f" -D files --clobber < /dev/null
+            again gh release upload "$TAG" "files/$f" -R "$TO" --clobber < /dev/null
+            rm -f "files/$f"
+          done < todo.txt
+
+          # Files the source does not have.
+          cut -d' ' -f1 want.txt | sort > names.txt
+          cut -d' ' -f1 have.txt | sort | comm -13 names.txt - > extra.txt
+          while read -r f; do
+            again gh release delete-asset "$TAG" "$f" -R "$TO" --yes < /dev/null
+          done < extra.txt
+
+          again list "$TO" now.txt
+          diff want.txt now.txt
+          echo "Both releases are the same."
