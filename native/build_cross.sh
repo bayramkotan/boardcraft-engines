@@ -5,6 +5,7 @@
 # makes the programs for
 #   linux-arm64 windows-arm64 macos-x64 freebsd-x64 freebsd-arm64
 # and the ones the native jobs do not make for the older platforms:
+#   linux-x64      Lc0 (also for Maia), KataGo, GNU Go
 #   windows-x64    Lc0 (also for Maia), KataGo, GNU Go
 #   macos-arm64    Fairy-Stockfish, RubiChess, Obsidian, Koivisto
 #   android-arm64  Obsidian, Koivisto            (with the Android NDK)
@@ -42,7 +43,7 @@ SUMMARY=()
 ALL="bc-mancala bc-shatranj bc-classics bc-draughts scan stockfish fairy-stockfish pikafish rubichess berserk ethereal obsidian stormphrax koivisto caissa lc0 katago gnugo"
 default_engines() {
   case "$1" in
-    windows-x64) echo "lc0 katago gnugo" ;;
+    linux-x64|windows-x64) echo "lc0 katago gnugo" ;;
     macos-arm64) echo "fairy-stockfish rubichess obsidian koivisto" ;;
     android-arm64) echo "obsidian koivisto" ;;
     android-x64) echo "obsidian koivisto stormphrax" ;;

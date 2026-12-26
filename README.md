@@ -151,7 +151,8 @@ Linux x64, Windows x64 and Android are built on Linux
 (`native/build_engines.sh`), Apple silicon on a Mac
 (`native/build_macos.sh`), and everything else on Linux with Zig's C/C++
 compiler, which carries the headers and libraries of every system
-(`native/build_cross.sh`). Obsidian and Koivisto are written with SSE
+(`native/build_cross.sh`), Lc0, KataGo and GNU Go for Linux x64 too, so
+that they start on any Linux with glibc 2.28 or newer. Obsidian and Koivisto are written with SSE
 instructions only; on ARM the open
 [sse2neon](https://github.com/DLTcollab/sse2neon) header turns those into
 NEON ones, and both search exactly the same positions as on x64. x64 builds

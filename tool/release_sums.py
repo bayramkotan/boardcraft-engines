@@ -42,3 +42,13 @@ for f in files:
 with open(os.path.join(folder, "builds.json"), "w") as out:
     json.dump({"files": files, "sha256": sums}, out, indent=1)
 print(f"builds.json: {len(files)} files")
+
+# Engines of the catalogue that are not here are not offered in the app.
+# Said aloud, so that one that stopped building is noticed. The Macs' own
+# files come later (release_add.py).
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(root, "catalog.json"), encoding="utf-8") as fh:
+    for e in json.load(fh)["engines"]:
+        for platform, asset in e["files"].items():
+            if "://" not in asset and not platform.startswith("macos") and asset not in sums:
+                print(f"::warning::{e['id']} is missing for {platform} ({asset})")

@@ -1,5 +1,5 @@
 {
-  "version": 22,
+  "version": 23,
   "release": "https://github.com/kotan-tech/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -485,6 +485,7 @@
     },
     {
       "id": "lc0",
+      "build": "0.32.1-2",
       "name": "Leela Chess Zero",
       "author": "The Lc0 authors",
       "license": "GPL-3.0",
@@ -520,6 +521,7 @@
     },
     {
       "id": "maia-1100",
+      "build": "0.32.1-2",
       "name": "Maia 1100",
       "author": "CSSLab (University of Toronto), Lc0",
       "license": "GPL-3.0",
@@ -555,6 +557,7 @@
     },
     {
       "id": "maia-1500",
+      "build": "0.32.1-2",
       "name": "Maia 1500",
       "author": "CSSLab (University of Toronto), Lc0",
       "license": "GPL-3.0",
@@ -590,6 +593,7 @@
     },
     {
       "id": "maia-1900",
+      "build": "0.32.1-2",
       "name": "Maia 1900",
       "author": "CSSLab (University of Toronto), Lc0",
       "license": "GPL-3.0",

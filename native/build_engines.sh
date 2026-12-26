@@ -374,41 +374,23 @@ if [ -d "$NDK_BIN" ]; then
   scan_go android-x64 "" "$NDK_BIN/x86_64-linux-android29-clang++" -msse4.1 -mpopcnt -static-libstdc++ -s
 fi
 
-# Leela Chess Zero (Linux, CPU with BLAS, its own build.sh; for every x86-64
-# CPU, not only the build machine's: -Dnative_arch=false) and the Maia networks (human-like
-# play at 1100 to 1900, CSSLab/maia-chess, GPL-3) it plays with.
-if [ ! -s "$OUT/lc0-linux-x64" ]; then
-  echo "::group::lc0 linux-x64"
-  if git clone -q --depth 1 --recurse-submodules https://github.com/LeelaChessZero/lc0 "$WORK/lc0" &&
-     (cd "$WORK/lc0" && ./build.sh release -Dnative_arch=false); then
-    cp "$WORK/lc0/build/release/lc0" "$OUT/lc0-linux-x64" && strip "$OUT/lc0-linux-x64" || true
-    git -C "$WORK/lc0" log -1 --format="lc0 %H %ci" >> "$OUT/sources.txt"
-  fi
-  echo "::endgroup::"
-fi
-if [ -s "$OUT/lc0-linux-x64" ]; then
-  SUMMARY+=("| lc0 | linux-x64 | $(du -h "$OUT/lc0-linux-x64" | cut -f1) |")
-else
-  SUMMARY+=("| lc0 | linux-x64 | failed |")
-fi
-# KataGo (go, MIT): Linux x64, CPU with Eigen; the small g170 b6 network
-# from its own repository and its example GTP settings.
-if [ ! -s "$OUT/katago-linux-x64" ]; then
-  echo "::group::katago linux-x64"
-  if git clone -q --depth 1 https://github.com/lightvector/KataGo "$WORK/katago" &&
-     (cd "$WORK/katago/cpp" && cmake . -DUSE_BACKEND=EIGEN -DNO_GIT_REVISION=1 -DNO_LIBZIP=1 \
-        -DCMAKE_BUILD_TYPE=Release && make -j"$JOBS" katago); then
-    cp "$WORK/katago/cpp/katago" "$OUT/katago-linux-x64" && strip "$OUT/katago-linux-x64" || true
+# Lc0, KataGo and GNU Go for Linux x64 come from native/build_cross.sh, as
+# for the other systems: built there they need only an old glibc (2.28).
+# Built here they asked for the C++ library and OpenBLAS of the build
+# machine, so Lc0 and the Maias did not start on most Linux systems.
+
+# The small g170 b6 network KataGo plays with and its example GTP
+# settings, from its own repository.
+if [ ! -s "$OUT/katago-b6.bin.gz" ] || [ ! -s "$OUT/katago-gtp.cfg" ]; then
+  if git clone -q --depth 1 https://github.com/lightvector/KataGo "$WORK/katago"; then
     cp "$WORK/katago/cpp/tests/models/g170-b6c96-s175395328-d26788732.bin.gz" "$OUT/katago-b6.bin.gz" || true
     cp "$WORK/katago/cpp/configs/gtp_example.cfg" "$OUT/katago-gtp.cfg" || true
-    git -C "$WORK/katago" log -1 --format="katago %H %ci" >> "$OUT/sources.txt"
   fi
-  echo "::endgroup::"
 fi
-[ -s "$OUT/katago-linux-x64" ] && SUMMARY+=("| katago | linux-x64 | $(du -h "$OUT/katago-linux-x64" | cut -f1) |") ||
-  SUMMARY+=("| katago | linux-x64 | failed |")
+[ -s "$OUT/katago-b6.bin.gz" ] && SUMMARY+=("| katago | network | $(du -h "$OUT/katago-b6.bin.gz" | cut -f1) |") ||
+  SUMMARY+=("| katago | network | failed |")
 
-# GNU Go 3.8 (go, GPL-3): Linux x64 from the GNU release.
+# GNU Go 3.8 (go, GPL-3), from the GNU release (Android below).
 # One fix in its sort (utils/gg_utils.c): asked to sort no elements, its
 # end pointer wraps below the array; clang (the Android NDK's) compiles
 # that comparison as true and GNU Go stops at its first genmove with an
@@ -418,18 +400,6 @@ gnugo_fix() {
   sed -i 's/^  int gap = nel;$/  int gap = nel;\n  if (nel < 2) return;/' "$1/utils/gg_utils.c" &&
     grep -q 'if (nel < 2) return;' "$1/utils/gg_utils.c"
 }
-if [ ! -s "$OUT/gnugo-linux-x64" ]; then
-  echo "::group::gnugo linux-x64"
-  if curl -fsSL -o "$WORK/gnugo.tar.gz" https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz &&
-     tar -C "$WORK" -xzf "$WORK/gnugo.tar.gz" && gnugo_fix "$WORK/gnugo-3.8" &&
-     (cd "$WORK/gnugo-3.8" && CFLAGS="-O2 -fcommon" ./configure --without-readline >/dev/null && make -j"$JOBS"); then
-    cp "$WORK/gnugo-3.8/interface/gnugo" "$OUT/gnugo-linux-x64" && strip "$OUT/gnugo-linux-x64" || true
-    echo "gnugo 3.8 https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz" >> "$OUT/sources.txt"
-  fi
-  echo "::endgroup::"
-fi
-[ -s "$OUT/gnugo-linux-x64" ] && SUMMARY+=("| gnugo | linux-x64 | $(du -h "$OUT/gnugo-linux-x64" | cut -f1) |") ||
-  SUMMARY+=("| gnugo | linux-x64 | failed |")
 
 # ---------------------------------------------------------------------------
 # Lc0, KataGo and GNU Go for Android (arm64 since v0.1.8, x64 since v0.1.17). Their sources are not
