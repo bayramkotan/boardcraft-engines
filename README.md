@@ -28,13 +28,13 @@ it by itself** — no paths, no configuration.
 
 - **Every game is its own board** — pick a board on the shelf and see its
   engines; each engine's page has the board alive with a few moves of play.
-- **Curated catalogue** — 19 engines, each with its author, licence and a
+- **Curated catalogue** — 21 engines, each with its author, licence and a
   link to the exact source it was built from.
 - **Built here, from official sources** — every program in the releases is
   compiled by this repository's GitHub Actions from the unmodified upstream
   code, for Android, Linux and Windows.
-- **Our own engines** — BoardCraft Mancala, BoardCraft Shatranj and BoardCraft Classics, written
-  for games no other open engine covers well.
+- **Our own engines** — BoardCraft Mancala, BoardCraft Shatranj, BoardCraft Classics
+  and BoardCraft Draughts, written for games no other open engine covers well.
 - **Updates and checks** — when a newer build is published, the engine's
   row shows *Update*; every download is checked against the SHA-256 the
   release publishes.
@@ -138,6 +138,9 @@ Every engine is built for every platform:
 | **Mangala · Kalah · Oware** | [BoardCraft Mancala](native/bcengines) | GPL-3.0 |
 | **Chaturanga** | BoardCraft Shatranj · Fairy-Stockfish 14 | GPL-3.0 |
 | **Nine men's morris · Hnefatafl · Alquerque · Fanorona · Fox and geese · Konane · Gomoku** | [BoardCraft Classics](native/bcengines) | GPL-3.0 |
+| **Turkish draughts · Checkers** | [BoardCraft Draughts](native/bcengines) | GPL-3.0 |
+| **International draughts** | [Scan 3.1](https://github.com/rhalbersma/scan) | GPL-3.0 |
+| | BoardCraft Draughts | GPL-3.0 |
 | **Go** | [KataGo](https://github.com/lightvector/KataGo) (CPU, b6 network) 🧠 | MIT |
 | | [GNU Go 3.8](https://www.gnu.org/software/gnugo/) | GPL-3.0 |
 
@@ -164,6 +167,9 @@ RubiChess is built from its latest release (20240817), the version the
 rating lists know. GNU Go gets one fix in its own sort routine (sorting no
 elements made its end pointer wrap): built with clang, as on Android, it
 otherwise stopped at its first move with "You stepped on a bug".
+Scan is told on its command line where its evaluation file is, needs no
+`scan.ini` and leaves its opening book out ([`native/scan.sh`](native/scan.sh));
+its play is not changed.
 
 Every release carries `builds.json` (the files that really built — the app
 only offers those) and `sources.txt` (the commit each engine came from).
@@ -332,6 +338,8 @@ any time.
 | `uciFairy` | xiangqi, shatranj, makruk, chessvariants | UCI with `UCI_Variant` (Fairy-Stockfish, BoardCraft Shatranj) |
 | `uciMancala` | mangala, kalah, oware | BoardCraft Mancala's UCI style protocol (below) |
 | `uciBoard` | morris, hnefatafl, alquerque, fanorona, foxgeese, konane, gomoku | BoardCraft Classics: UCI words with BoardCraft's position codes and move ids (below) |
+| `uciBoard` | tr-draughts, checkers, intl-draughts | BoardCraft Draughts, the same way |
+| `hub` | intl-draughts | Hub 2 (Scan) |
 | `gtp` | go | GTP (KataGo, GNU Go) |
 
 ## Our own engines
@@ -477,7 +485,31 @@ bestmove -1-22
   from the hand, then the taken pieces in ascending order after an `x`
   (`x7.17`).
 
-All three engines also answer `d` (show the board), `moves` (legal moves),
+### BoardCraft Draughts
+
+**Turkish draughts** (`tr-draughts`), **checkers** (American / English,
+`checkers`) and **international draughts** on 10 x 10 (`intl-draughts`).
+Alpha-beta with a hash table, forced captures followed to their end, late
+move reductions and probcut; a hand-made evaluation with a small network
+on top that learned from the engine's own games. Positions, moves and
+commands are those of BoardCraft Classics; men are `A` / `a`, kings `B` /
+`b`. Two more fields may follow the hands: the quiet plies so far and the
+plies since the last capture or crowning.
+
+```text
+setoption name UCI_Variant value tr-draughts
+position code 0;8/aaaaaaaa/aaaaaaaa/8/8/AAAAAAAA/AAAAAAAA/8;; moves 40-32
+go movetime 1000
+```
+
+BoardCraft plays with the same engine written in Dart. Measured with
+`tool/match.py` (60 ms a move) it had 38 wins, 2 draws and no loss
+in checkers, and 40 wins of 40 on 10 x 10, against the engine BoardCraft
+had before; this program had 3 wins, 12 draws and 25 losses against Scan. Networks:
+`native/bcengines/nets/draughts_*.h`, trained with `tool/train/bctrain.c`
+on about a million positions of its own games for each kind.
+
+All our engines also answer `d` (show the board), `moves` (legal moves),
 `perft <n>` and `bench` (a fixed search that reports `Nodes/second`, as
 Stockfish does).
 
@@ -508,6 +540,7 @@ Our own engines need nothing but a C compiler:
 gcc -O3 -pthread -o bc-mancala  native/bcengines/mancala.c
 gcc -O3 -pthread -o bc-shatranj native/bcengines/shatranj.c
 gcc -O3 -pthread -o bc-classics native/bcengines/classics.c
+gcc -O3 -pthread -o bc-draughts native/bcengines/draughts.c -lm
 ```
 
 ### Adding an engine

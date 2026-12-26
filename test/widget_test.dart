@@ -108,6 +108,7 @@ void main() {
       ('bc-mancala', 'mancala', 'mangala'),
       ('bc-shatranj', 'shatranj', 'shatranj'),
       ('bc-classics', 'classics', 'morris'),
+      ('bc-draughts', 'draughts', 'tr-draughts'),
     ]) {
       final e = c.engines.firstWhere((x) => x.id == id);
       expect(e.files.length, greaterThanOrEqualTo(4), reason: id);

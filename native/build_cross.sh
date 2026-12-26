@@ -39,7 +39,7 @@ EIGEN="${EIGEN:-/usr/include/eigen3}"
 GNUGO_URL=https://ftp.gnu.org/gnu/gnugo/gnugo-3.8.tar.gz
 SUMMARY=()
 
-ALL="bc-mancala bc-shatranj bc-classics stockfish fairy-stockfish pikafish rubichess berserk ethereal obsidian stormphrax koivisto caissa lc0 katago gnugo"
+ALL="bc-mancala bc-shatranj bc-classics bc-draughts scan stockfish fairy-stockfish pikafish rubichess berserk ethereal obsidian stormphrax koivisto caissa lc0 katago gnugo"
 default_engines() {
   case "$1" in
     windows-x64) echo "lc0 katago gnugo" ;;
@@ -61,6 +61,7 @@ declare -A REPO=(
   [stormphrax]=Ciekce/Stormphrax:
   [koivisto]=Luecx/Koivisto:
   [caissa]=Witek902/Caissa:
+  [scan]=rhalbersma/scan:
   [lc0]=LeelaChessZero/lc0:v0.32.1
   [katago]=lightvector/KataGo:
   [zlib]=madler/zlib:v1.3.1
@@ -387,6 +388,14 @@ build() { # engine
       (cd "$src/src" && inside make $cgoal EXE=caissa CC=clang++ $cos)
       net_keep "$n" "$src/data/neuralNets"
       made="$(ls "$src"/src/caissa-*-"$([ $cgoal = avx2 ] && echo x64-avx2 || echo aarch64-neon)$EXT" 2>/dev/null | head -1)"
+      finish "$e" "$made" "$src"
+      ;;
+
+    scan)
+      src="$(copy_of "$e" "$PLAT")" || { finish "$e" ""; return; }
+      made="$src/scan$EXT"
+      SCAN_LIBS="$([ "$OS_NAME" = windows ] && echo -lws2_32)" \
+        bash "$HERE/scan.sh" "$src" "$made" "$TB/c++" -pthread || made=""
       finish "$e" "$made" "$src"
       ;;
 

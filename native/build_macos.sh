@@ -38,7 +38,7 @@ clone() { # repo dir [tag]
 }
 
 # BoardCraft's own engines.
-for own in "bc-mancala mancala" "bc-shatranj shatranj" "bc-classics classics"; do
+for own in "bc-mancala mancala" "bc-shatranj shatranj" "bc-classics classics" "bc-draughts draughts"; do
   read -r engine src <<<"$own"
   clang -O3 -std=gnu11 -pthread -o "$OUT/$engine-macos-arm64" "$HERE/bcengines/$src.c"
   done_one "$engine" "$OUT/$engine-macos-arm64"
@@ -115,6 +115,17 @@ if clone lightvector/KataGo "$WORK/katago" "" &&
 fi
 echo "::endgroup::"
 done_one katago "$OUT/katago-macos-arm64"
+
+# Scan (international draughts): native/scan.sh, as on the other platforms.
+echo "::group::scan"
+if clone rhalbersma/scan "$WORK/scan" "" &&
+   bash "$HERE/scan.sh" "$WORK/scan" "$OUT/scan-macos-arm64" clang++ -pthread; then
+  git -C "$WORK/scan" log -1 --format="scan macos %H %ci" >> "$OUT/sources-macos.txt"
+else
+  rm -f "$OUT/scan-macos-arm64"
+fi
+echo "::endgroup::"
+done_one scan "$OUT/scan-macos-arm64"
 
 # GNU Go 3.8 with the same one-line fix in its sort as on the other
 # platforms (clang: see build_engines.sh).

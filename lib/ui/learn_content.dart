@@ -712,6 +712,58 @@ const lessons = <Lesson>[
     ],
   ),
   Lesson(
+    id: 'draughts',
+    titleEn: 'Draughts',
+    titleTr: 'Dama',
+    subEn: 'BoardCraft Draughts and Scan: Turkish, checkers, 10x10',
+    subTr: 'BoardCraft Draughts ve Scan: Türk daması, Checkers, 10x10',
+    level: 3,
+    blocks: [
+      Para(
+        'BoardCraft Draughts plays Turkish draughts, checkers and international draughts. Its words and position codes are those of BoardCraft Classics: A and a are men, B and b kings. A capture names every square it lands on, then the squares it empties.',
+        'BoardCraft Draughts Türk daması, Checkers ve uluslararası dama oynar. Sözcükleri ve konum kodları BoardCraft Classics ile aynıdır: A ve a taş, B ve b damadır. Bir alış, konduğu her kareyi, sonra boşalttığı kareleri yazar.',
+      ),
+      Talk([
+        (true, 'uci', '', ''),
+        (false, 'id name BoardCraft Draughts 1.0  ·  uciok', '', ''),
+        (
+          true,
+          'setoption name UCI_Variant value tr-draughts',
+          'tr-draughts, checkers, intl-draughts',
+          'tr-draughts, checkers, intl-draughts',
+        ),
+        (true, 'position startpos moves 40-32', '', ''),
+        (true, 'go movetime 1000', '', ''),
+        (
+          false,
+          'info depth 13 score cp 6 pv 23-31 46-38',
+          'Squares count from the top left, row by row, from 0',
+          'Kareler sol üstten, satır satır, 0\'dan sayılır',
+        ),
+        (false, 'bestmove 23-31', '', ''),
+      ]),
+      Para(
+        'Scan plays the 10x10 board only and speaks Hub, the language of draughts programs. Its lines carry name=value pairs, a position is the side to move and the fifty dark squares.',
+        'Scan yalnız 10x10 tahtada oynar ve dama programlarının dili olan Hub\'ı konuşur. Satırları ad=değer çiftleri taşır; konum, sırası gelen taraf ve elli koyu karedir.',
+      ),
+      Talk([
+        (true, 'hub', '', ''),
+        (false, 'id name=Scan version=3.1  ·  wait', '', ''),
+        (true, 'init', '', ''),
+        (false, 'ready', '', ''),
+        (
+          true,
+          'pos pos=Wbbbbbbbbbbbbbbbbbbbbeeeeeeeeeewwwwwwwwwwwwwwwwwwww',
+          'w and b men, W and B kings, e empty',
+          'w ve b taş, W ve B dama, e boş',
+        ),
+        (true, 'level move-time=1', '', ''),
+        (true, 'go think', '', ''),
+        (false, 'done move=34-30', '', ''),
+      ]),
+    ],
+  ),
+  Lesson(
     id: 'android',
     titleEn: 'Engines on Android',
     titleTr: 'Android\'de motorlar',

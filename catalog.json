@@ -209,6 +209,50 @@
       }
     },
     {
+      "id": "bc-draughts",
+      "name": "BoardCraft Draughts",
+      "author": "Kotan Tech",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "build": "1.0",
+      "homepage": "https://github.com/kotan-tech/boardcraft-engines",
+      "source": "https://github.com/kotan-tech/boardcraft-engines/tree/main/native/bcengines",
+      "about_tr": "Kendi motorumuz: Türk daması, Checkers (Amerikan daması) ve uluslararası dama. Zorunlu alışları sonuna kadar hesaplar, kendi oyunlarından öğrendiği küçük bir ağla değerlendirir.",
+      "about_en": "Our own engine: Turkish draughts, checkers and international draughts. It follows forced captures to their end and judges with a small network that learned from its own games.",
+      "games": {
+        "tr-draughts": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "tr-draughts"
+          }
+        },
+        "checkers": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "checkers"
+          }
+        },
+        "intl-draughts": {
+          "protocol": "uciBoard",
+          "options": {
+            "UCI_Variant": "intl-draughts"
+          }
+        }
+      },
+      "files": {
+        "android-arm64": "bc-draughts-android-arm64",
+        "android-x64": "bc-draughts-android-x64",
+        "linux-x64": "bc-draughts-linux-x64",
+        "linux-arm64": "bc-draughts-linux-arm64",
+        "windows-x64": "bc-draughts-windows-x64.exe",
+        "windows-arm64": "bc-draughts-windows-arm64.exe",
+        "macos-arm64": "bc-draughts-macos-arm64",
+        "macos-x64": "bc-draughts-macos-x64",
+        "freebsd-x64": "bc-draughts-freebsd-x64",
+        "freebsd-arm64": "bc-draughts-freebsd-arm64"
+      }
+    },
+    {
       "id": "pikafish",
       "name": "Pikafish",
       "author": "The Pikafish developers",
@@ -650,6 +694,42 @@
         "macos-x64": "gnugo-macos-x64",
         "freebsd-x64": "gnugo-freebsd-x64",
         "freebsd-arm64": "gnugo-freebsd-arm64"
+      }
+    },
+    {
+      "id": "scan",
+      "build": "3.1",
+      "name": "Scan 3.1",
+      "author": "Fabien Letouzey",
+      "license": "GPL-3.0",
+      "kind": "open",
+      "homepage": "https://github.com/rhalbersma/scan",
+      "source": "https://github.com/rhalbersma/scan",
+      "about_tr": "Uluslararası damanın (10x10) en güçlü açık kaynaklı motorlarından; kendi oyunlarından öğrenilmiş değerlendirmesiyle.",
+      "about_en": "One of the strongest open engines for international draughts (10x10), with an evaluation learned from its own games.",
+      "games": {
+        "intl-draughts": {
+          "protocol": "hub"
+        }
+      },
+      "args": [
+        "hub",
+        "{data:scan-eval}"
+      ],
+      "files": {
+        "android-arm64": "scan-android-arm64",
+        "android-x64": "scan-android-x64",
+        "linux-x64": "scan-linux-x64",
+        "linux-arm64": "scan-linux-arm64",
+        "windows-x64": "scan-windows-x64.exe",
+        "windows-arm64": "scan-windows-arm64.exe",
+        "macos-arm64": "scan-macos-arm64",
+        "macos-x64": "scan-macos-x64",
+        "freebsd-x64": "scan-freebsd-x64",
+        "freebsd-arm64": "scan-freebsd-arm64"
+      },
+      "data": {
+        "scan-eval": "scan-eval"
       }
     }
   ]

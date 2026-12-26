@@ -64,6 +64,24 @@ List<(String, String)> firstSession(String game, GameUse use) {
         ('genmove W', '= D4'),
         ('quit', '='),
       ];
+    case 'hub':
+      return [
+        ('hub', 'id name=Scan version=3.1 …  ·  wait'),
+        ('init', 'ready'),
+        ('pos pos=Wbbbbbbbbbbbbbbbbbbbbeeeeeeeeeewwwwwwwwwwwwwwwwwwww', ''),
+        ('level move-time=1', ''),
+        ('go think', 'info depth=16 …  ·  done move=34-30'),
+        ('quit', ''),
+      ];
+    case 'uciBoard' when game.endsWith('draughts') || game == 'checkers':
+      return [
+        ('uci', 'id name BoardCraft Draughts 1.0  ·  uciok'),
+        ('setoption name UCI_Variant value $game', ''),
+        ('isready', 'readyok'),
+        ('position startpos', ''),
+        ('go movetime 1000', 'info depth 12 … pv 40-32  ·  bestmove 40-32'),
+        ('quit', ''),
+      ];
     case 'uciBoard':
       return [
         ('uci', 'id name BoardCraft Classics 2.1  ·  uciok'),

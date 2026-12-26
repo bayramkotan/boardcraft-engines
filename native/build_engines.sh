@@ -109,7 +109,8 @@ build() { # engine platform make-args...
 # BoardCraft's own engines, from this repository (native/bcengines, GPL-3):
 # BoardCraft Mancala (mangala, kalah, oware) and BoardCraft Shatranj
 # (shatranj, makruk, chaturanga) and BoardCraft Classics (morris,
-# hnefatafl, alquerque, fanorona, fox and geese, konane, gomoku). Small C
+# hnefatafl, alquerque, fanorona, fox and geese, konane, gomoku) and
+# BoardCraft Draughts (Turkish, checkers, international). Small C
 # programs: built fresh every time, never taken
 # from the cache, for all four platforms.
 # ---------------------------------------------------------------------------
@@ -139,7 +140,7 @@ build_own() { # engine source platform
   fi
   echo "::endgroup::"
 }
-for own in "bc-mancala mancala" "bc-shatranj shatranj" "bc-classics classics"; do
+for own in "bc-mancala mancala" "bc-shatranj shatranj" "bc-classics classics" "bc-draughts draughts"; do
   read -r engine src <<<"$own"
   for platform in android-arm64 android-x64 linux-x64 windows-x64; do
     build_own "$engine" "$src" "$platform"
@@ -340,6 +341,38 @@ for engine in rubichess berserk ethereal obsidian stormphrax koivisto caissa; do
     build_more "$engine" windows-x64
   fi
 done
+
+# Scan 3.1 (international draughts, GPL-3): one command for every platform
+# (native/scan.sh), and its evaluation as a file of its own.
+scan_go() { # platform libraries c++...
+  local platform="$1" libs="$2" ext=""
+  shift 2
+  [ "$platform" = windows-x64 ] && ext=".exe"
+  local asset="$OUT/scan-$platform$ext"
+  if [ ! -s "$asset" ] || [ ! -s "$OUT/scan-eval" ]; then
+    echo "::group::scan $platform"
+    [ -d "$WORK/scan" ] || git clone -q --depth 1 https://github.com/rhalbersma/scan "$WORK/scan"
+    if command -v "$1" >/dev/null && SCAN_LIBS="$libs" bash "$HERE/scan.sh" "$WORK/scan" "$asset" "$@"; then
+      cp "$WORK/scan/data/eval" "$OUT/scan-eval"
+      git -C "$WORK/scan" log -1 --format="scan $platform %H %ci" >> "$OUT/sources.txt"
+    else
+      rm -f "$asset"
+    fi
+    echo "::endgroup::"
+  fi
+  if [ -s "$asset" ]; then
+    SUMMARY+=("| scan | $platform | $(du -h "$asset" | cut -f1) |")
+  else
+    echo "::warning::scan for $platform failed to build"
+    SUMMARY+=("| scan | $platform | failed |")
+  fi
+}
+scan_go linux-x64 "" g++ -mpopcnt -flto -pthread -static -s
+scan_go windows-x64 -lws2_32 x86_64-w64-mingw32-g++-posix -mpopcnt -pthread -static -s
+if [ -d "$NDK_BIN" ]; then
+  scan_go android-arm64 "" "$NDK_BIN/aarch64-linux-android29-clang++" -static-libstdc++ -s
+  scan_go android-x64 "" "$NDK_BIN/x86_64-linux-android29-clang++" -msse4.1 -mpopcnt -static-libstdc++ -s
+fi
 
 # Leela Chess Zero (Linux, CPU with BLAS, its own build.sh; for every x86-64
 # CPU, not only the build machine's: -Dnative_arch=false) and the Maia networks (human-like

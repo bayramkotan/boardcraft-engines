@@ -79,6 +79,18 @@ def play(engine, game, spec, data):
             if line.startswith("?"):
                 raise RuntimeError(f"{c}: {line}")
         return line[1:].strip()
+    if proto == "hub":
+        engine.send("hub")
+        engine.wait(lambda x: x.strip() == "wait")
+        engine.send("init")
+        engine.wait(lambda x: x.strip() == "ready")
+        engine.send("pos pos=W" + "b" * 20 + "e" * 10 + "w" * 20)
+        engine.send("level move-time=0.5")
+        engine.send("go think")
+        done = engine.wait(lambda x: x.startswith("done"))
+        if "move=" not in done:
+            raise RuntimeError(done)
+        return done.split("move=")[1].split()[0]
     usi = proto == "usi"
     engine.send("usi" if usi else "uci")
     offered = []
