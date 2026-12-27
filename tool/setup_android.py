@@ -6,7 +6,7 @@ too; running it again changes nothing):
   * MainActivity.kt and EngineHostService.kt from tool/android/
   * the manifest: internet, foreground service and notification
     permissions, and the exported engine server service
-  * build.gradle(.kts): targetSdk 28 and minSdk 26. Android lets apps that
+  * build.gradle(.kts): libraries unpacked (bc-db is one of them), targetSdk 28 and minSdk 26. Android lets apps that
     target API 28 run programs they downloaded into their own folder
     (Termux works the same way), which is why this app is published on
     GitHub and F-Droid, not on Google Play.
@@ -38,6 +38,8 @@ def manifest() -> None:
         "android.permission.INTERNET",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.POST_NOTIFICATIONS",
+        # Games are exported to the Download folder.
+        "android.permission.WRITE_EXTERNAL_STORAGE",
     ]
     for p in perms:
         if p not in text:
@@ -86,6 +88,14 @@ def gradle() -> None:
                     "android {\n    lint {\n        checkReleaseBuilds false\n"
                     "        abortOnError false\n    }\n}\n"
                 )
+        # bc-db lies in the APK as libbcdb.so; it must be unpacked to run.
+        mark = "BoardCraft Engines: programs"
+        if mark not in text:
+            text += (
+                f"\n// {mark} among the libraries are unpacked (libbcdb.so).\n"
+                "android {\n    packaging {\n        jniLibs {\n"
+                f"            useLegacyPackaging{eq}true\n        }}\n    }}\n}}\n"
+            )
         path.write_text(text, encoding="utf-8")
         return
     sys.exit("android/app/build.gradle(.kts) not found: run flutter create first")

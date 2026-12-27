@@ -1,13 +1,32 @@
 package tech.kotan.boardcraft_engines
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-/** Starts and stops the engine server for the Flutter side. */
+/** The engine server, bc-db's place and the Download folder for the Flutter side. */
 class MainActivity : FlutterActivity() {
+    /** Who waits for the answer about the Download folder. */
+    private var asked: MethodChannel.Result? = null
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == STORAGE) {
+            asked?.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+            asked = null
+        }
+    }
+
+    companion object {
+        private const val STORAGE = 47
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "boardcraft_engines/host")
@@ -31,6 +50,19 @@ class MainActivity : FlutterActivity() {
                             stopService(intent)
                         }
                         result.success(null)
+                    }
+                    // Where bc-db (libbcdb.so) was unpacked.
+                    "libraryDir" -> result.success(applicationInfo.nativeLibraryDir)
+                    // May the app write to the Download folder? Asks if needed.
+                    "storage" -> {
+                        val p = Manifest.permission.WRITE_EXTERNAL_STORAGE
+                        if (checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED) {
+                            result.success(true)
+                        } else {
+                            asked?.success(false)
+                            asked = result
+                            requestPermissions(arrayOf(p), STORAGE)
+                        }
                     }
                     else -> result.notImplemented()
                 }

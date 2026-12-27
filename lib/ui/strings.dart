@@ -587,6 +587,208 @@ class S {
     'Downloads, tests and keeps the engines of chess, shogi, xiangqi, go, shatranj and mangala, and runs them for BoardCraft and any other program. Free software under the GPL.',
     'Satranç, shogi, xiangqi, go, Arap satrancı (şatranç) ve mangala motorlarını indirir, dener ve güncel tutar; onları BoardCraft ve başka her program için çalıştırır. GPL lisanslı özgür yazılım.',
   );
+
+  // Databases (bc-db)
+  String get navDatabases => _t('Databases', 'Veritabanları');
+  String dbTotal(String n) =>
+      _t('$n games in your databases', 'Veritabanlarınızda $n oyun');
+  String dbGames(String n) => _t('$n games', '$n oyun');
+  String get dbImport => _t('Import games', 'Oyun içe aktar');
+  String get dbNew => _t('New', 'Yeni');
+  String get dbNewTitle => _t('New database', 'Yeni veritabanı');
+  String get dbNewHint => _t(
+    'It starts empty: import files into it, or play a line on the opening tree and keep it as a game.',
+    'Boş başlar: içine dosya aktarın ya da açılış ağacında bir devam yolu oynayıp oyun olarak saklayın.',
+  );
+  String get dbCreate => _t('Create', 'Oluştur');
+  String get dbGame => _t('Game', 'Oyun');
+  String get dbGameAuto => _t('As the file says', 'Dosyadan anla');
+  String get dbSkipDoubles =>
+      _t('Leave out games that are there already', 'Zaten olan oyunları alma');
+  String get dbMissing => _t(
+    'The database program (bc-db) is not in this build of the app.',
+    'Uygulamanın bu derlemesinde veritabanı programı (bc-db) yok.',
+  );
+  String get dbRetry => _t('Try again', 'Yeniden dene');
+  String get dbEmptyTitle =>
+      _t('Your games, on every board', 'Oyunlarınız, her tahtada');
+  String get dbEmptyBody => _t(
+    'Import PGN, PDN, SGF, KIF or CSA files, or add one of the ready databases below.',
+    'PGN, PDN, SGF, KIF ya da CSA dosyalarını içe aktarın veya aşağıdaki hazır veritabanlarından birini ekleyin.',
+  );
+  String get dbExamples => _t('Ready databases', 'Hazır veritabanları');
+  String get dbExamplesSub => _t(
+    'Games of our engines against themselves; they come with the app. Tap a board to add one.',
+    'Motorlarımızın kendi aralarındaki oyunları; uygulamayla birlikte gelir. Eklemek için bir tahtaya dokunun.',
+  );
+  String dbExampleTitle(String game) =>
+      _t('$game: engine games', '$game: motor oyunları');
+  String get dbAddAll => _t('Add all', 'Hepsini ekle');
+  String get dbSources =>
+      _t('Where to find more games', 'Daha çok oyun nerede bulunur');
+  String dbReading(String name) =>
+      _t('Reading into $name', '$name içine okunuyor');
+  String dbReadSoFar(String n, String rate) =>
+      _t('$n games read, $rate a second', '$n oyun okundu, saniyede $rate');
+  String dbAdded(String n) => _t('$n games added.', '$n oyun eklendi.');
+  String dbDoublesLeft(String n) =>
+      _t('$n were there already.', '$n tanesi zaten vardı.');
+  String dbOtherGame(String n) =>
+      _t('$n are of another game.', '$n tanesi başka bir oyuna ait.');
+  String dbRefused(String n) =>
+      _t('$n could not be read:', '$n tanesi okunamadı:');
+  String get dbOk => _t('OK', 'Tamam');
+  String get dbSave => _t('Save', 'Kaydet');
+  String get dbDelete => _t('Delete', 'Sil');
+  String get dbTabGames => _t('Game list', 'Oyunlar');
+  String get dbTabTree => _t('Opening tree', 'Açılış ağacı');
+  String get dbTabStats => _t('Statistics', 'İstatistik');
+  String get dbTabPlayers => _t('Players', 'Oyuncular');
+  String get dbImportMore => _t('Import more games', 'Oyun ekle');
+  String get dbExport => _t('Export the games', 'Oyunları dışa aktar');
+  String get dbExportFiltered =>
+      _t('Export the games found', 'Bulunan oyunları dışa aktar');
+  String dbSaved(String n, String path) =>
+      _t('$n games saved to $path', '$n oyun kaydedildi: $path');
+  String get dbBackup => _t('Back up', 'Yedekle');
+  String dbBackedUp(String path) =>
+      _t('Backup saved to $path', 'Yedek kaydedildi: $path');
+  String get dbRename => _t('Rename', 'Adını değiştir');
+  String get dbFindDoubles => _t('Find duplicates', 'Tekrarları bul');
+  String get dbNoDoubles => _t('No duplicates.', 'Tekrar eden oyun yok.');
+  String dbDoublesFound(String n) =>
+      _t('$n duplicates found', '$n tekrar bulundu');
+  String get dbDoublesBody => _t(
+    'The fullest record of each game stays; the others go to the trash.',
+    'Her oyunun en dolu kaydı kalır; ötekiler çöp kutusuna gider.',
+  );
+  String get dbCheck => _t('Check the database', 'Veritabanını denetle');
+  String get dbHealthy => _t('Everything is in order.', 'Her şey yolunda.');
+  String get dbMended =>
+      _t('Problems were found and mended.', 'Sorunlar bulundu ve onarıldı.');
+  String get dbTrash => _t('Trash', 'Çöp kutusu');
+  String get dbTrashEmpty => _t('The trash is empty.', 'Çöp kutusu boş.');
+  String get dbRestore => _t('Bring back', 'Geri al');
+  String get dbRestoreAll => _t('Bring all back', 'Hepsini geri al');
+  String get dbEmptyTrash => _t('Empty the trash', 'Çöpü boşalt');
+  String get dbEmptyTrashBody => _t(
+    'These games are gone for good after that.',
+    'Bundan sonra bu oyunlar geri getirilemez.',
+  );
+  String get dbDeleteDatabase => _t('Delete the database', 'Veritabanını sil');
+  String dbRemoveTitle(String title) =>
+      _t('Delete $title?', '$title silinsin mi?');
+  String dbRemoveBody(String n) => _t(
+    'Its $n games are deleted for good. Make a backup first if you may need them.',
+    'İçindeki $n oyun kalıcı olarak silinir. Gerekebilirse önce yedekleyin.',
+  );
+  String get dbSearchHint =>
+      _t('Player, event, opening, year', 'Oyuncu, etkinlik, açılış, yıl');
+  String get dbSearchPlayer => _t('Search players', 'Oyuncu ara');
+  String get dbFilters => _t('Filters', 'Süzgeçler');
+  String get dbSort => _t('Sort', 'Sırala');
+  String get dbSortDate => _t('Date', 'Tarih');
+  String get dbSortElo => _t('Rating', 'Elo');
+  String get dbSortPlayer => _t('Player', 'Oyuncu');
+  String get dbSortEvent => _t('Event', 'Etkinlik');
+  String get dbSortOpening => _t('Opening', 'Açılış');
+  String get dbSortLength => _t('Length', 'Uzunluk');
+  String get dbSortAdded => _t('Added', 'Eklenme');
+  String dbWithPosition(String line) =>
+      _t('With the position after $line', 'Şu konumun geçtiği oyunlar: $line');
+  String get dbNoGames => _t('No game fits.', 'Uyan oyun yok.');
+  String get dbNoPlayers =>
+      _t('No player of that name.', 'Bu adda oyuncu yok.');
+  String dbMoves(int n) => _t('$n moves', '$n hamle');
+  String get dbNoted => _t('with notes', 'notlu');
+  String get dbPlayer => _t('Player', 'Oyuncu');
+  String get dbAgainst => _t('Against', 'Rakip');
+  String dbSideWins(String side) => _t('$side wins', '$side kazandı');
+  String get dbDraw => _t('Draw', 'Berabere');
+  String get dbFrom => _t('From year', 'Yıldan');
+  String get dbTo => _t('To year', 'Yıla kadar');
+  String get dbMinElo => _t('Rating from', 'En az Elo');
+  String get dbBothPlayers => _t('Both players', 'İki oyuncu da');
+  String get dbEvent => _t('Event', 'Etkinlik');
+  String get dbOpening => _t('Opening', 'Açılış');
+  String get dbDate => _t('Date', 'Tarih');
+  String get dbRulesLabel => _t('Rules', 'Kurallar');
+  String get dbOnlyNoted => _t('Only games with notes', 'Yalnız notlu oyunlar');
+  String get dbShowGames => _t('Show the games', 'Oyunları göster');
+  String dbToMove(String side) => _t('$side to move', 'Sıra: $side');
+  String get dbFirstPosition => _t('First position', 'İlk konum');
+  String get dbLastPosition => _t('Last position', 'Son konum');
+  String get dbBack => _t('One move back', 'Bir hamle geri');
+  String get dbForward => _t('One move on', 'Bir hamle ileri');
+  String get dbNoneFromHere => _t(
+    'No game went on from here. Play a move on the board to go further, or go back.',
+    'Buradan devam eden oyun yok. İlerlemek için tahtada bir hamle yapın ya da geri dönün.',
+  );
+  String dbMoreMoves(int n) => _t('and $n more moves', 've $n hamle daha');
+  String dbGamesHere(String n) =>
+      _t('Show these $n games', 'Bu $n oyunu göster');
+  String get dbKeepLine => _t('Keep as a game', 'Oyun olarak sakla');
+  String dbGameAdded(String id) =>
+      _t('Kept as game $id', '$id numaralı oyun olarak saklandı');
+  String get dbWhichMove => _t('Which move?', 'Hangi hamle?');
+  String get dbIndexNote => _t(
+    'In a database this large the tree covers the first 30 half-moves of each game.',
+    'Bu büyüklükte bir veritabanında ağaç, her oyunun ilk 30 yarım hamlesini kapsar.',
+  );
+  String dbMenToPlace(int n) => _t('Men to place: $n', 'Konacak taş: $n');
+  String dbLengths(int avg, int min, int max) => _t(
+    'Average length $avg moves, the shortest $min, the longest $max.',
+    'Ortalama uzunluk $avg hamle; en kısası $min, en uzunu $max.',
+  );
+  String get dbOpenings => _t('Openings', 'Açılışlar');
+  String get dbYears => _t('Years', 'Yıllar');
+  String get dbRatings => _t('Ratings', 'Elo aralıkları');
+  String get dbEvents => _t('Events', 'Etkinlikler');
+  String dbPlayerLine(String n, String won, String drew, String lost) => _t(
+    '$n games: won $won, drew $drew, lost $lost',
+    '$n oyun: $won galibiyet, $drew beraberlik, $lost yenilgi',
+  );
+  String get dbRenamePlayer => _t('Correct the name', 'Adı düzelt');
+  String get dbCopyRecord => _t('Copy the record', 'Oyun kaydını kopyala');
+  String get dbEdit => _t('Edit', 'Düzenle');
+  String get dbInTrash => _t('Moved to the trash.', 'Çöp kutusuna taşındı.');
+  String get dbNotes => _t('Notes', 'Notlar');
+  String dbSide(String side) => switch (side) {
+    'White' => _t('White', 'Beyaz'),
+    'Black' => _t('Black', 'Siyah'),
+    'Red' => _t('Red', 'Kırmızı'),
+    'Attackers' => _t('Attackers', 'Saldıranlar'),
+    'Defenders' => _t('Defenders', 'Savunanlar'),
+    'Geese' => _t('Geese', 'Kazlar'),
+    'Fox' => _t('Fox', 'Tilki'),
+    'First' => _t('First player', 'Birinci oyuncu'),
+    'Second' => _t('Second player', 'İkinci oyuncu'),
+    _ => side,
+  };
+  String dbRules(String id) => switch (id) {
+    'chess960' => 'Chess960',
+    'capablanca' => 'Capablanca',
+    'crazyhouse' => 'Crazyhouse',
+    '3check' => 'Three-check',
+    'kingofthehill' => 'King of the Hill',
+    'atomic' => 'Atomic',
+    'antichess' => 'Antichess',
+    'horde' => 'Horde',
+    'racingkings' => 'Racing Kings',
+    'go9' => '9 × 9',
+    'go13' => '13 × 13',
+    'go19' => '19 × 19',
+    'makruk' => 'Makruk',
+    'chaturanga' => 'Chaturanga',
+    'kalah' => 'Kalah',
+    'oware' => 'Oware',
+    'tablut' => 'Tablut',
+    'brandubh' => 'Brandubh',
+    'gomokustd' => 'Gomoku (5 = 5)',
+    'foxgeese' => '13',
+    'foxgeese17' => '17',
+    _ => game(id),
+  };
 }
 
 String formatBytes(int b) {

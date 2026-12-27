@@ -814,4 +814,360 @@ class SEs extends S {
   @override
   String get aboutBody =>
       'Descarga, prueba y mantiene al día los motores de ajedrez, shogi, xiangqi, go, shatranj y mangala, y los ejecuta para BoardCraft y cualquier otro programa. Software libre bajo la GPL.';
+
+  @override
+  String get navDatabases => 'Bases de datos';
+
+  @override
+  String dbTotal(String n) => '$n partidas en sus bases de datos';
+
+  @override
+  String dbGames(String n) => '$n partidas';
+
+  @override
+  String get dbImport => 'Importar partidas';
+
+  @override
+  String get dbNew => 'Nueva';
+
+  @override
+  String get dbNewTitle => 'Nueva base de datos';
+
+  @override
+  String get dbNewHint =>
+      'Empieza vacía: importe archivos o juegue una línea en el árbol de aperturas y guárdela como partida.';
+
+  @override
+  String get dbCreate => 'Crear';
+
+  @override
+  String get dbGame => 'Juego';
+
+  @override
+  String get dbGameAuto => 'Según el archivo';
+
+  @override
+  String get dbSkipDoubles => 'Omitir las partidas que ya están';
+
+  @override
+  String get dbMissing =>
+      'El programa de bases de datos (bc-db) no está en esta versión de la aplicación.';
+
+  @override
+  String get dbRetry => 'Reintentar';
+
+  @override
+  String get dbEmptyTitle => 'Sus partidas, en todos los tableros';
+
+  @override
+  String get dbEmptyBody =>
+      'Importe archivos PGN, PDN, SGF, KIF o CSA, o añada una de las bases listas de abajo.';
+
+  @override
+  String get dbExamples => 'Bases listas';
+
+  @override
+  String get dbExamplesSub =>
+      'Partidas de nuestros motores contra sí mismos; vienen con la aplicación. Toque un tablero para añadir una.';
+
+  @override
+  String dbExampleTitle(String game) => '$game: partidas de motores';
+
+  @override
+  String get dbAddAll => 'Añadir todas';
+
+  @override
+  String get dbSources => 'Dónde encontrar más partidas';
+
+  @override
+  String dbReading(String name) => 'Leyendo en $name';
+
+  @override
+  String dbReadSoFar(String n, String rate) =>
+      '$n partidas leídas, $rate por segundo';
+
+  @override
+  String dbAdded(String n) => '$n partidas añadidas.';
+
+  @override
+  String dbDoublesLeft(String n) => '$n ya estaban.';
+
+  @override
+  String dbOtherGame(String n) => '$n son de otro juego.';
+
+  @override
+  String dbRefused(String n) => '$n no se pudieron leer:';
+
+  @override
+  String get dbOk => 'Aceptar';
+
+  @override
+  String get dbSave => 'Guardar';
+
+  @override
+  String get dbDelete => 'Eliminar';
+
+  @override
+  String get dbTabGames => 'Partidas';
+
+  @override
+  String get dbTabTree => 'Árbol de aperturas';
+
+  @override
+  String get dbTabStats => 'Estadísticas';
+
+  @override
+  String get dbTabPlayers => 'Jugadores';
+
+  @override
+  String get dbImportMore => 'Importar más partidas';
+
+  @override
+  String get dbExport => 'Exportar las partidas';
+
+  @override
+  String get dbExportFiltered => 'Exportar las partidas encontradas';
+
+  @override
+  String dbSaved(String n, String path) => '$n partidas guardadas en $path';
+
+  @override
+  String get dbBackup => 'Copia de seguridad';
+
+  @override
+  String dbBackedUp(String path) => 'Copia guardada en $path';
+
+  @override
+  String get dbRename => 'Cambiar nombre';
+
+  @override
+  String get dbFindDoubles => 'Buscar duplicados';
+
+  @override
+  String get dbNoDoubles => 'No hay duplicados.';
+
+  @override
+  String dbDoublesFound(String n) => '$n duplicados encontrados';
+
+  @override
+  String get dbDoublesBody =>
+      'Queda el registro más completo de cada partida; los demás van a la papelera.';
+
+  @override
+  String get dbCheck => 'Comprobar la base';
+
+  @override
+  String get dbHealthy => 'Todo está en orden.';
+
+  @override
+  String get dbMended => 'Se encontraron problemas y se repararon.';
+
+  @override
+  String get dbTrash => 'Papelera';
+
+  @override
+  String get dbTrashEmpty => 'La papelera está vacía.';
+
+  @override
+  String get dbRestore => 'Restaurar';
+
+  @override
+  String get dbRestoreAll => 'Restaurar todas';
+
+  @override
+  String get dbEmptyTrash => 'Vaciar la papelera';
+
+  @override
+  String get dbEmptyTrashBody =>
+      'Después, esas partidas no se podrán recuperar.';
+
+  @override
+  String get dbDeleteDatabase => 'Eliminar la base de datos';
+
+  @override
+  String dbRemoveTitle(String title) => '¿Eliminar $title?';
+
+  @override
+  String dbRemoveBody(String n) =>
+      'Sus $n partidas se eliminan para siempre. Haga antes una copia si puede necesitarlas.';
+
+  @override
+  String get dbSearchHint => 'Jugador, torneo, apertura, año';
+
+  @override
+  String get dbSearchPlayer => 'Buscar jugadores';
+
+  @override
+  String get dbFilters => 'Filtros';
+
+  @override
+  String get dbSort => 'Ordenar';
+
+  @override
+  String get dbSortDate => 'Fecha';
+
+  @override
+  String get dbSortElo => 'Elo';
+
+  @override
+  String get dbSortPlayer => 'Jugador';
+
+  @override
+  String get dbSortEvent => 'Torneo';
+
+  @override
+  String get dbSortOpening => 'Apertura';
+
+  @override
+  String get dbSortLength => 'Duración';
+
+  @override
+  String get dbSortAdded => 'Añadida';
+
+  @override
+  String dbWithPosition(String line) => 'Con la posición tras $line';
+
+  @override
+  String get dbNoGames => 'Ninguna partida coincide.';
+
+  @override
+  String get dbNoPlayers => 'No hay jugadores con ese nombre.';
+
+  @override
+  String dbMoves(int n) => '$n jugadas';
+
+  @override
+  String get dbNoted => 'con notas';
+
+  @override
+  String get dbPlayer => 'Jugador';
+
+  @override
+  String get dbAgainst => 'Contra';
+
+  @override
+  String dbSideWins(String side) => 'Gana $side';
+
+  @override
+  String get dbDraw => 'Tablas';
+
+  @override
+  String get dbFrom => 'Desde el año';
+
+  @override
+  String get dbTo => 'Hasta el año';
+
+  @override
+  String get dbMinElo => 'Elo mínimo';
+
+  @override
+  String get dbBothPlayers => 'Ambos jugadores';
+
+  @override
+  String get dbEvent => 'Torneo';
+
+  @override
+  String get dbOpening => 'Apertura';
+
+  @override
+  String get dbDate => 'Fecha';
+
+  @override
+  String get dbRulesLabel => 'Reglas';
+
+  @override
+  String get dbOnlyNoted => 'Solo partidas con notas';
+
+  @override
+  String get dbShowGames => 'Mostrar las partidas';
+
+  @override
+  String dbToMove(String side) => 'Juega $side';
+
+  @override
+  String get dbFirstPosition => 'Posición inicial';
+
+  @override
+  String get dbLastPosition => 'Posición final';
+
+  @override
+  String get dbBack => 'Una jugada atrás';
+
+  @override
+  String get dbForward => 'Una jugada adelante';
+
+  @override
+  String get dbNoneFromHere =>
+      'Ninguna partida siguió desde aquí. Juegue en el tablero para avanzar o vuelva atrás.';
+
+  @override
+  String dbMoreMoves(int n) => 'y $n jugadas más';
+
+  @override
+  String dbGamesHere(String n) => 'Mostrar estas $n partidas';
+
+  @override
+  String get dbKeepLine => 'Guardar como partida';
+
+  @override
+  String dbGameAdded(String id) => 'Guardada como partida $id';
+
+  @override
+  String get dbWhichMove => '¿Qué jugada?';
+
+  @override
+  String get dbIndexNote =>
+      'En una base tan grande, el árbol abarca las primeras 30 medias jugadas de cada partida.';
+
+  @override
+  String dbMenToPlace(int n) => 'Fichas por colocar: $n';
+
+  @override
+  String dbLengths(int avg, int min, int max) =>
+      'Duración media: $avg jugadas; la más corta $min, la más larga $max.';
+
+  @override
+  String get dbOpenings => 'Aperturas';
+
+  @override
+  String get dbYears => 'Años';
+
+  @override
+  String get dbRatings => 'Elo';
+
+  @override
+  String get dbEvents => 'Torneos';
+
+  @override
+  String dbPlayerLine(String n, String won, String drew, String lost) =>
+      '$n partidas: $won ganadas, $drew tablas, $lost perdidas';
+
+  @override
+  String get dbRenamePlayer => 'Corregir el nombre';
+
+  @override
+  String get dbCopyRecord => 'Copiar la partida';
+
+  @override
+  String get dbEdit => 'Editar';
+
+  @override
+  String get dbInTrash => 'Movida a la papelera.';
+
+  @override
+  String get dbNotes => 'Notas';
+
+  @override
+  String dbSide(String side) => switch (side) {
+    'White' => 'Blancas',
+    'Black' => 'Negras',
+    'Red' => 'Rojas',
+    'Attackers' => 'Atacantes',
+    'Defenders' => 'Defensores',
+    'Geese' => 'Gansos',
+    'Fox' => 'Zorro',
+    'First' => 'Primer jugador',
+    'Second' => 'Segundo jugador',
+    _ => side,
+  };
 }

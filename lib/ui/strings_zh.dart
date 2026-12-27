@@ -775,4 +775,349 @@ class SZh extends S {
   @override
   String get aboutBody =>
       '下载、测试并更新国际象棋、将棋、象棋、围棋、沙特兰兹和曼卡拉的引擎,并为 BoardCraft 及任何其他程序运行它们。GPL 自由软件。';
+
+  @override
+  String get navDatabases => '数据库';
+
+  @override
+  String dbTotal(String n) => '数据库中共有 $n 局棋';
+
+  @override
+  String dbGames(String n) => '$n 局';
+
+  @override
+  String get dbImport => '导入棋谱';
+
+  @override
+  String get dbNew => '新建';
+
+  @override
+  String get dbNewTitle => '新建数据库';
+
+  @override
+  String get dbNewHint => '新数据库是空的：可以导入文件，或在开局树上走出一条变化并存为一局棋。';
+
+  @override
+  String get dbCreate => '创建';
+
+  @override
+  String get dbGame => '棋种';
+
+  @override
+  String get dbGameAuto => '根据文件判断';
+
+  @override
+  String get dbSkipDoubles => '跳过已有的棋局';
+
+  @override
+  String get dbMissing => '此版本的应用中没有数据库程序（bc-db）。';
+
+  @override
+  String get dbRetry => '重试';
+
+  @override
+  String get dbEmptyTitle => '每一种棋盘上的棋局';
+
+  @override
+  String get dbEmptyBody => '导入 PGN、PDN、SGF、KIF 或 CSA 文件，或添加下面的现成数据库。';
+
+  @override
+  String get dbExamples => '现成数据库';
+
+  @override
+  String get dbExamplesSub => '随应用附带的我们引擎的自对弈棋局。点按棋盘即可添加。';
+
+  @override
+  String dbExampleTitle(String game) => '$game：引擎对局';
+
+  @override
+  String get dbAddAll => '全部添加';
+
+  @override
+  String get dbSources => '在哪里找更多棋局';
+
+  @override
+  String dbReading(String name) => '正在读入 $name';
+
+  @override
+  String dbReadSoFar(String n, String rate) => '已读 $n 局，每秒 $rate 局';
+
+  @override
+  String dbAdded(String n) => '已添加 $n 局。';
+
+  @override
+  String dbDoublesLeft(String n) => '$n 局已存在。';
+
+  @override
+  String dbOtherGame(String n) => '$n 局属于其他棋种。';
+
+  @override
+  String dbRefused(String n) => '$n 局无法读取：';
+
+  @override
+  String get dbOk => '好';
+
+  @override
+  String get dbSave => '保存';
+
+  @override
+  String get dbDelete => '删除';
+
+  @override
+  String get dbTabGames => '棋局';
+
+  @override
+  String get dbTabTree => '开局树';
+
+  @override
+  String get dbTabStats => '统计';
+
+  @override
+  String get dbTabPlayers => '棋手';
+
+  @override
+  String get dbImportMore => '导入更多棋局';
+
+  @override
+  String get dbExport => '导出棋局';
+
+  @override
+  String get dbExportFiltered => '导出找到的棋局';
+
+  @override
+  String dbSaved(String n, String path) => '已保存 $n 局：$path';
+
+  @override
+  String get dbBackup => '备份';
+
+  @override
+  String dbBackedUp(String path) => '备份已保存：$path';
+
+  @override
+  String get dbRename => '重命名';
+
+  @override
+  String get dbFindDoubles => '查找重复';
+
+  @override
+  String get dbNoDoubles => '没有重复。';
+
+  @override
+  String dbDoublesFound(String n) => '找到 $n 局重复';
+
+  @override
+  String get dbDoublesBody => '保留每局最完整的记录，其余移入回收站。';
+
+  @override
+  String get dbCheck => '检查数据库';
+
+  @override
+  String get dbHealthy => '一切正常。';
+
+  @override
+  String get dbMended => '发现问题并已修复。';
+
+  @override
+  String get dbTrash => '回收站';
+
+  @override
+  String get dbTrashEmpty => '回收站是空的。';
+
+  @override
+  String get dbRestore => '恢复';
+
+  @override
+  String get dbRestoreAll => '全部恢复';
+
+  @override
+  String get dbEmptyTrash => '清空回收站';
+
+  @override
+  String get dbEmptyTrashBody => '之后这些棋局将无法恢复。';
+
+  @override
+  String get dbDeleteDatabase => '删除数据库';
+
+  @override
+  String dbRemoveTitle(String title) => '删除 $title？';
+
+  @override
+  String dbRemoveBody(String n) => '其中的 $n 局将被永久删除。如可能需要，请先备份。';
+
+  @override
+  String get dbSearchHint => '棋手、赛事、开局、年份';
+
+  @override
+  String get dbSearchPlayer => '搜索棋手';
+
+  @override
+  String get dbFilters => '筛选';
+
+  @override
+  String get dbSort => '排序';
+
+  @override
+  String get dbSortDate => '日期';
+
+  @override
+  String get dbSortElo => '等级分';
+
+  @override
+  String get dbSortPlayer => '棋手';
+
+  @override
+  String get dbSortEvent => '赛事';
+
+  @override
+  String get dbSortOpening => '开局';
+
+  @override
+  String get dbSortLength => '步数';
+
+  @override
+  String get dbSortAdded => '添加顺序';
+
+  @override
+  String dbWithPosition(String line) => '出现 $line 之后局面的棋局';
+
+  @override
+  String get dbNoGames => '没有符合的棋局。';
+
+  @override
+  String get dbNoPlayers => '没有该名字的棋手。';
+
+  @override
+  String dbMoves(int n) => '$n 回合';
+
+  @override
+  String get dbNoted => '有注解';
+
+  @override
+  String get dbPlayer => '棋手';
+
+  @override
+  String get dbAgainst => '对手';
+
+  @override
+  String dbSideWins(String side) => '$side胜';
+
+  @override
+  String get dbDraw => '和棋';
+
+  @override
+  String get dbFrom => '起始年份';
+
+  @override
+  String get dbTo => '截止年份';
+
+  @override
+  String get dbMinElo => '最低等级分';
+
+  @override
+  String get dbBothPlayers => '双方均需';
+
+  @override
+  String get dbEvent => '赛事';
+
+  @override
+  String get dbOpening => '开局';
+
+  @override
+  String get dbDate => '日期';
+
+  @override
+  String get dbRulesLabel => '规则';
+
+  @override
+  String get dbOnlyNoted => '仅有注解的棋局';
+
+  @override
+  String get dbShowGames => '显示棋局';
+
+  @override
+  String dbToMove(String side) => '轮到$side';
+
+  @override
+  String get dbFirstPosition => '初始局面';
+
+  @override
+  String get dbLastPosition => '最终局面';
+
+  @override
+  String get dbBack => '后退一步';
+
+  @override
+  String get dbForward => '前进一步';
+
+  @override
+  String get dbNoneFromHere => '没有棋局从这里继续。可在棋盘上走一步继续，或后退。';
+
+  @override
+  String dbMoreMoves(int n) => '还有 $n 种走法';
+
+  @override
+  String dbGamesHere(String n) => '显示这 $n 局';
+
+  @override
+  String get dbKeepLine => '存为一局';
+
+  @override
+  String dbGameAdded(String id) => '已存为第 $id 局';
+
+  @override
+  String get dbWhichMove => '哪一步？';
+
+  @override
+  String get dbIndexNote => '对于这么大的数据库，开局树只包含每局的前 30 步。';
+
+  @override
+  String dbMenToPlace(int n) => '待放棋子：$n';
+
+  @override
+  String dbLengths(int avg, int min, int max) => '平均 $avg 回合，最短 $min，最长 $max。';
+
+  @override
+  String get dbOpenings => '开局';
+
+  @override
+  String get dbYears => '年份';
+
+  @override
+  String get dbRatings => '等级分';
+
+  @override
+  String get dbEvents => '赛事';
+
+  @override
+  String dbPlayerLine(String n, String won, String drew, String lost) =>
+      '$n 局：胜 $won，和 $drew，负 $lost';
+
+  @override
+  String get dbRenamePlayer => '更正姓名';
+
+  @override
+  String get dbCopyRecord => '复制棋谱';
+
+  @override
+  String get dbEdit => '编辑';
+
+  @override
+  String get dbInTrash => '已移入回收站。';
+
+  @override
+  String get dbNotes => '注解';
+
+  @override
+  String dbSide(String side) => switch (side) {
+    'White' => '白方',
+    'Black' => '黑方',
+    'Red' => '红方',
+    'Attackers' => '攻方',
+    'Defenders' => '守方',
+    'Geese' => '鹅',
+    'Fox' => '狐狸',
+    'First' => '先手',
+    'Second' => '后手',
+    _ => side,
+  };
 }

@@ -64,6 +64,8 @@ class _Scene {
     required this.material,
     required this.men,
     this.steps = const [],
+    this.look,
+    this.marks = const [],
   });
 
   final _Rule rule;
@@ -71,6 +73,14 @@ class _Scene {
   final BoardMaterial material;
   final List<_Man> men;
   final List<_Step> steps;
+
+  /// The game whose board this is, for positions made by [PositionBoard].
+  final String? look;
+
+  /// Places of the last move, marked under the men.
+  final List<(double, double)> marks;
+
+  bool looksLike(String game) => look == game || identical(this, _scenes[game]);
 
   /// Width / height of the drawn board.
   double get aspect => switch (rule) {
@@ -1083,7 +1093,7 @@ class _BoardPainter extends CustomPainter {
             }
           }
           // King of the hill: the hill.
-          if (identical(scene, _scenes['chessvariants'])) {
+          if (scene.looksLike('chessvariants')) {
             canvas.drawRect(
               Rect.fromPoints(g.at(2.5, 2.5), g.at(4.5, 4.5)),
               Paint()
@@ -1092,7 +1102,7 @@ class _BoardPainter extends CustomPainter {
                 ..color = m.ink,
             );
           }
-        } else if (identical(scene, _scenes['konane'])) {
+        } else if (scene.looksLike('konane')) {
           // Hollows in the rock.
           for (var r = 0; r < scene.rows; r++) {
             for (var c = 0; c < scene.cols; c++) {
@@ -1110,7 +1120,7 @@ class _BoardPainter extends CustomPainter {
           for (var i = 1; i < scene.rows; i++) {
             seg(-0.5, i - 0.5, scene.cols - 0.5, i - 0.5);
           }
-          if (identical(scene, _scenes['shogi'])) {
+          if (scene.looksLike('shogi')) {
             for (final (x, y) in const [
               (2.5, 2.5),
               (5.5, 2.5),
@@ -1120,14 +1130,15 @@ class _BoardPainter extends CustomPainter {
               canvas.drawCircle(g.at(x, y), u * 0.08, Paint()..color = m.ink);
             }
           }
-          if (identical(scene, _scenes['hnefatafl'])) {
+          if (scene.looksLike('hnefatafl')) {
             final mark = Paint()..color = m.ink.withAlpha(70);
-            for (final (x, y) in const [
+            final e = scene.cols - 1.0;
+            for (final (x, y) in [
               (0.0, 0.0),
-              (8.0, 0.0),
-              (0.0, 8.0),
-              (8.0, 8.0),
-              (4.0, 4.0),
+              (e, 0.0),
+              (0.0, e),
+              (e, e),
+              (e / 2, e / 2),
             ]) {
               final c = g.at(x, y);
               canvas.drawRect(
@@ -1157,10 +1168,7 @@ class _BoardPainter extends CustomPainter {
         for (var c = 0; c < cols; c++) {
           final x = c.toDouble();
           final river =
-              far &&
-              c > 0 &&
-              c < cols - 1 &&
-              identical(scene, _scenes['xiangqi']);
+              far && c > 0 && c < cols - 1 && scene.looksLike('xiangqi');
           if (river) {
             seg(x, 0, x, 4);
             seg(x, 5, x, 9);
@@ -1175,13 +1183,20 @@ class _BoardPainter extends CustomPainter {
           }
         }
         if (scene.rule == _Rule.star) {
-          if (identical(scene, _scenes['go'])) {
-            for (final (x, y) in const [
-              (2.0, 2.0),
-              (6.0, 2.0),
-              (2.0, 6.0),
-              (6.0, 6.0),
-              (4.0, 4.0),
+          if (scene.looksLike('go')) {
+            final n = cols - 1.0, k = cols == 9 ? 2.0 : 3.0;
+            for (final (x, y) in [
+              (k, k),
+              (n - k, k),
+              (k, n - k),
+              (n - k, n - k),
+              (n / 2, n / 2),
+              if (cols == 19) ...[
+                (k, n / 2),
+                (n - k, n / 2),
+                (n / 2, k),
+                (n / 2, n - k),
+              ],
             ]) {
               canvas.drawCircle(g.at(x, y), u * 0.1, Paint()..color = m.ink);
             }
@@ -1313,6 +1328,13 @@ class _BoardPainter extends CustomPainter {
               .withAlpha((150 * lastStrength * (1 - back)).round()),
       );
     }
+    for (final (x, y) in scene.marks) {
+      canvas.drawCircle(
+        g.at(x, y),
+        g.u * 0.5,
+        Paint()..color = const Color(0x8CF2C14E),
+      );
+    }
     // Lifted men are drawn over the others.
     final order = [
       for (var i = 0; i < scene.men.length; i++)
@@ -1359,7 +1381,7 @@ class _BoardPainter extends CustomPainter {
       ..color = Color.fromARGB((70 + 40 * lift).round(), 0, 0, 0);
     final drop = Offset(0, u * (0.06 + 0.14 * lift));
     final kind = man.kind;
-    if (kind == 'o' || kind == 'h' || kind == 'x') {
+    if (kind == 'o' || kind == 'h' || kind == 'x' || kind == 'c') {
       final r = scene.rule == _Rule.pits
           ? u * 0.135
           : scene.rule == _Rule.squares && m.second == null
@@ -1401,6 +1423,21 @@ class _BoardPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round;
         canvas.drawLine(Offset(0, -r * .5), Offset(0, r * .5), p);
         canvas.drawLine(Offset(-r * .5, 0), Offset(r * .5, 0), p);
+      }
+      if (kind == 'c') {
+        // A draughts king: a second man on top, and its crown.
+        canvas.drawPath(
+          Path()
+            ..moveTo(-r * .5, r * .34)
+            ..lineTo(-r * .56, -r * .3)
+            ..lineTo(-r * .22, 0)
+            ..lineTo(0, -r * .5)
+            ..lineTo(r * .22, 0)
+            ..lineTo(r * .56, -r * .3)
+            ..lineTo(r * .5, r * .34)
+            ..close(),
+          Paint()..color = const Color(0xFFD29A2E),
+        );
       }
       if (kind == 'x') {
         final ear = Paint()..color = m.firstEdge;
@@ -1454,7 +1491,9 @@ class _BoardPainter extends CustomPainter {
       canvas,
       man.kind,
       u * .5,
-      const Color(0xFF241609),
+      '龍馬全圭杏と'.contains(man.kind)
+          ? const Color(0xFFB3261E)
+          : const Color(0xFF241609),
       Offset(0, u * .04),
     );
   }
@@ -1468,7 +1507,7 @@ class _BoardPainter extends CustomPainter {
     Paint shade,
     Offset drop,
   ) {
-    final eight = identical(scene, _scenes['janggi']);
+    final eight = scene.looksLike('janggi');
     final big = man.kind == '楚' || man.kind == '漢';
     final r = u * (eight ? (big ? .5 : .4) : .44);
     Path shape(double r) {
@@ -1631,6 +1670,14 @@ class _BoardPainter extends CustomPainter {
           PathOperation.union,
           Path.combine(PathOperation.union, b, x),
           p,
+        );
+      // Capablanca chess: knight with bishop, knight with rook.
+      case 'A':
+      case 'C':
+        return Path.combine(
+          PathOperation.union,
+          _figure(kind == 'A' ? 'B' : 'R', u * .78).shift(Offset(-k(.13), 0)),
+          _figure('N', u * .78).shift(Offset(k(.15), k(.03))),
         );
       // Shatranj: the abstract sets of the first centuries.
       case 'p':
@@ -1880,5 +1927,279 @@ class _MarkPainter extends CustomPainter {
     tp.paint(canvas, textAt - Offset(tp.width / 2, tp.height / 2));
     tp.dispose();
     canvas.restore();
+  }
+}
+
+/// How many columns and rows the boards of a rule set have, and whether the
+/// first player has the dark men.
+(int, int) boardSize(String game, String rules) => switch (rules) {
+  'capablanca' => (10, 8),
+  'go13' => (13, 13),
+  'go19' => (19, 19),
+  'tablut' => (9, 9),
+  'brandubh' => (7, 7),
+  _ => switch (game) {
+    'go' => (9, 9),
+    'shogi' => (9, 9),
+    'xiangqi' || 'janggi' => (9, 10),
+    'gomoku' => (15, 15),
+    'hnefatafl' => (11, 11),
+    'intl-draughts' => (10, 10),
+    'alquerque' => (5, 5),
+    'fanorona' => (9, 5),
+    'morris' || 'foxgeese' => (7, 7),
+    _ => (8, 8),
+  },
+};
+
+const _shogiNames = ' 玉飛角金銀桂香歩 龍馬 全圭杏と';
+
+String _kindOf(String game, int type, bool first) => switch (game) {
+  'chess' || 'chessvariants' => ' PNBRQKAC'[type],
+  'shatranj' => ' pnerfkB'[type],
+  'shogi' => _shogiNames[type],
+  'xiangqi' => (first ? ' 帥仕相馬車炮兵' : ' 將士象馬車砲卒')[type],
+  'janggi' => (first ? ' 楚士象馬車包卒' : ' 漢士象馬車包兵')[type],
+  'hnefatafl' => type == 2 ? 'h' : 'o',
+  'foxgeese' => first ? 'o' : 'x',
+  _ => type == 2 ? 'c' : 'o',
+};
+
+/// A position of a game database (bc-db's position code) on its board. The
+/// squares that differ from [before] are marked; [onTap] gets the number of
+/// a square, row by row from the top left.
+class PositionBoard extends StatelessWidget {
+  const PositionBoard({
+    super.key,
+    required this.game,
+    required this.rules,
+    required this.code,
+    this.before,
+    this.picked,
+    this.targets = const {},
+    this.onTap,
+  });
+
+  final String game, rules, code;
+  final String? before;
+  final int? picked;
+  final Set<int> targets;
+  final ValueChanged<int>? onTap;
+
+  static double aspectOf(String game, String rules) {
+    if (game == 'mangala') return 2.1;
+    final (w, h) = boardSize(game, rules);
+    final r = _sceneOf(game).rule;
+    return r == _Rule.lines || r == _Rule.star ? (w + .3) / (h + .3) : w / h;
+  }
+
+  static List<int> _cells(String code, int w) {
+    final body = code.split(';').elementAtOrNull(1) ?? '';
+    if (body.contains(',')) {
+      return [for (final x in body.split(',')) int.tryParse(x) ?? 0];
+    }
+    final out = <int>[];
+    for (final row in body.split('/')) {
+      var n = 0;
+      for (final c in row.codeUnits) {
+        if (c >= 48 && c <= 57) {
+          n = n * 10 + c - 48;
+          continue;
+        }
+        out.addAll(List.filled(n, 0));
+        n = 0;
+        out.add(c >= 97 ? 96 - c : c - 64);
+      }
+      out.addAll(List.filled(n, 0));
+    }
+    return out;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (w, h) = boardSize(game, rules);
+    final cells = _cells(code, w);
+    final base = _sceneOf(game);
+    final old = before == null ? null : _cells(before!, w);
+    // Black begins these, and the attackers and the geese are the first
+    // side: their men are the dark (or white) ones of the drawn boards.
+    final swap = const {
+      'checkers',
+      'konane',
+      'hnefatafl',
+      'foxgeese',
+    }.contains(game);
+    final pits = game == 'mangala';
+    final scene = _Scene(
+      rule: base.rule,
+      cols: w,
+      rows: h,
+      material: base.material,
+      look: switch (rules) {
+        'kingofthehill' => 'chessvariants',
+        _ => game == 'chessvariants' ? 'chess' : game,
+      },
+      marks: [
+        if (!pits && old != null && old.length == cells.length)
+          for (var i = 0; i < cells.length; i++)
+            if (old[i] != cells[i]) ((i % w).toDouble(), (i ~/ w).toDouble()),
+      ],
+      men: [
+        if (!pits)
+          for (var i = 0; i < cells.length; i++)
+            if (cells[i] != 0)
+              _Man(
+                _kindOf(game, cells[i].abs(), cells[i] > 0),
+                (i % w).toDouble(),
+                (i ~/ w).toDouble(),
+                (cells[i] > 0) != swap ? 0 : 1,
+              ),
+      ],
+    );
+    return AspectRatio(
+      aspectRatio: aspectOf(game, rules),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final size = box.biggest;
+          final grid = _Grid(scene, Offset.zero & size);
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: onTap == null
+                ? null
+                : (d) {
+                    final at = d.localPosition;
+                    final x = ((at.dx - grid.x0) / grid.u).round();
+                    final y = ((at.dy - grid.y0) / grid.u).round();
+                    if (pits) {
+                      final pit = x < 0
+                          ? 13
+                          : x > 5
+                          ? 6
+                          : y > 0
+                          ? x
+                          : 12 - x;
+                      onTap!(pit);
+                    } else if (x >= 0 && x < w && y >= 0 && y < h) {
+                      onTap!(y * w + x);
+                    }
+                  },
+            child: RepaintBoundary(
+              child: CustomPaint(
+                size: size,
+                painter: _BoardPainter(
+                  scene,
+                  size.longestSide * .022,
+                  false,
+                  null,
+                ),
+                foregroundPainter: _OverlayPainter(
+                  scene,
+                  pits ? cells : const [],
+                  pits ? old : null,
+                  picked,
+                  targets,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// What is not wood and men: the chosen square, where it may go, and the
+/// stones of the mancala boards with their numbers.
+class _OverlayPainter extends CustomPainter {
+  _OverlayPainter(this.scene, this.pits, this.old, this.picked, this.targets);
+
+  final _Scene scene;
+  final List<int> pits;
+  final List<int>? old;
+  final int? picked;
+  final Set<int> targets;
+
+  @override
+  bool shouldRepaint(_OverlayPainter o) => true;
+
+  static (double, double) _pit(int i) => i == 13
+      ? (-1, .5)
+      : i == 6
+      ? (6, .5)
+      : i < 6
+      ? (i.toDouble(), 1)
+      : (12.0 - i, 0);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = _Grid(scene, Offset.zero & size);
+    final m = scene.material;
+    for (var i = 0; i < pits.length; i++) {
+      final (x, y) = _pit(i);
+      final o = g.at(x, y);
+      final store = i == 6 || i == 13;
+      final n = pits[i];
+      final r = g.u * .085;
+      for (var k = 0; k < math.min(n, 40); k++) {
+        // Sunflower order: any number lies evenly.
+        final a = k * 2.399963, d = math.sqrt(k + .5) * r * 1.5;
+        final c =
+            o +
+            Offset(
+              math.cos(a) * math.min(d, g.u * .32),
+              math.sin(a) * math.min(d, g.u * .32) * (store ? 2 : 1),
+            );
+        final fill = i < 7 ? m.first : m.other;
+        canvas.drawCircle(
+          c.translate(0, r * .3),
+          r,
+          Paint()..color = const Color(0x55000000),
+        );
+        canvas.drawCircle(c, r, Paint()..color = fill);
+      }
+      final changed = old != null && old!.length == pits.length && old![i] != n;
+      final tp = TextPainter(
+        text: TextSpan(
+          text: '$n',
+          style: TextStyle(
+            fontFamily: 'Onest',
+            fontWeight: FontWeight.w700,
+            fontSize: g.u * .22,
+            color: changed ? const Color(0xFFFFD36B) : const Color(0xFFF6E9D2),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final below = store ? (i == 6 ? 1.08 : -1.08) : (i < 6 ? .56 : -.56);
+      tp.paint(canvas, o.translate(-tp.width / 2, g.u * below - tp.height / 2));
+      tp.dispose();
+    }
+    (double, double) place(int i) => pits.isNotEmpty
+        ? _pit(i)
+        : ((i % scene.cols).toDouble(), (i ~/ scene.cols).toDouble());
+    if (picked != null) {
+      final (x, y) = place(picked!);
+      canvas.drawCircle(
+        g.at(x, y),
+        g.u * .5,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.5, g.u * .07)
+          ..color = const Color(0xFFF2B950),
+      );
+    }
+    for (final t in targets) {
+      final (x, y) = place(t);
+      final c = g.at(x, y);
+      canvas.drawCircle(c, g.u * .15, Paint()..color = const Color(0xD9F2B950));
+      canvas.drawCircle(
+        c,
+        g.u * .15,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1, g.u * .03)
+          ..color = const Color(0x99241609),
+      );
+    }
   }
 }

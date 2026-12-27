@@ -812,4 +812,359 @@ class SRu extends S {
   @override
   String get aboutBody =>
       'Скачивает, проверяет и обновляет движки для шахмат, сёги, сянци, го, шатранджа и мангалы и запускает их для BoardCraft и любых других программ. Свободное ПО под GPL.';
+
+  @override
+  String get navDatabases => 'Базы';
+
+  @override
+  String dbTotal(String n) => 'Партий в ваших базах: $n';
+
+  @override
+  String dbGames(String n) => 'Партий: $n';
+
+  @override
+  String get dbImport => 'Импорт партий';
+
+  @override
+  String get dbNew => 'Новая';
+
+  @override
+  String get dbNewTitle => 'Новая база';
+
+  @override
+  String get dbNewHint =>
+      'Сначала она пуста: импортируйте файлы или сыграйте вариант в дереве дебютов и сохраните его как партию.';
+
+  @override
+  String get dbCreate => 'Создать';
+
+  @override
+  String get dbGame => 'Игра';
+
+  @override
+  String get dbGameAuto => 'Определить по файлу';
+
+  @override
+  String get dbSkipDoubles => 'Пропускать уже имеющиеся партии';
+
+  @override
+  String get dbMissing =>
+      'В этой сборке приложения нет программы баз данных (bc-db).';
+
+  @override
+  String get dbRetry => 'Повторить';
+
+  @override
+  String get dbEmptyTitle => 'Ваши партии на любых досках';
+
+  @override
+  String get dbEmptyBody =>
+      'Импортируйте файлы PGN, PDN, SGF, KIF или CSA либо добавьте одну из готовых баз ниже.';
+
+  @override
+  String get dbExamples => 'Готовые базы';
+
+  @override
+  String get dbExamplesSub =>
+      'Партии наших движков между собой, входят в приложение. Нажмите на доску, чтобы добавить.';
+
+  @override
+  String dbExampleTitle(String game) => '$game: партии движков';
+
+  @override
+  String get dbAddAll => 'Добавить все';
+
+  @override
+  String get dbSources => 'Где найти ещё партии';
+
+  @override
+  String dbReading(String name) => 'Чтение в «$name»';
+
+  @override
+  String dbReadSoFar(String n, String rate) =>
+      'Прочитано партий: $n, в секунду: $rate';
+
+  @override
+  String dbAdded(String n) => 'Добавлено партий: $n.';
+
+  @override
+  String dbDoublesLeft(String n) => 'Уже было: $n.';
+
+  @override
+  String dbOtherGame(String n) => 'Из другой игры: $n.';
+
+  @override
+  String dbRefused(String n) => 'Не удалось прочитать: $n';
+
+  @override
+  String get dbOk => 'ОК';
+
+  @override
+  String get dbSave => 'Сохранить';
+
+  @override
+  String get dbDelete => 'Удалить';
+
+  @override
+  String get dbTabGames => 'Партии';
+
+  @override
+  String get dbTabTree => 'Дерево дебютов';
+
+  @override
+  String get dbTabStats => 'Статистика';
+
+  @override
+  String get dbTabPlayers => 'Игроки';
+
+  @override
+  String get dbImportMore => 'Импортировать ещё';
+
+  @override
+  String get dbExport => 'Экспорт партий';
+
+  @override
+  String get dbExportFiltered => 'Экспорт найденных партий';
+
+  @override
+  String dbSaved(String n, String path) => 'Сохранено партий: $n, файл $path';
+
+  @override
+  String get dbBackup => 'Резервная копия';
+
+  @override
+  String dbBackedUp(String path) => 'Копия сохранена: $path';
+
+  @override
+  String get dbRename => 'Переименовать';
+
+  @override
+  String get dbFindDoubles => 'Найти повторы';
+
+  @override
+  String get dbNoDoubles => 'Повторов нет.';
+
+  @override
+  String dbDoublesFound(String n) => 'Найдено повторов: $n';
+
+  @override
+  String get dbDoublesBody =>
+      'Останется самая полная запись каждой партии, остальные попадут в корзину.';
+
+  @override
+  String get dbCheck => 'Проверить базу';
+
+  @override
+  String get dbHealthy => 'Всё в порядке.';
+
+  @override
+  String get dbMended => 'Найденные ошибки исправлены.';
+
+  @override
+  String get dbTrash => 'Корзина';
+
+  @override
+  String get dbTrashEmpty => 'Корзина пуста.';
+
+  @override
+  String get dbRestore => 'Вернуть';
+
+  @override
+  String get dbRestoreAll => 'Вернуть все';
+
+  @override
+  String get dbEmptyTrash => 'Очистить корзину';
+
+  @override
+  String get dbEmptyTrashBody => 'После этого вернуть партии будет нельзя.';
+
+  @override
+  String get dbDeleteDatabase => 'Удалить базу';
+
+  @override
+  String dbRemoveTitle(String title) => 'Удалить «$title»?';
+
+  @override
+  String dbRemoveBody(String n) =>
+      'Партии ($n) будут удалены навсегда. Если они могут понадобиться, сначала сделайте копию.';
+
+  @override
+  String get dbSearchHint => 'Игрок, турнир, дебют, год';
+
+  @override
+  String get dbSearchPlayer => 'Поиск игроков';
+
+  @override
+  String get dbFilters => 'Фильтры';
+
+  @override
+  String get dbSort => 'Сортировка';
+
+  @override
+  String get dbSortDate => 'Дата';
+
+  @override
+  String get dbSortElo => 'Рейтинг';
+
+  @override
+  String get dbSortPlayer => 'Игрок';
+
+  @override
+  String get dbSortEvent => 'Турнир';
+
+  @override
+  String get dbSortOpening => 'Дебют';
+
+  @override
+  String get dbSortLength => 'Длина';
+
+  @override
+  String get dbSortAdded => 'Добавление';
+
+  @override
+  String dbWithPosition(String line) => 'С позицией после $line';
+
+  @override
+  String get dbNoGames => 'Подходящих партий нет.';
+
+  @override
+  String get dbNoPlayers => 'Игроков с таким именем нет.';
+
+  @override
+  String dbMoves(int n) => 'ходов: $n';
+
+  @override
+  String get dbNoted => 'с примечаниями';
+
+  @override
+  String get dbPlayer => 'Игрок';
+
+  @override
+  String get dbAgainst => 'Соперник';
+
+  @override
+  String dbSideWins(String side) => 'Победа: $side';
+
+  @override
+  String get dbDraw => 'Ничья';
+
+  @override
+  String get dbFrom => 'С года';
+
+  @override
+  String get dbTo => 'По год';
+
+  @override
+  String get dbMinElo => 'Рейтинг от';
+
+  @override
+  String get dbBothPlayers => 'Оба игрока';
+
+  @override
+  String get dbEvent => 'Турнир';
+
+  @override
+  String get dbOpening => 'Дебют';
+
+  @override
+  String get dbDate => 'Дата';
+
+  @override
+  String get dbRulesLabel => 'Правила';
+
+  @override
+  String get dbOnlyNoted => 'Только партии с примечаниями';
+
+  @override
+  String get dbShowGames => 'Показать партии';
+
+  @override
+  String dbToMove(String side) => 'Ход: $side';
+
+  @override
+  String get dbFirstPosition => 'Начальная позиция';
+
+  @override
+  String get dbLastPosition => 'Последняя позиция';
+
+  @override
+  String get dbBack => 'На ход назад';
+
+  @override
+  String get dbForward => 'На ход вперёд';
+
+  @override
+  String get dbNoneFromHere =>
+      'Отсюда партии не продолжались. Сделайте ход на доске или вернитесь назад.';
+
+  @override
+  String dbMoreMoves(int n) => 'и ещё ходов: $n';
+
+  @override
+  String dbGamesHere(String n) => 'Показать партии ($n)';
+
+  @override
+  String get dbKeepLine => 'Сохранить как партию';
+
+  @override
+  String dbGameAdded(String id) => 'Сохранено как партия $id';
+
+  @override
+  String get dbWhichMove => 'Какой ход?';
+
+  @override
+  String get dbIndexNote =>
+      'В такой большой базе дерево охватывает первые 30 полуходов каждой партии.';
+
+  @override
+  String dbMenToPlace(int n) => 'Осталось поставить: $n';
+
+  @override
+  String dbLengths(int avg, int min, int max) =>
+      'Средняя длина ходов: $avg, самая короткая $min, самая длинная $max.';
+
+  @override
+  String get dbOpenings => 'Дебюты';
+
+  @override
+  String get dbYears => 'Годы';
+
+  @override
+  String get dbRatings => 'Рейтинги';
+
+  @override
+  String get dbEvents => 'Турниры';
+
+  @override
+  String dbPlayerLine(String n, String won, String drew, String lost) =>
+      'Партий: $n, побед $won, ничьих $drew, поражений $lost';
+
+  @override
+  String get dbRenamePlayer => 'Исправить имя';
+
+  @override
+  String get dbCopyRecord => 'Копировать запись';
+
+  @override
+  String get dbEdit => 'Изменить';
+
+  @override
+  String get dbInTrash => 'Перемещено в корзину.';
+
+  @override
+  String get dbNotes => 'Примечания';
+
+  @override
+  String dbSide(String side) => switch (side) {
+    'White' => 'Белые',
+    'Black' => 'Чёрные',
+    'Red' => 'Красные',
+    'Attackers' => 'Атакующие',
+    'Defenders' => 'Защитники',
+    'Geese' => 'Гуси',
+    'Fox' => 'Лиса',
+    'First' => 'Первый игрок',
+    'Second' => 'Второй игрок',
+    _ => side,
+  };
 }

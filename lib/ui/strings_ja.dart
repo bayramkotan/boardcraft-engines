@@ -790,4 +790,351 @@ class SJa extends S {
   @override
   String get aboutBody =>
       'チェス、将棋、シャンチー、囲碁、シャトランジ、マンガラのエンジンをダウンロード・テスト・更新し、BoardCraft や他のプログラムのために動かします。GPL のフリーソフトウェアです。';
+
+  @override
+  String get navDatabases => 'データベース';
+
+  @override
+  String dbTotal(String n) => 'データベースの対局数：$n';
+
+  @override
+  String dbGames(String n) => '$n 局';
+
+  @override
+  String get dbImport => '対局を取り込む';
+
+  @override
+  String get dbNew => '新規';
+
+  @override
+  String get dbNewTitle => '新しいデータベース';
+
+  @override
+  String get dbNewHint => '最初は空です。ファイルを取り込むか、定跡ツリーで手順を指して対局として保存してください。';
+
+  @override
+  String get dbCreate => '作成';
+
+  @override
+  String get dbGame => 'ゲーム';
+
+  @override
+  String get dbGameAuto => 'ファイルから判別';
+
+  @override
+  String get dbSkipDoubles => 'すでにある対局は取り込まない';
+
+  @override
+  String get dbMissing => 'このビルドにはデータベース用プログラム（bc-db）が含まれていません。';
+
+  @override
+  String get dbRetry => '再試行';
+
+  @override
+  String get dbEmptyTitle => 'あらゆる盤の対局をひとつに';
+
+  @override
+  String get dbEmptyBody =>
+      'PGN・PDN・SGF・KIF・CSA ファイルを取り込むか、下の用意されたデータベースを追加してください。';
+
+  @override
+  String get dbExamples => '用意されたデータベース';
+
+  @override
+  String get dbExamplesSub => 'アプリに付属する、当アプリのエンジン同士の対局です。盤をタップすると追加します。';
+
+  @override
+  String dbExampleTitle(String game) => '$game：エンジン対局';
+
+  @override
+  String get dbAddAll => 'すべて追加';
+
+  @override
+  String get dbSources => '対局をさらに探す';
+
+  @override
+  String dbReading(String name) => '$name に読み込み中';
+
+  @override
+  String dbReadSoFar(String n, String rate) => '$n 局を読み込み、毎秒 $rate 局';
+
+  @override
+  String dbAdded(String n) => '$n 局を追加しました。';
+
+  @override
+  String dbDoublesLeft(String n) => '$n 局はすでにありました。';
+
+  @override
+  String dbOtherGame(String n) => '$n 局は別のゲームのものです。';
+
+  @override
+  String dbRefused(String n) => '$n 局は読み込めませんでした：';
+
+  @override
+  String get dbOk => 'OK';
+
+  @override
+  String get dbSave => '保存';
+
+  @override
+  String get dbDelete => '削除';
+
+  @override
+  String get dbTabGames => '対局';
+
+  @override
+  String get dbTabTree => '定跡ツリー';
+
+  @override
+  String get dbTabStats => '統計';
+
+  @override
+  String get dbTabPlayers => '対局者';
+
+  @override
+  String get dbImportMore => '対局をさらに取り込む';
+
+  @override
+  String get dbExport => '対局を書き出す';
+
+  @override
+  String get dbExportFiltered => '見つかった対局を書き出す';
+
+  @override
+  String dbSaved(String n, String path) => '$n 局を保存しました：$path';
+
+  @override
+  String get dbBackup => 'バックアップ';
+
+  @override
+  String dbBackedUp(String path) => 'バックアップを保存しました：$path';
+
+  @override
+  String get dbRename => '名前を変更';
+
+  @override
+  String get dbFindDoubles => '重複を探す';
+
+  @override
+  String get dbNoDoubles => '重複はありません。';
+
+  @override
+  String dbDoublesFound(String n) => '重複が $n 局あります';
+
+  @override
+  String get dbDoublesBody => '各対局の最も詳しい記録を残し、ほかはごみ箱へ移します。';
+
+  @override
+  String get dbCheck => 'データベースを検査';
+
+  @override
+  String get dbHealthy => '問題ありません。';
+
+  @override
+  String get dbMended => '問題を見つけて修復しました。';
+
+  @override
+  String get dbTrash => 'ごみ箱';
+
+  @override
+  String get dbTrashEmpty => 'ごみ箱は空です。';
+
+  @override
+  String get dbRestore => '元に戻す';
+
+  @override
+  String get dbRestoreAll => 'すべて戻す';
+
+  @override
+  String get dbEmptyTrash => 'ごみ箱を空にする';
+
+  @override
+  String get dbEmptyTrashBody => 'この操作のあと、対局は元に戻せません。';
+
+  @override
+  String get dbDeleteDatabase => 'データベースを削除';
+
+  @override
+  String dbRemoveTitle(String title) => '$title を削除しますか？';
+
+  @override
+  String dbRemoveBody(String n) => '中の $n 局は完全に削除されます。必要になりそうなら先にバックアップしてください。';
+
+  @override
+  String get dbSearchHint => '対局者・大会・定跡・年';
+
+  @override
+  String get dbSearchPlayer => '対局者を探す';
+
+  @override
+  String get dbFilters => '絞り込み';
+
+  @override
+  String get dbSort => '並べ替え';
+
+  @override
+  String get dbSortDate => '日付';
+
+  @override
+  String get dbSortElo => 'レーティング';
+
+  @override
+  String get dbSortPlayer => '対局者';
+
+  @override
+  String get dbSortEvent => '大会';
+
+  @override
+  String get dbSortOpening => '定跡';
+
+  @override
+  String get dbSortLength => '手数';
+
+  @override
+  String get dbSortAdded => '追加順';
+
+  @override
+  String dbWithPosition(String line) => '$line のあとの局面を含む対局';
+
+  @override
+  String get dbNoGames => '該当する対局はありません。';
+
+  @override
+  String get dbNoPlayers => 'その名前の対局者はいません。';
+
+  @override
+  String dbMoves(int n) => '$n 手';
+
+  @override
+  String get dbNoted => '注釈つき';
+
+  @override
+  String get dbPlayer => '対局者';
+
+  @override
+  String get dbAgainst => '相手';
+
+  @override
+  String dbSideWins(String side) => '$side勝ち';
+
+  @override
+  String get dbDraw => '引き分け';
+
+  @override
+  String get dbFrom => '開始年';
+
+  @override
+  String get dbTo => '終了年';
+
+  @override
+  String get dbMinElo => '最低レーティング';
+
+  @override
+  String get dbBothPlayers => '両対局者とも';
+
+  @override
+  String get dbEvent => '大会';
+
+  @override
+  String get dbOpening => '定跡';
+
+  @override
+  String get dbDate => '日付';
+
+  @override
+  String get dbRulesLabel => 'ルール';
+
+  @override
+  String get dbOnlyNoted => '注釈のある対局のみ';
+
+  @override
+  String get dbShowGames => '対局を表示';
+
+  @override
+  String dbToMove(String side) => '手番：$side';
+
+  @override
+  String get dbFirstPosition => '最初の局面';
+
+  @override
+  String get dbLastPosition => '最後の局面';
+
+  @override
+  String get dbBack => '一手戻す';
+
+  @override
+  String get dbForward => '一手進める';
+
+  @override
+  String get dbNoneFromHere => 'ここから続いた対局はありません。盤上で手を進めるか、戻ってください。';
+
+  @override
+  String dbMoreMoves(int n) => 'ほか $n 手';
+
+  @override
+  String dbGamesHere(String n) => 'この $n 局を表示';
+
+  @override
+  String get dbKeepLine => '対局として保存';
+
+  @override
+  String dbGameAdded(String id) => '対局 $id として保存しました';
+
+  @override
+  String get dbWhichMove => 'どの手ですか？';
+
+  @override
+  String get dbIndexNote => 'この規模のデータベースでは、ツリーは各対局の最初の 30 手までです。';
+
+  @override
+  String dbMenToPlace(int n) => '残りの駒：$n';
+
+  @override
+  String dbLengths(int avg, int min, int max) =>
+      '平均 $avg 手、最短 $min 手、最長 $max 手。';
+
+  @override
+  String get dbOpenings => '定跡';
+
+  @override
+  String get dbYears => '年';
+
+  @override
+  String get dbRatings => 'レーティング';
+
+  @override
+  String get dbEvents => '大会';
+
+  @override
+  String dbPlayerLine(String n, String won, String drew, String lost) =>
+      '$n 局：$won 勝 $drew 分 $lost 敗';
+
+  @override
+  String get dbRenamePlayer => '名前を直す';
+
+  @override
+  String get dbCopyRecord => '棋譜をコピー';
+
+  @override
+  String get dbEdit => '編集';
+
+  @override
+  String get dbInTrash => 'ごみ箱へ移しました。';
+
+  @override
+  String get dbNotes => '注釈';
+
+  @override
+  String dbSide(String side) => switch (side) {
+    'White' => '白',
+    'Black' => '黒',
+    'Red' => '赤',
+    'Attackers' => '攻撃側',
+    'Defenders' => '守備側',
+    'Geese' => 'ガチョウ',
+    'Fox' => 'キツネ',
+    'First' => '先手',
+    'Second' => '後手',
+    _ => side,
+  };
 }

@@ -6,6 +6,7 @@
 import 'dart:io';
 
 import 'package:boardcraft_engines/catalog.dart';
+import 'package:boardcraft_engines/database.dart';
 import 'package:boardcraft_engines/engine_protocol.dart';
 import 'package:boardcraft_engines/store.dart';
 import 'package:boardcraft_engines/ui/apps_guide.dart';
@@ -69,6 +70,23 @@ void main() {
       catalog.url('https://example.org/x'),
       equals('https://example.org/x'),
     );
+  });
+
+  test('databases: every game has its ready games and names', () {
+    final pub = File('pubspec.yaml').readAsStringSync();
+    expect(pub.contains('- assets/games/'), isTrue);
+    expect(DbGame.all.length, 18);
+    for (final g in DbGame.all) {
+      expect(File(DatabaseModel.exampleAsset(g)).existsSync(), isTrue);
+      for (final l in S.languages.keys) {
+        final s = S.of(l);
+        expect(s.game(g.id), isNotEmpty);
+        expect(s.dbSide(g.first), isNot(s.dbSide(g.second)));
+        for (final r in g.rules) {
+          expect(s.dbRules(r), isNotEmpty);
+        }
+      }
+    }
   });
 
   test('version', () {

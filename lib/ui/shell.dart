@@ -1,5 +1,5 @@
-// The frame of the app: four places — Engines, Console, Learn and
-// Settings — in a bar at the bottom on phones and at the side on wide
+// The frame of the app: five places — Engines, Databases, Console,
+// Learn and Settings — in a bar at the bottom on phones and at the side on wide
 // screens, as in BoardCraft. Pages stay alive while another is shown, so a
 // console session keeps running; pages opened inside a place keep the bar.
 
@@ -10,6 +10,7 @@ import '../store.dart' show appVersion;
 import 'bc_icons.dart';
 import 'boards.dart';
 import 'console_page.dart';
+import 'databases_page.dart';
 import 'engines_page.dart';
 import 'learn_page.dart';
 import 'model.dart';
@@ -31,7 +32,7 @@ class _ShellState extends State<Shell> {
   S get s => S.instance;
 
   final List<GlobalKey<NavigatorState>> _places = List.generate(
-    4,
+    5,
     (_) => GlobalKey<NavigatorState>(),
   );
 
@@ -130,6 +131,7 @@ class _ShellState extends State<Shell> {
     final p = Palette.of(context);
     final items = [
       (BcGlyph.engines, s.navEngines),
+      (BcGlyph.databases, s.navDatabases),
       (BcGlyph.console, s.navConsole),
       (BcGlyph.learn, s.navLearn),
       (BcGlyph.settings, s.navSettings),
@@ -138,9 +140,10 @@ class _ShellState extends State<Shell> {
       index: model.tab,
       children: [
         _place(0, (_) => EnginesPage(model: model)),
-        _place(1, (_) => ConsolePage(model: model)),
-        _place(2, (_) => LearnPage(model: model)),
-        _place(3, (_) => SettingsPage(model: model)),
+        _place(1, (_) => DatabasesPage(model: model)),
+        _place(2, (_) => ConsolePage(model: model)),
+        _place(3, (_) => LearnPage(model: model)),
+        _place(4, (_) => SettingsPage(model: model)),
       ],
     );
     final width = MediaQuery.sizeOf(context).width;

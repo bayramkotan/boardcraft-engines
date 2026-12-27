@@ -35,6 +35,9 @@ it by itself** — no paths, no configuration.
   code, for Android, Linux and Windows.
 - **Our own engines** — BoardCraft Mancala, BoardCraft Shatranj, BoardCraft Classics
   and BoardCraft Draughts, written for games no other open engine covers well.
+- **Game databases** — keep, list, search and explore your games on every
+  board: PGN, PDN, SGF, KIF and CSA files in, an opening tree on the board,
+  statistics and players ([more](#game-databases-bc-db)).
 - **Updates and checks** — when a newer build is published, the engine's
   row shows *Update*; every download is checked against the SHA-256 the
   release publishes.
@@ -69,6 +72,7 @@ it by itself** — no paths, no configuration.
 <!-- shots:start -->
 <p align="center">
   <img src="docs/screenshots/engines-desktop.png" width="98%" alt="On a computer: the shelf of boards, the engines and an engine's page">
+  <img src="docs/screenshots/engines-databases.png" width="98%" alt="A game database: the opening tree on the board">
 </p>
 <p align="center">
   <img src="docs/screenshots/engines-home-dark.png" width="24%" alt="The engines">
@@ -202,6 +206,26 @@ fetch https://github.com/kotan-tech/boardcraft-engines/releases/latest/download/
 chmod +x bc-engine-freebsd-x64
 ./bc-engine-freebsd-x64 install stockfish
 ```
+
+### Game databases: `bc-db`
+
+The **Databases** page of the app, and the same thing as a program. It comes
+with `bc-engine` (cargo, pip and npm install both) and with each release as
+`bc-db-<platform>`:
+
+```
+bc-db import masters games.pgn archive.pgn.zst   # PGN PDN SGF KIF KI2 CSA USI PSQ, zip gz zst
+bc-db search masters --player carlsen --won --from 2015
+bc-db search masters --moves "e4 c5 Nf3 d6" --elo 2600 --both
+bc-db tree masters --moves "1. d4 Nf6 2. c4 e6"  # what was played and who won
+bc-db show masters 12 --at 40
+bc-db help                                       # everything else
+```
+
+18 games with their variants; every move is checked by the rules of its game.
+A database is one SQLite file in the app's folder. Written in Rust, in
+[`db/`](db/README.md). The games in `assets/games/` (ready databases of the
+app) are our engines playing against themselves.
 
 ## Using the engines in other GUIs
 

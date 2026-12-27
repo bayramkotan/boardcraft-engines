@@ -115,15 +115,15 @@ Future<void> takeScreenshots(EnginesModel model) async {
       _pop();
       await _wait(600);
     }
-    model.openTab(2);
+    model.openTab(3);
     await _shot('learn');
     await _push(LessonPage(lesson: lessons[2], model: model));
     await _shot('lesson');
     _pop();
     await _wait(600);
-    model.openTab(1);
+    model.openTab(2);
     await _shot('console');
-    model.openTab(3);
+    model.openTab(4);
     await _shot('settings');
     model.openTab(0);
   } catch (e) {

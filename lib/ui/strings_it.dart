@@ -811,4 +811,360 @@ class SIt extends S {
   @override
   String get aboutBody =>
       'Scarica, prova e tiene aggiornati i motori di scacchi, shogi, xiangqi, go, shatranj e mangala, e li esegue per BoardCraft e qualsiasi altro programma. Software libero sotto GPL.';
+
+  @override
+  String get navDatabases => 'Database';
+
+  @override
+  String dbTotal(String n) => '$n partite nei suoi database';
+
+  @override
+  String dbGames(String n) => '$n partite';
+
+  @override
+  String get dbImport => 'Importa partite';
+
+  @override
+  String get dbNew => 'Nuovo';
+
+  @override
+  String get dbNewTitle => 'Nuovo database';
+
+  @override
+  String get dbNewHint =>
+      'All\'inizio è vuoto: importi dei file oppure giochi una linea nell\'albero delle aperture e la salvi come partita.';
+
+  @override
+  String get dbCreate => 'Crea';
+
+  @override
+  String get dbGame => 'Gioco';
+
+  @override
+  String get dbGameAuto => 'Come indica il file';
+
+  @override
+  String get dbSkipDoubles => 'Ignora le partite già presenti';
+
+  @override
+  String get dbMissing =>
+      'Il programma dei database (bc-db) non è in questa versione dell\'app.';
+
+  @override
+  String get dbRetry => 'Riprova';
+
+  @override
+  String get dbEmptyTitle => 'Le sue partite, su ogni tavoliere';
+
+  @override
+  String get dbEmptyBody =>
+      'Importi file PGN, PDN, SGF, KIF o CSA, oppure aggiunga uno dei database pronti qui sotto.';
+
+  @override
+  String get dbExamples => 'Database pronti';
+
+  @override
+  String get dbExamplesSub =>
+      'Partite dei nostri motori contro sé stessi, incluse nell\'app. Tocchi un tavoliere per aggiungerne uno.';
+
+  @override
+  String dbExampleTitle(String game) => '$game: partite di motori';
+
+  @override
+  String get dbAddAll => 'Aggiungi tutti';
+
+  @override
+  String get dbSources => 'Dove trovare altre partite';
+
+  @override
+  String dbReading(String name) => 'Lettura in $name';
+
+  @override
+  String dbReadSoFar(String n, String rate) =>
+      '$n partite lette, $rate al secondo';
+
+  @override
+  String dbAdded(String n) => '$n partite aggiunte.';
+
+  @override
+  String dbDoublesLeft(String n) => '$n erano già presenti.';
+
+  @override
+  String dbOtherGame(String n) => '$n sono di un altro gioco.';
+
+  @override
+  String dbRefused(String n) => '$n non si sono potute leggere:';
+
+  @override
+  String get dbOk => 'OK';
+
+  @override
+  String get dbSave => 'Salva';
+
+  @override
+  String get dbDelete => 'Elimina';
+
+  @override
+  String get dbTabGames => 'Partite';
+
+  @override
+  String get dbTabTree => 'Albero delle aperture';
+
+  @override
+  String get dbTabStats => 'Statistiche';
+
+  @override
+  String get dbTabPlayers => 'Giocatori';
+
+  @override
+  String get dbImportMore => 'Importa altre partite';
+
+  @override
+  String get dbExport => 'Esporta le partite';
+
+  @override
+  String get dbExportFiltered => 'Esporta le partite trovate';
+
+  @override
+  String dbSaved(String n, String path) => '$n partite salvate in $path';
+
+  @override
+  String get dbBackup => 'Copia di sicurezza';
+
+  @override
+  String dbBackedUp(String path) => 'Copia salvata in $path';
+
+  @override
+  String get dbRename => 'Rinomina';
+
+  @override
+  String get dbFindDoubles => 'Trova duplicati';
+
+  @override
+  String get dbNoDoubles => 'Nessun duplicato.';
+
+  @override
+  String dbDoublesFound(String n) => '$n duplicati trovati';
+
+  @override
+  String get dbDoublesBody =>
+      'Di ogni partita resta la scheda più completa; le altre vanno nel cestino.';
+
+  @override
+  String get dbCheck => 'Controlla il database';
+
+  @override
+  String get dbHealthy => 'È tutto a posto.';
+
+  @override
+  String get dbMended => 'Sono stati trovati e risolti dei problemi.';
+
+  @override
+  String get dbTrash => 'Cestino';
+
+  @override
+  String get dbTrashEmpty => 'Il cestino è vuoto.';
+
+  @override
+  String get dbRestore => 'Ripristina';
+
+  @override
+  String get dbRestoreAll => 'Ripristina tutte';
+
+  @override
+  String get dbEmptyTrash => 'Svuota il cestino';
+
+  @override
+  String get dbEmptyTrashBody =>
+      'Dopo, queste partite non si potranno recuperare.';
+
+  @override
+  String get dbDeleteDatabase => 'Elimina il database';
+
+  @override
+  String dbRemoveTitle(String title) => 'Eliminare $title?';
+
+  @override
+  String dbRemoveBody(String n) =>
+      'Le sue $n partite vengono eliminate per sempre. Se possono servire, faccia prima una copia.';
+
+  @override
+  String get dbSearchHint => 'Giocatore, torneo, apertura, anno';
+
+  @override
+  String get dbSearchPlayer => 'Cerca giocatori';
+
+  @override
+  String get dbFilters => 'Filtri';
+
+  @override
+  String get dbSort => 'Ordina';
+
+  @override
+  String get dbSortDate => 'Data';
+
+  @override
+  String get dbSortElo => 'Elo';
+
+  @override
+  String get dbSortPlayer => 'Giocatore';
+
+  @override
+  String get dbSortEvent => 'Torneo';
+
+  @override
+  String get dbSortOpening => 'Apertura';
+
+  @override
+  String get dbSortLength => 'Lunghezza';
+
+  @override
+  String get dbSortAdded => 'Aggiunta';
+
+  @override
+  String dbWithPosition(String line) => 'Con la posizione dopo $line';
+
+  @override
+  String get dbNoGames => 'Nessuna partita corrisponde.';
+
+  @override
+  String get dbNoPlayers => 'Nessun giocatore con questo nome.';
+
+  @override
+  String dbMoves(int n) => '$n mosse';
+
+  @override
+  String get dbNoted => 'commentata';
+
+  @override
+  String get dbPlayer => 'Giocatore';
+
+  @override
+  String get dbAgainst => 'Contro';
+
+  @override
+  String dbSideWins(String side) => 'Vince $side';
+
+  @override
+  String get dbDraw => 'Patta';
+
+  @override
+  String get dbFrom => 'Dall\'anno';
+
+  @override
+  String get dbTo => 'All\'anno';
+
+  @override
+  String get dbMinElo => 'Elo minimo';
+
+  @override
+  String get dbBothPlayers => 'Entrambi i giocatori';
+
+  @override
+  String get dbEvent => 'Torneo';
+
+  @override
+  String get dbOpening => 'Apertura';
+
+  @override
+  String get dbDate => 'Data';
+
+  @override
+  String get dbRulesLabel => 'Regole';
+
+  @override
+  String get dbOnlyNoted => 'Solo partite commentate';
+
+  @override
+  String get dbShowGames => 'Mostra le partite';
+
+  @override
+  String dbToMove(String side) => 'Muove $side';
+
+  @override
+  String get dbFirstPosition => 'Posizione iniziale';
+
+  @override
+  String get dbLastPosition => 'Posizione finale';
+
+  @override
+  String get dbBack => 'Una mossa indietro';
+
+  @override
+  String get dbForward => 'Una mossa avanti';
+
+  @override
+  String get dbNoneFromHere =>
+      'Nessuna partita prosegue da qui. Giochi una mossa sul tavoliere o torni indietro.';
+
+  @override
+  String dbMoreMoves(int n) => 'e altre $n mosse';
+
+  @override
+  String dbGamesHere(String n) => 'Mostra queste $n partite';
+
+  @override
+  String get dbKeepLine => 'Salva come partita';
+
+  @override
+  String dbGameAdded(String id) => 'Salvata come partita $id';
+
+  @override
+  String get dbWhichMove => 'Quale mossa?';
+
+  @override
+  String get dbIndexNote =>
+      'In un database così grande l\'albero copre le prime 30 semimosse di ogni partita.';
+
+  @override
+  String dbMenToPlace(int n) => 'Pedine da mettere: $n';
+
+  @override
+  String dbLengths(int avg, int min, int max) =>
+      'Lunghezza media $avg mosse, la più corta $min, la più lunga $max.';
+
+  @override
+  String get dbOpenings => 'Aperture';
+
+  @override
+  String get dbYears => 'Anni';
+
+  @override
+  String get dbRatings => 'Elo';
+
+  @override
+  String get dbEvents => 'Tornei';
+
+  @override
+  String dbPlayerLine(String n, String won, String drew, String lost) =>
+      '$n partite: $won vinte, $drew patte, $lost perse';
+
+  @override
+  String get dbRenamePlayer => 'Correggi il nome';
+
+  @override
+  String get dbCopyRecord => 'Copia la partita';
+
+  @override
+  String get dbEdit => 'Modifica';
+
+  @override
+  String get dbInTrash => 'Spostata nel cestino.';
+
+  @override
+  String get dbNotes => 'Note';
+
+  @override
+  String dbSide(String side) => switch (side) {
+    'White' => 'Bianco',
+    'Black' => 'Nero',
+    'Red' => 'Rosso',
+    'Attackers' => 'Attaccanti',
+    'Defenders' => 'Difensori',
+    'Geese' => 'Oche',
+    'Fox' => 'Volpe',
+    'First' => 'Primo giocatore',
+    'Second' => 'Secondo giocatore',
+    _ => side,
+  };
 }

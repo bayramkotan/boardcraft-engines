@@ -1,9 +1,9 @@
 [package]
 name = "bc-engine"
-version = "0.1.26"
+version = "0.1.27"
 edition = "2021"
-rust-version = "1.75"
-description = "BoardCraft Engines from the command line: install, update and run chess, shogi, xiangqi, go, draughts and mancala engines"
+rust-version = "1.82"
+description = "BoardCraft Engines from the command line: install, update and run chess, shogi, xiangqi, go, draughts and mancala engines, and keep game databases (bc-db)"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/kotan-tech/boardcraft-engines"
 homepage = "https://boardcraft.me/engines/"
@@ -21,7 +21,18 @@ path = "src/lib.rs"
 name = "bc-engine"
 path = "src/main.rs"
 
+[[bin]]
+name = "bc-db"
+path = "src/bc_db.rs"
+required-features = ["db"]
+
+[features]
+default = ["db"]
+# The databases program; it needs a C compiler (SQLite).
+db = ["dep:bc-db"]
+
 [dependencies]
+bc-db = { path = "../db", version = "0.1.27", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.10"
@@ -33,3 +44,13 @@ lto = true
 codegen-units = 1
 strip = true
 panic = "abort"
+
+# Searching databases has to be fast; the rest is kept small.
+[profile.release.package.bc-db]
+opt-level = 3
+
+[profile.release.package.libsqlite3-sys]
+opt-level = 3
+
+[profile.release.package.ruzstd]
+opt-level = 3

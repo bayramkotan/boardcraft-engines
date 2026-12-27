@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-enum BcGlyph { engines, console, learn, settings }
+enum BcGlyph { engines, databases, console, learn, settings }
 
 class BcIcon extends StatelessWidget {
   final BcGlyph glyph;
@@ -107,6 +107,18 @@ class BcIconPainter extends CustomPainter {
             ..fillType = PathFillType.evenOdd
             ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 7))
             ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 3)),
+          a,
+        );
+      case BcGlyph.databases:
+        // A drawer of index cards, the front one with a pawn on it.
+        canvas.drawRRect(box(5.4, 2, 18.6, 9, 1.8), b);
+        canvas.drawRRect(box(3.6, 5.2, 20.4, 12, 1.8), b);
+        canvas.drawPath(
+          Path.combine(
+            PathOperation.difference,
+            Path()..addRRect(box(1.6, 8.8, 22.4, 22, 2.4)),
+            pawn(12, 20.4, 10.4),
+          ),
           a,
         );
       case BcGlyph.console:

@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../catalog.dart';
+import '../database.dart';
 import '../host.dart';
 import '../prefs.dart';
 import '../store.dart';
@@ -17,6 +18,9 @@ class EnginesModel extends ChangeNotifier {
   EnginesModel(this.store);
 
   final EngineStore store;
+
+  /// The game databases (bc-db).
+  late final DatabaseModel databases = DatabaseModel(store);
   Catalog? catalog;
   bool hostOn = false;
   bool refreshing = false;
@@ -33,7 +37,8 @@ class EnginesModel extends ChangeNotifier {
 
   S get s => S.instance;
 
-  /// The page shown: 0 engines, 1 console, 2 learn, 3 settings.
+  /// The page shown: 0 engines, 1 databases, 2 console, 3 learn,
+  /// 4 settings.
   int tab = 0;
 
   /// The engine the console should open next (set by an engine's page).
@@ -55,7 +60,7 @@ class EnginesModel extends ChangeNotifier {
 
   void openConsole(EngineEntry e) {
     consoleEngine = e.id;
-    tab = 1;
+    tab = 2;
     notifyListeners();
   }
 

@@ -116,7 +116,7 @@ class LearnPage extends StatelessWidget {
                               icon: Icons.terminal_rounded,
                               title: s.navConsole,
                               sub: s.learnConsoleSub,
-                              onTap: () => model.openTab(1),
+                              onTap: () => model.openTab(2),
                             ),
                           ],
                         ),
