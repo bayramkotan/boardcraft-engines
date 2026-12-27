@@ -759,7 +759,7 @@ static void g_info(GSearch *S, int depth, int k, int score, int len) {
   if (score > GWIN_BOUND) snprintf(sc, sizeof sc, "mate %d", (GWIN - score + 1) / 2);
   else if (score < -GWIN_BOUND) snprintf(sc, sizeof sc, "mate -%d", (GWIN + score + 1) / 2);
   else snprintf(sc, sizeof sc, "cp %d", score);
-  for (int i = 0; i < len && o < 1000; i++) o += snprintf(text + o, sizeof text - (size_t)o, " -1-%d", S->g_pv[0][i]);
+  for (int i = 0; i < len && o < 1000; i++) o = append(text, sizeof text, o, " -1-%d", S->g_pv[0][i]);
   int64_t ms = now_ms() - start_ms, all = g_all_nodes();
   say("info depth %d multipv %d score %s nodes %lld nps %lld time %lld pv%s", depth, k, sc, (long long)all,
       (long long)(ms > 0 ? all * 1000 / ms : all), (long long)ms, text);

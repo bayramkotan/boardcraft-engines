@@ -1395,10 +1395,10 @@ static void print_line(Search *S, int depth, int k, const RootMove *r) {
   int o = 0;
   score_text(r->score, sc, sizeof sc);
   move_id(&r->m, id);
-  o += snprintf(text, sizeof text, " %s", id);
+  o = append(text, sizeof text, o, " %s", id);
   for (int i = 0; i < r->len && o < 1700; i++) {
     move_id(&r->line[i], id);
-    o += snprintf(text + o, sizeof text - (size_t)o, " %s", id);
+    o = append(text, sizeof text, o, " %s", id);
   }
   int64_t ms = now_ms() - start_ms, all = g_all_nodes();
   say("info depth %d seldepth %d multipv %d score %s nodes %lld nps %lld time %lld pv%s", depth, S->sel_depth, k, sc,
@@ -1955,7 +1955,7 @@ int main(int argc, char **argv) {
     if (!strcmp(cmd, "uci")) {
       char vars[512];
       int o = 0;
-      for (int v = 0; v < NVARIANTS; v++) o += snprintf(vars + o, sizeof vars - (size_t)o, " var %s", variants[v].name);
+      for (int v = 0; v < NVARIANTS; v++) o = append(vars, sizeof vars, o, " var %s", variants[v].name);
       say("id name " NAME);
       say("id author Bayram Kotan");
       say("option name UCI_Variant type combo default morris%s", vars);
@@ -2017,7 +2017,7 @@ int main(int argc, char **argv) {
       out[0] = 0;
       for (int i = 0; i < l.n; i++) {
         move_id(&l.m[i], buf);
-        if (o < (int)sizeof out - 256) o += snprintf(out + o, sizeof out - (size_t)o, " %s", buf);
+        if (o < (int)sizeof out - 256) o = append(out, sizeof out, o, " %s", buf);
       }
       say("moves%s", out);
     } else if (!strcmp(cmd, "result")) {

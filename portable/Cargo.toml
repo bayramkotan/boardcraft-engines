@@ -4,7 +4,7 @@
 # it. Not published; built by the windows job.
 [package]
 name = "bce-portable"
-version = "0.1.28"
+version = "0.1.29"
 edition = "2021"
 publish = false
 build = "build.rs"
@@ -14,7 +14,7 @@ name = "bce-portable"
 path = "src/main.rs"
 
 [dependencies]
-zip = { version = "2", default-features = false, features = ["deflate"] }
+zip = { version = "9.10", default-features = false, features = ["deflate"] }
 
 [build-dependencies]
 embed-resource = "2"

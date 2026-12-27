@@ -47,6 +47,22 @@ static void say(const char *fmt, ...) {
   pthread_mutex_unlock(&out_lock);
 }
 
+/* Writes at place `at` of a text of `size` bytes and returns the place after
+ * it; what does not fit is cut, and the place never leaves the text. */
+static int append(char *text, size_t size, int at, const char *fmt, ...) {
+  if (at < 0 || (size_t)at >= size) return at;
+  size_t left = size - (size_t)at;
+  va_list ap;
+  va_start(ap, fmt);
+  int n = vsnprintf(text + at, left, fmt, ap);
+  va_end(ap);
+  if (n < 0) {
+    text[at] = 0;
+    return at;
+  }
+  return (size_t)n < left ? at + n : (int)(size - 1);
+}
+
 static int64_t now_ms(void) {
   struct timespec t;
   clock_gettime(CLOCK_MONOTONIC, &t);

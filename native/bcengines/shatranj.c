@@ -1032,7 +1032,7 @@ static void print_info(Thread *t, int depth, int k, int score, const Move *line,
     char s[8];
     if (!pseudo_legal(&p, line[i]) || !make(&p, line[i], &q)) break;
     move_str(&p, line[i], s);
-    o += snprintf(text + o, sizeof text - (size_t)o, " %s", s);
+    o = append(text, sizeof text, o, " %s", s);
     p = q;
     if (bare_state(&p)) break;
   }
@@ -1557,7 +1557,7 @@ int main(int argc, char **argv) {
       for (int i = 0; i < n; i++) {
         char s[8];
         move_str(&game_pos, m[i], s);
-        o += snprintf(buf + o, sizeof buf - (size_t)o, " %s", s);
+        o = append(buf, sizeof buf, o, " %s", s);
       }
       buf[o] = 0;
       say("moves%s", buf);

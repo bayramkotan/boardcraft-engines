@@ -16,6 +16,9 @@ on:
         description: 'The current version, e.g. v0.0.8'
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   screenshots:
     runs-on: ubuntu-latest

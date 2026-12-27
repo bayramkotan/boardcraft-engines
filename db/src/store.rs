@@ -1889,7 +1889,7 @@ fn read_file(p: &Path, game: &'static Game, f: &mut dyn FnMut(String, Format) ->
         let mut z = zip::ZipArchive::new(file).map_err(e)?;
         for i in 0..z.len() {
             let entry = z.by_index(i).map_err(e)?;
-            let n = entry.name().to_lowercase();
+            let n = entry.name().map_err(e)?.to_lowercase();
             if entry.is_dir() || n.rsplit_once('.').and_then(|(_, x)| Format::of_ext(x)).is_none() {
                 continue;
             }

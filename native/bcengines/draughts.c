@@ -721,10 +721,10 @@ static void show_line(Search *s, int depth, int k) {
   else snprintf(sc, sizeof sc, "cp %d", r->score);
   text[0] = 0;
   move_id(&r->m, id);
-  o += snprintf(text, sizeof text, " %s", id);
+  o = append(text, sizeof text, o, " %s", id);
   for (int i = 0; i < r->npv && o < 3700; i++) {
     move_id(&r->pv[i], id);
-    o += snprintf(text + o, sizeof text - (size_t)o, " %s", id);
+    o = append(text, sizeof text, o, " %s", id);
   }
   int64_t ms = now_ms() - start_ms, n = all_nodes();
   say("info depth %d seldepth %d multipv %d score %s nodes %lld nps %lld time %lld pv%s", depth, s->sel, k + 1, sc,
@@ -1131,7 +1131,7 @@ int main(int argc, char **argv) {
       for (int i = 0; i < l.n; i++) {
         char buf[256];
         move_id(&l.m[i], buf);
-        if (o < (int)sizeof out - 256) o += snprintf(out + o, sizeof out - (size_t)o, " %s", buf);
+        if (o < (int)sizeof out - 256) o = append(out, sizeof out, o, " %s", buf);
       }
       say("moves%s", out);
     } else if (!strcmp(cmd, "result")) {

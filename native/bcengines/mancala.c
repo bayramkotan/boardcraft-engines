@@ -635,7 +635,7 @@ static void print_info(Search *S, int depth, int k, int score, int solved, const
   text[0] = 0;
   for (int i = 0; i < len && o < 1000; i++) {
     if (parse_move(&q, move_name(&q, line[i], s)) < 0) break;
-    o += snprintf(text + o, sizeof text - (size_t)o, " %s", s);
+    o = append(text, sizeof text, o, " %s", s);
     sow(&q, line[i], &r, &t);
     q = r;
   }
@@ -657,7 +657,7 @@ static void print_info(Search *S, int depth, int k, int score, int solved, const
       if (e->key == (uint32_t)(h >> 32) && e->flag) mv = first_pit(q.side) + (e->flag >> 2);
     }
     if (mv < 0 || parse_move(&q, move_name(&q, mv, s)) < 0) break;
-    o += snprintf(text + o, sizeof text - (size_t)o, " %s", s);
+    o = append(text, sizeof text, o, " %s", s);
     sow(&q, mv, &r, &t);
     q = r;
   }
@@ -1036,7 +1036,7 @@ int main(int argc, char **argv) {
       int m[6], n = game_over(&root) ? 0 : gen_moves(&root, m);
       char buf[64], s[4];
       int o = 0;
-      for (int k = 0; k < n; k++) o += snprintf(buf + o, sizeof buf - (size_t)o, " %s", move_name(&root, m[k], s));
+      for (int k = 0; k < n; k++) o = append(buf, sizeof buf, o, " %s", move_name(&root, m[k], s));
       buf[o] = 0;
       say("moves%s", buf);
     } else if (!strcmp(cmd, "perft")) {
@@ -1052,7 +1052,7 @@ int main(int argc, char **argv) {
     } else if (!strcmp(cmd, "fen")) {
       char buf[128];
       int o = 0;
-      for (int i = 0; i < 14; i++) o += snprintf(buf + o, sizeof buf - (size_t)o, "%s%d", i ? "," : "", root.b[i]);
+      for (int i = 0; i < 14; i++) o = append(buf, sizeof buf, o, "%s%d", i ? "," : "", root.b[i]);
       say("fen %s %c %d over %d", buf, root.side ? 'b' : 'w', root.quiet, game_over(&root));
     }
   }

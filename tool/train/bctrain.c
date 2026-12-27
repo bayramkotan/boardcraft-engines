@@ -109,7 +109,7 @@ static void *work(void *arg) {
     float q = 1.0f / (1.0f + expf(-s));
     float t = lambda / (1.0f + expf(-sc / SCALE)) + (1 - lambda) * (res + 1) * 0.5f;
     float err = q - t;
-    j->loss += err * err;
+    j->loss += (double)err * err;
     if (!j->train) continue;
     float ds = 2 * err * q * (1 - q);
     float *go = g.out + b * hidden;
