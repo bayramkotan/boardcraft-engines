@@ -1,4 +1,4 @@
-package com.bayramkotan.boardcraft_engines
+package tech.kotan.boardcraft_engines
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -17,6 +17,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -29,25 +30,95 @@ import java.util.concurrent.TimeUnit
  *                 the connection until either side closes
  * BoardCraft may start the service itself (it is exported) with
  * startForegroundService and the component
- * com.bayramkotan.boardcraft_engines/.EngineHostService.
+ * tech.kotan.boardcraft_engines/.EngineHostService.
+ * The notification has a Stop button (action STOP); a stopped or killed
+ * server does not start again by itself. Stopping also ends the engines
+ * that are running. With no engine running for IDLE_MINUTES the server
+ * stops by itself (BoardCraft starts it again when it needs an engine).
  */
 class EngineHostService : Service() {
     companion object {
         const val PORT = 47811
+        const val EXTRA_PORT = "port"
         private const val CHANNEL = "engine_server"
         private const val NOTIFICATION = 1
+        const val ACTION_STOP = "tech.kotan.boardcraft_engines.STOP"
+        private const val IDLE_MINUTES = 10L
     }
 
     private var server: ServerSocket? = null
+    @Volatile private var port = PORT
     private val pool = Executors.newCachedThreadPool()
+
+    /** Connections and engine processes now open (closed on stop). */
+    private val clients = java.util.Collections.synchronizedSet(mutableSetOf<Socket>())
+    private val processes = java.util.Collections.synchronizedSet(mutableSetOf<Process>())
+
+    /** When the last engine ended (or the server started). */
+    @Volatile private var lastActive = System.currentTimeMillis()
+    private val idle = Executors.newSingleThreadScheduledExecutor()
+    private var idleWatch: java.util.concurrent.ScheduledFuture<*>? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            shutDown()
+            return START_NOT_STICKY
+        }
         startForeground(NOTIFICATION, notification())
+        // A start with another port (changed in the app's settings) moves
+        // the server there; running engines keep their connections.
+        // A start without a port (BoardCraft starting the server) uses the
+        // port saved in the app's settings.
+        val wanted = if (intent != null && intent.hasExtra(EXTRA_PORT)) intent.getIntExtra(EXTRA_PORT, PORT)
+        else savedPort()
+        if (server != null && wanted != port) {
+            try { server?.close() } catch (ignored: IOException) {}
+            server = null
+        }
+        port = if (wanted in 1024..65535) wanted else PORT
         if (server == null) startServer()
-        return START_STICKY
+        lastActive = System.currentTimeMillis()
+        if (idleWatch == null) {
+            idleWatch = idle.scheduleAtFixedRate({
+                val quiet = System.currentTimeMillis() - lastActive
+                if (processes.isEmpty() && quiet > TimeUnit.MINUTES.toMillis(IDLE_MINUTES)) {
+                    android.os.Handler(mainLooper).post { shutDown() }
+                }
+            }, 1, 1, TimeUnit.MINUTES)
+        }
+        return START_NOT_STICKY
     }
+
+    /** The port of the app's settings (prefs.json): the default unless
+     *  the custom port is on. */
+    private fun savedPort(): Int = try {
+        val j = JSONObject(File(filesDir, "prefs.json").readText())
+        val p = j.optInt("port", PORT)
+        if (j.optBoolean("customPort", false) && p in 1024..65535) p else PORT
+    } catch (e: Exception) {
+        PORT
+    }
+
+    /** Closes the port, removes the notification and ends the service. */
+    private fun shutDown() {
+        try { server?.close() } catch (ignored: IOException) {}
+        server = null
+        endAll()
+        idleWatch?.cancel(false)
+        idleWatch = null
+        if (Build.VERSION.SDK_INT >= 24) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
+        stopSelf()
+    }
+
+    private val turkish: Boolean
+        get() = Locale.getDefault().language == "tr"
 
     private fun notification(): Notification {
         val builder = if (Build.VERSION.SDK_INT >= 26) {
@@ -62,11 +133,30 @@ class EngineHostService : Service() {
         }
         val launch = packageManager.getLaunchIntentForPackage(packageName)
         val flags = if (Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0
+        val stop = android.app.PendingIntent.getService(
+            this,
+            1,
+            Intent(this, EngineHostService::class.java).setAction(ACTION_STOP),
+            flags,
+        )
+        // A one-colour icon for the status bar; the app icon if it is missing.
+        val small = resources.getIdentifier("ic_stat_engines", "drawable", packageName)
+            .takeIf { it != 0 } ?: applicationInfo.icon
+        val stopLabel = if (turkish) "Durdur" else "Stop"
+        val action = Notification.Action.Builder(
+            android.graphics.drawable.Icon.createWithResource(this, small),
+            stopLabel,
+            stop,
+        ).build()
         return builder
-            .setSmallIcon(applicationInfo.icon)
+            .setSmallIcon(small)
             .setContentTitle("BoardCraft Engines")
-            .setContentText("Engine server is running")
+            .setContentText(
+                if (turkish) "Motor sunucusu çalışıyor (BoardCraft için)"
+                else "Engine server is running (for BoardCraft)"
+            )
             .setOngoing(true)
+            .addAction(action)
             .setContentIntent(
                 if (launch == null) null
                 else android.app.PendingIntent.getActivity(this, 0, launch, flags)
@@ -78,7 +168,7 @@ class EngineHostService : Service() {
         val s = ServerSocket()
         try {
             s.reuseAddress = true
-            s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT))
+            s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port))
         } catch (e: IOException) {
             // Already served (another start of the service).
             try { s.close() } catch (ignored: IOException) {}
@@ -97,7 +187,20 @@ class EngineHostService : Service() {
         }
     }
 
+    /** Ends every running engine and closes every connection. */
+    private fun endAll() {
+        synchronized(processes) {
+            for (p in processes) p.destroyForcibly()
+            processes.clear()
+        }
+        synchronized(clients) {
+            for (c in clients) try { c.close() } catch (ignored: IOException) {}
+            clients.clear()
+        }
+    }
+
     private fun handle(client: Socket) {
+        clients.add(client)
         try {
             client.use { c ->
                 val input = BufferedReader(InputStreamReader(c.getInputStream(), Charsets.UTF_8))
@@ -110,7 +213,7 @@ class EngineHostService : Service() {
                         out.write(text.toByteArray(Charsets.UTF_8))
                         out.flush()
                     }
-                    first.startsWith("run ") -> run(first.substring(4).trim(), registry, input, out)
+                    first.startsWith("run ") -> run(first.substring(4).trim(), registry, c, input, out)
                     else -> {
                         out.write("error unknown command\n".toByteArray())
                         out.flush()
@@ -118,7 +221,22 @@ class EngineHostService : Service() {
                 }
             }
         } catch (ignored: Exception) {
+        } finally {
+            clients.remove(client)
         }
+    }
+
+    /** Command line arguments of an installed engine (GTP engines). */
+    private fun engineArgs(id: String, registry: File): List<String> {
+        if (!registry.exists()) return emptyList()
+        val engines = JSONObject(registry.readText()).optJSONArray("engines") ?: return emptyList()
+        for (i in 0 until engines.length()) {
+            val e = engines.getJSONObject(i)
+            if (e.optString("id") != id) continue
+            val a = e.optJSONArray("args") ?: return emptyList()
+            return (0 until a.length()).map { a.getString(it) }
+        }
+        return emptyList()
     }
 
     /** Path of an installed engine; only programs inside this app's folder. */
@@ -134,7 +252,7 @@ class EngineHostService : Service() {
         return null
     }
 
-    private fun run(id: String, registry: File, input: BufferedReader, out: OutputStream) {
+    private fun run(id: String, registry: File, client: Socket, input: BufferedReader, out: OutputStream) {
         val exe = enginePath(id, registry)
         if (exe == null) {
             out.write("error no engine $id\n".toByteArray())
@@ -142,7 +260,18 @@ class EngineHostService : Service() {
             return
         }
         exe.setExecutable(true, false)
-        val process = ProcessBuilder(exe.path).directory(exe.parentFile).start()
+        // A program that cannot run here (another processor, a broken
+        // download) answers with the reason instead of a silent hang.
+        val process = try {
+            ProcessBuilder(listOf(exe.path) + engineArgs(id, registry))
+                .directory(exe.parentFile).start()
+        } catch (e: Exception) {
+            val why = (e.message ?: e.javaClass.simpleName).replace('\n', ' ')
+            out.write("error cannot start $id: $why\n".toByteArray(Charsets.UTF_8))
+            out.flush()
+            return
+        }
+        processes.add(process)
         out.write("ok\n".toByteArray())
         out.flush()
         val pump = Thread {
@@ -159,6 +288,9 @@ class EngineHostService : Service() {
                 }
             } catch (ignored: IOException) {
             }
+            // The engine has ended (or crashed): the caller sees the end of
+            // the stream instead of waiting for lines that never come.
+            try { client.shutdownOutput() } catch (ignored: IOException) {}
         }
         pump.isDaemon = true
         pump.start()
@@ -185,12 +317,16 @@ class EngineHostService : Service() {
             } catch (ignored: IOException) {
             }
             if (!process.waitFor(1, TimeUnit.SECONDS)) process.destroyForcibly()
+            processes.remove(process)
+            lastActive = System.currentTimeMillis()
         }
     }
 
     override fun onDestroy() {
         try { server?.close() } catch (ignored: IOException) {}
         server = null
+        endAll()
+        idle.shutdownNow()
         pool.shutdownNow()
         super.onDestroy()
     }

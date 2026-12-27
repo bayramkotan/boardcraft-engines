@@ -3,7 +3,10 @@
 
 Run from the project root after `flutter create` (the CI build runs it
 too; running it again changes nothing):
-  * MainActivity.kt and EngineHostService.kt from tool/android/
+  * the app's id and namespace: tech.kotan.boardcraft_engines, also when
+    the project was made with another one
+  * MainActivity.kt and EngineHostService.kt from tool/android/; copies
+    in another package are removed (the app would start those)
   * the manifest: internet, foreground service and notification
     permissions, and the exported engine server service
   * build.gradle(.kts): libraries unpacked (bc-db is one of them), targetSdk 28 and minSdk 26. Android lets apps that
@@ -29,6 +32,15 @@ def kotlin() -> None:
     # A Java MainActivity from an older template would clash.
     for java in (ROOT / "src/main/java").rglob("MainActivity.java"):
         java.unlink()
+    # Nor may copies stay in another package: up to v0.1.29 the app ran an
+    # old MainActivity from there and never saw the new one.
+    for old in sorted((ROOT / "src").rglob("*.kt")):
+        if old.name in ("MainActivity.kt", "EngineHostService.kt") and old.parent != target:
+            old.unlink()
+            folder = old.parent
+            while folder.name != "kotlin" and not any(folder.iterdir()):
+                folder.rmdir()
+                folder = folder.parent
 
 
 def manifest() -> None:
@@ -72,6 +84,11 @@ def gradle() -> None:
         text = path.read_text(encoding="utf-8")
         kts = name.endswith(".kts")
         eq = " = " if kts else " "
+        for key in ("namespace", "applicationId"):
+            text, n = re.subn(rf'(?m)^(\s*{key}\s*=?\s*)["\'][^"\']*["\']',
+                              rf'\g<1>"{PACKAGE}"', text)
+            if n != 1:
+                sys.exit(f"{path}: {key} not found")
         text = re.sub(r"targetSdk(Version)?\s*=?\s*[\w.]+", f"targetSdk{eq}28", text)
         text = re.sub(r"minSdk(Version)?\s*=?\s*[\w.]+", f"minSdk{eq}26", text)
         mark = "BoardCraft Engines: lint"

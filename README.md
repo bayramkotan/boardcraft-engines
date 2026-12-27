@@ -107,6 +107,10 @@ Get the latest build from
 > **Android:** the app targets API level 28 on purpose — newer targets may
 > not run programs an app downloads (Termux works the same way). That is why
 > it is published here, and later on F-Droid, rather than on Google Play.
+>
+> **From 0.1.29 or older:** since 0.1.30 the Android app has a new id
+> (`tech.kotan.boardcraft_engines`), so it installs beside the old one.
+> Remove the old app; the engines are downloaded again.
 
 ## The engines
 

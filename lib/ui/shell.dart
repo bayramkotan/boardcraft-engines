@@ -455,15 +455,23 @@ class _PlaceBar extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
-                                  label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    height: 1.1,
-                                    fontWeight: FontWeight.w600,
-                                    color: i == selected ? p.text : p.muted,
+                                // A long name gets smaller, not cut.
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 2,
+                                  ),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      label,
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        height: 1.1,
+                                        fontWeight: FontWeight.w600,
+                                        color: i == selected ? p.text : p.muted,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],

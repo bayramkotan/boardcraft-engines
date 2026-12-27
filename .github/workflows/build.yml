@@ -118,6 +118,7 @@ jobs:
       - name: Build APK
         run: |
           flutter build apk --release
+          python3 tool/check_apk.py build/app/outputs/flutter-apk/app-release.apk
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/boardcraft-engines-${GITHUB_REF_NAME}.apk"
 
