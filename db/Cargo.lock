@@ -32,7 +32,7 @@ dependencies = [
 
 [[package]]
 name = "bc-db"
-version = "0.1.27"
+version = "0.1.28"
 dependencies = [
  "encoding_rs",
  "flate2",

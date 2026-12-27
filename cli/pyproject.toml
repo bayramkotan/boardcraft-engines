@@ -6,7 +6,7 @@ build-backend = "maturin"
 
 [project]
 name = "bc-engine"
-description = "BoardCraft Engines from the command line: install, update and run chess, shogi, xiangqi, go and mancala engines, and keep game databases (bc-db)"
+description = "BoardCraft Engines from the command line: install, update and run chess, shogi, xiangqi, go and mancala engines"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "GPL-3.0-or-later" }

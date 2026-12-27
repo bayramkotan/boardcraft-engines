@@ -29,15 +29,9 @@ and more. The list comes from the
 [catalogue](https://github.com/kotan-tech/boardcraft-engines/blob/main/catalog.json),
 so new engines arrive without a new version.
 
-**Game databases.** The package also brings `bc-db`: import, list, search
-and explore records of 18 board games (PGN, PDN, SGF, KIF, CSA).
-
-```
-bc-db import masters games.pgn
-bc-db search masters --player carlsen --won
-bc-db tree masters --moves "e4 c5"
-bc-db help
-```
+**Game databases** are kept by a program of their own,
+[`bc-db`](https://github.com/kotan-tech/boardcraft-engines/blob/main/db/README.md):
+`cargo install bc-db`, `pip install bc-db` or `npm install -g bc-db`.
 
 Install it any of these ways:
 

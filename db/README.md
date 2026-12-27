@@ -24,6 +24,19 @@ bc-db export masters wins.pgn --player carlsen --won
 
 `bc-db help` lists every command and filter.
 
+## Install
+
+```
+cargo install bc-db
+pip install bc-db
+npm install -g bc-db
+```
+
+or take `bc-db-<platform>` from a
+[release](https://github.com/kotan-tech/boardcraft-engines/releases/latest).
+`cargo` compiles SQLite and needs a C compiler. Version 0.1.27 of `bc-engine`
+brought `bc-db` too: update `bc-engine` first if you have that one.
+
 ## Files
 
 It reads PGN, PDN, SGF, KIF, KI2, CSA, USI lines and the PSQ files of gomoku

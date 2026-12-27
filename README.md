@@ -209,9 +209,9 @@ chmod +x bc-engine-freebsd-x64
 
 ### Game databases: `bc-db`
 
-The **Databases** page of the app, and the same thing as a program. It comes
-with `bc-engine` (cargo, pip and npm install both) and with each release as
-`bc-db-<platform>`:
+The **Databases** page of the app, and the same thing as a program of its
+own: `cargo install bc-db`, `pip install bc-db`, `npm install -g bc-db`, or
+`bc-db-<platform>` from a release.
 
 ```
 bc-db import masters games.pgn archive.pgn.zst   # PGN PDN SGF KIF KI2 CSA USI PSQ, zip gz zst

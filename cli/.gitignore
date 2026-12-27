@@ -1,5 +1,4 @@
 /target
 /dist
 /npm/bin/bc-engine-*
-/npm/bin/bc-db-*
 /npm/README.md

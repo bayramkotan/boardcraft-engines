@@ -1,0 +1,18 @@
+{
+  "name": "bc-db",
+  "version": "0.1.28",
+  "description": "BoardCraft game databases from the command line: import, list, search and explore records of 18 board games (PGN, PDN, SGF, KIF)",
+  "license": "GPL-3.0-or-later",
+  "author": "Kotan Tech",
+  "homepage": "https://boardcraft.me/engines/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kotan-tech/boardcraft-engines.git",
+    "directory": "db"
+  },
+  "keywords": ["chess", "go", "shogi", "database", "pgn", "sgf", "kif"],
+  "bin": { "bc-db": "bin/bc-db.js" },
+  "files": ["bin/", "README.md"],
+  "os": ["linux", "win32", "darwin", "freebsd"],
+  "engines": { "node": ">=16" }
+}
