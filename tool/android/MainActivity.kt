@@ -3,6 +3,7 @@ package tech.kotan.boardcraft_engines
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -44,6 +45,7 @@ class MainActivity : FlutterActivity() {
                     "stop" -> {
                         // The service's own stop: closes the port, ends the
                         // engines and removes the notification.
+                        EngineHostService.stopOldApp(this)
                         try {
                             startService(Intent(intent).setAction(EngineHostService.ACTION_STOP))
                         } catch (e: Exception) {
@@ -51,6 +53,38 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(null)
                     }
+                    // Is the app of before v0.1.30 (another id) still here?
+                    "oldApp" -> result.success(
+                        try {
+                            packageManager.getPackageInfo(EngineHostService.OLD_APP, 0)
+                            true
+                        } catch (e: Exception) {
+                            false
+                        }
+                    )
+                    // Android asks the player before it removes it.
+                    "removeOldApp" -> result.success(
+                        try {
+                            startActivity(
+                                Intent(Intent.ACTION_DELETE,
+                                    Uri.parse("package:" + EngineHostService.OLD_APP))
+                            )
+                            true
+                        } catch (e: Exception) {
+                            false
+                        }
+                    )
+                    // A web page in the browser (lib/open_link.dart).
+                    "browse" -> result.success(
+                        try {
+                            startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(call.argument<String>("url")!!))
+                            )
+                            true
+                        } catch (e: Exception) {
+                            false
+                        }
+                    )
                     // Where bc-db (libbcdb.so) was unpacked.
                     "libraryDir" -> result.success(applicationInfo.nativeLibraryDir)
                     // May the app write to the Download folder? Asks if needed.

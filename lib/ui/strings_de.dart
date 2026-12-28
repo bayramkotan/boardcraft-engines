@@ -97,6 +97,13 @@ class SDe extends S {
   String get serverOff => 'Engine-Server ist gestoppt';
 
   @override
+  String get oldAppTitle => 'Das alte BoardCraft Engines ist noch installiert';
+
+  @override
+  String get oldAppBody =>
+      'Sein Server steht diesem im Weg. Entferne es und lade seine Engines hier neu herunter.';
+
+  @override
   String get serverAsk => 'Engine-Server starten?';
 
   @override

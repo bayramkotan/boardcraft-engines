@@ -96,6 +96,12 @@ class SZh extends S {
   String get serverOff => '引擎服务器已停止';
 
   @override
+  String get oldAppTitle => '旧版 BoardCraft Engines 仍然存在';
+
+  @override
+  String get oldAppBody => '它的服务器会妨碍本应用。请将其卸载，并在这里重新下载引擎。';
+
+  @override
   String get serverAsk => '启动引擎服务器?';
 
   @override

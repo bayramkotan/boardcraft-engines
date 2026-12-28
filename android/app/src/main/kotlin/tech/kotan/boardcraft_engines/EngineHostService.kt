@@ -4,6 +4,8 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
@@ -25,6 +27,7 @@ import java.util.concurrent.TimeUnit
  * The engine server: runs the installed engines for BoardCraft, because
  * only this app may run programs from its own folder. It listens on
  * 127.0.0.1:47811 (this device only). A client sends one line:
+ *   who        -> this app's id, then the connection closes
  *   list       -> registry.json, then the connection closes
  *   run <id>   -> "ok", then the engine's input and output are joined to
  *                 the connection until either side closes
@@ -44,9 +47,24 @@ class EngineHostService : Service() {
         private const val NOTIFICATION = 1
         const val ACTION_STOP = "tech.kotan.boardcraft_engines.STOP"
         private const val IDLE_MINUTES = 10L
+
+        /** The app's id up to v0.1.29. When it is still installed, its
+         *  server holds the port, starts again by itself and has no Stop. */
+        const val OLD_APP = "com.bayramkotan.boardcraft_engines"
+
+        /** Ends the server of the old app; true when it was running. */
+        fun stopOldApp(context: Context): Boolean = try {
+            context.stopService(
+                Intent().setComponent(ComponentName(OLD_APP, "$OLD_APP.EngineHostService"))
+            )
+        } catch (e: Exception) {
+            false
+        }
     }
 
-    private var server: ServerSocket? = null
+    @Volatile private var server: ServerSocket? = null
+    /** Off from Stop until the next start. */
+    @Volatile private var wanted = false
     @Volatile private var port = PORT
     private val pool = Executors.newCachedThreadPool()
 
@@ -71,13 +89,14 @@ class EngineHostService : Service() {
         // the server there; running engines keep their connections.
         // A start without a port (BoardCraft starting the server) uses the
         // port saved in the app's settings.
-        val wanted = if (intent != null && intent.hasExtra(EXTRA_PORT)) intent.getIntExtra(EXTRA_PORT, PORT)
+        val asked = if (intent != null && intent.hasExtra(EXTRA_PORT)) intent.getIntExtra(EXTRA_PORT, PORT)
         else savedPort()
-        if (server != null && wanted != port) {
+        if (server != null && asked != port) {
             try { server?.close() } catch (ignored: IOException) {}
             server = null
         }
-        port = if (wanted in 1024..65535) wanted else PORT
+        port = if (asked in 1024..65535) asked else PORT
+        wanted = true
         if (server == null) startServer()
         lastActive = System.currentTimeMillis()
         if (idleWatch == null) {
@@ -103,6 +122,7 @@ class EngineHostService : Service() {
 
     /** Closes the port, removes the notification and ends the service. */
     private fun shutDown() {
+        wanted = false
         try { server?.close() } catch (ignored: IOException) {}
         server = null
         endAll()
@@ -164,15 +184,31 @@ class EngineHostService : Service() {
             .build()
     }
 
+    /** Opens the port. When something holds it (the server of the old app)
+     *  that one is ended and the port tried again for some seconds; a
+     *  server that cannot open its port does not stay in the bar. */
     private fun startServer() {
+        stopOldApp(this)
+        if (openPort()) return
+        pool.execute {
+            for (i in 1..20) {
+                try { Thread.sleep(250) } catch (e: InterruptedException) { return@execute }
+                if (!wanted || openPort()) return@execute
+            }
+            android.os.Handler(mainLooper).post { if (server == null) shutDown() }
+        }
+    }
+
+    @Synchronized
+    private fun openPort(): Boolean {
+        if (server != null) return true
         val s = ServerSocket()
         try {
             s.reuseAddress = true
             s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port))
         } catch (e: IOException) {
-            // Already served (another start of the service).
             try { s.close() } catch (ignored: IOException) {}
-            return
+            return false
         }
         server = s
         pool.execute {
@@ -185,6 +221,7 @@ class EngineHostService : Service() {
                 }
             }
         }
+        return true
     }
 
     /** Ends every running engine and closes every connection. */
@@ -208,6 +245,10 @@ class EngineHostService : Service() {
                 val first = input.readLine()?.trim() ?: return
                 val registry = File(filesDir, "registry.json")
                 when {
+                    first == "who" -> {
+                        out.write("$packageName\n".toByteArray(Charsets.UTF_8))
+                        out.flush()
+                    }
                     first == "list" -> {
                         val text = if (registry.exists()) registry.readText() else "{\"engines\":[]}"
                         out.write(text.toByteArray(Charsets.UTF_8))

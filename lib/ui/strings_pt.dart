@@ -97,6 +97,13 @@ class SPt extends S {
   String get serverOff => 'O servidor de motores está parado';
 
   @override
+  String get oldAppTitle => 'O antigo BoardCraft Engines ainda está instalado';
+
+  @override
+  String get oldAppBody =>
+      'O servidor dele atrapalha este. Remova-o e baixe os motores aqui de novo.';
+
+  @override
   String get serverAsk => 'Iniciar o servidor de motores?';
 
   @override

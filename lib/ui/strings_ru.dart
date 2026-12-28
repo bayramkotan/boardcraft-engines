@@ -97,6 +97,13 @@ class SRu extends S {
   String get serverOff => 'Сервер движков остановлен';
 
   @override
+  String get oldAppTitle => 'Старый BoardCraft Engines ещё установлен';
+
+  @override
+  String get oldAppBody =>
+      'Его сервер мешает этому. Удалите его и снова скачайте движки здесь.';
+
+  @override
   String get serverAsk => 'Запустить сервер движков?';
 
   @override

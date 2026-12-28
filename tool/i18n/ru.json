@@ -370,5 +370,7 @@
  "system": "системная",
  "the file is not on the server yet (try Refresh later)": "файла пока нет на сервере (попробуйте «Обновить» позже)",
  "the secure connection could not be made (check the date and time)": "не удалось установить защищённое соединение (проверьте дату и время)",
- "with notes": "с примечаниями"
+ "with notes": "с примечаниями",
+ "The old BoardCraft Engines is still installed": "Старый BoardCraft Engines ещё установлен",
+ "Its server gets in the way of this one. Remove it; download its engines again here.": "Его сервер мешает этому. Удалите его и снова скачайте движки здесь."
 }

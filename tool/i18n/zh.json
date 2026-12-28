@@ -370,5 +370,7 @@
  "system": "跟随系统",
  "the file is not on the server yet (try Refresh later)": "服务器上还没有该文件（稍后再试“刷新”）",
  "the secure connection could not be made (check the date and time)": "无法建立安全连接（请检查日期和时间）",
- "with notes": "有注解"
+ "with notes": "有注解",
+ "The old BoardCraft Engines is still installed": "旧版 BoardCraft Engines 仍然存在",
+ "Its server gets in the way of this one. Remove it; download its engines again here.": "它的服务器会妨碍本应用。请将其卸载，并在这里重新下载引擎。"
 }

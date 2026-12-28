@@ -97,6 +97,13 @@ class SFr extends S {
   String get serverOff => 'Le serveur de moteurs est arrêté';
 
   @override
+  String get oldAppTitle => 'L\'ancien BoardCraft Engines est encore installé';
+
+  @override
+  String get oldAppBody =>
+      'Son serveur gêne celui-ci. Supprimez-le et téléchargez à nouveau ses moteurs ici.';
+
+  @override
   String get serverAsk => 'Démarrer le serveur de moteurs ?';
 
   @override

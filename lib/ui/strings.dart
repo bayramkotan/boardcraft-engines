@@ -119,6 +119,14 @@ class S {
       _t('Engine server is running', 'Motor sunucusu çalışıyor');
   String get serverOff =>
       _t('Engine server is stopped', 'Motor sunucusu durdu');
+  String get oldAppTitle => _t(
+    'The old BoardCraft Engines is still installed',
+    'Eski BoardCraft Engines hâlâ kurulu',
+  );
+  String get oldAppBody => _t(
+    'Its server gets in the way of this one. Remove it; download its engines again here.',
+    'Onun sunucusu bununkinin yerini kaplıyor. Eskisini kaldırın, motorlarını buradan yeniden indirin.',
+  );
   String get serverAsk =>
       _t('Start the engine server?', 'Motor sunucusu başlatılsın mı?');
   String get serverAskBody => _t(

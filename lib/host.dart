@@ -3,12 +3,14 @@
 // programs from its own folder). BoardCraft connects to 127.0.0.1:47811
 // (or the port chosen in Settings when "Custom port" is on)
 // and sends one line:
+//   who             -> this app's id, then the connection closes
 //   list            -> the registry (JSON), then the connection closes
 //   run <id>        -> the engine starts; from then on every line is
 //                      passed to it and every line it prints comes back
 // The service itself is Kotlin (tool/android/EngineHostService.kt); this
 // file only starts, stops and asks about it.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -25,6 +27,10 @@ class EngineHost {
 
   static bool get supported => Platform.isAndroid;
 
+  static const _id = 'tech.kotan.boardcraft_engines';
+
+  /// Is this app's server running? Another program on the port (such as
+  /// the app of before v0.1.30, which had another id) does not count.
   static Future<bool> running() async {
     if (!supported) return false;
     try {
@@ -33,8 +39,30 @@ class EngineHost {
         hostPort,
         timeout: const Duration(milliseconds: 600),
       );
+      s.write('who\n');
+      await s.flush();
+      final answer = await s
+          .cast<List<int>>()
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .join()
+          .timeout(const Duration(seconds: 2));
       s.destroy();
-      return true;
+      return answer.trim() == _id;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The app of before v0.1.30 is still installed.
+  static Future<bool> oldApp() => _ask('oldApp');
+
+  /// Android's own question whether to remove it.
+  static Future<bool> removeOldApp() => _ask('removeOldApp');
+
+  static Future<bool> _ask(String method) async {
+    if (!supported) return false;
+    try {
+      return await _channel.invokeMethod<bool>(method) ?? false;
     } catch (_) {
       return false;
     }

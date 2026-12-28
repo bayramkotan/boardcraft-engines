@@ -97,6 +97,13 @@ class SEs extends S {
   String get serverOff => 'El servidor de motores está detenido';
 
   @override
+  String get oldAppTitle => 'El antiguo BoardCraft Engines sigue instalado';
+
+  @override
+  String get oldAppBody =>
+      'Su servidor estorba a este. Elimínalo y descarga aquí de nuevo sus motores.';
+
+  @override
   String get serverAsk => '¿Iniciar el servidor de motores?';
 
   @override

@@ -96,6 +96,12 @@ class SJa extends S {
   String get serverOff => 'エンジンサーバー停止中';
 
   @override
+  String get oldAppTitle => '古い BoardCraft Engines がまだ入っています';
+
+  @override
+  String get oldAppBody => '古いサーバーがこのサーバーの邪魔をしています。削除して、エンジンをここで再ダウンロードしてください。';
+
+  @override
   String get serverAsk => 'エンジンサーバーを起動しますか?';
 
   @override

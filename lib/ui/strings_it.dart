@@ -97,6 +97,13 @@ class SIt extends S {
   String get serverOff => 'Il server dei motori è fermo';
 
   @override
+  String get oldAppTitle => 'Il vecchio BoardCraft Engines è ancora installato';
+
+  @override
+  String get oldAppBody =>
+      'Il suo server ostacola questo. Rimuovilo e scarica di nuovo qui i suoi motori.';
+
+  @override
   String get serverAsk => 'Avviare il server dei motori?';
 
   @override

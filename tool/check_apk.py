@@ -38,7 +38,7 @@ def problems(path: str) -> list[str]:
     if in_manifest(OLD) or OLD.replace(".", "/").encode() in code:
         bad.append(f"the old package {OLD} is still there")
     # What the app asks MainActivity for, and the notification's button.
-    for word in ("libraryDir", "storage", f"{PACKAGE}.STOP"):
+    for word in ("libraryDir", "storage", "browse", "removeOldApp", f"{PACKAGE}.STOP"):
         if word.encode() not in code:
             bad.append(f'"{word}" is not in the code')
     return bad

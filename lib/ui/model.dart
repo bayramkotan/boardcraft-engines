@@ -23,6 +23,9 @@ class EnginesModel extends ChangeNotifier {
   late final DatabaseModel databases = DatabaseModel(store);
   Catalog? catalog;
   bool hostOn = false;
+
+  /// The app of before v0.1.30 is still on this phone.
+  bool oldApp = false;
   bool refreshing = false;
 
   /// Engine id -> download progress (null fraction: size unknown).
@@ -129,11 +132,13 @@ class EnginesModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> checkHost() async {
-    // The service needs a moment to open its port after a start.
-    for (var i = 0; i < 6; i++) {
+  /// Asks whether the server runs. After a start or a stop the service
+  /// needs a moment: [want] is the answer to wait for (none: one look).
+  Future<void> checkHost({bool? want}) async {
+    oldApp = await EngineHost.oldApp();
+    for (var i = 0; i < 12; i++) {
       final on = await EngineHost.running();
-      if (on || i == 5) {
+      if (want == null || on == want || i == 11) {
         hostOn = on;
         notifyListeners();
         return;
@@ -148,7 +153,20 @@ class EnginesModel extends ChangeNotifier {
     } else {
       await EngineHost.stop();
     }
-    await checkHost();
+    await checkHost(want: on);
+  }
+
+  /// Removes the old app and looks again when the player is back.
+  Future<void> removeOldApp() async {
+    await EngineHost.removeOldApp();
+    for (var i = 0; i < 60 && oldApp; i++) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      final still = await EngineHost.oldApp();
+      if (still != oldApp) {
+        oldApp = still;
+        notifyListeners();
+      }
+    }
   }
 
   /// Changes the server's port; a running server opens the new one.
@@ -161,7 +179,7 @@ class EnginesModel extends ChangeNotifier {
     });
     if (hostOn && hostPort != before) {
       await EngineHost.start();
-      await checkHost();
+      await checkHost(want: true);
     }
     notifyListeners();
   }

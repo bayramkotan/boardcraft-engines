@@ -52,6 +52,8 @@ def manifest() -> None:
         "android.permission.POST_NOTIFICATIONS",
         # Games are exported to the Download folder.
         "android.permission.WRITE_EXTERNAL_STORAGE",
+        # Offers to remove the app of before v0.1.30 (another id).
+        "android.permission.REQUEST_DELETE_PACKAGES",
     ]
     for p in perms:
         if p not in text:

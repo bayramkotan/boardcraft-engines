@@ -370,5 +370,7 @@
  "system": "システム",
  "the file is not on the server yet (try Refresh later)": "ファイルはまだサーバーにありません（しばらくして「更新」を試してください）",
  "the secure connection could not be made (check the date and time)": "安全な接続を確立できませんでした（日付と時刻を確認してください）",
- "with notes": "注釈つき"
+ "with notes": "注釈つき",
+ "The old BoardCraft Engines is still installed": "古い BoardCraft Engines がまだ入っています",
+ "Its server gets in the way of this one. Remove it; download its engines again here.": "古いサーバーがこのサーバーの邪魔をしています。削除して、エンジンをここで再ダウンロードしてください。"
 }

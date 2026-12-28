@@ -211,6 +211,11 @@ class _EnginesPageState extends State<EnginesPage> {
                       padding: EdgeInsets.fromLTRB(pad, 16, pad, 0),
                       child: _ServerStrip(model: m),
                     ),
+                  if (m.oldApp)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                      child: _OldAppStrip(model: m),
+                    ),
                   if (updates.isNotEmpty)
                     Padding(
                       padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
@@ -569,6 +574,39 @@ class _ServerStrip extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Switch(value: on, onChanged: model.setHost),
+        ],
+      ),
+    );
+  }
+}
+
+/// The app of before v0.1.30 (another id) still holds the server's port.
+class _OldAppStrip extends StatelessWidget {
+  const _OldAppStrip({required this.model});
+
+  final EnginesModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final s = S.instance;
+    return Panel(
+      highlight: p.bad,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            s.oldAppTitle,
+            style: TextStyle(fontWeight: FontWeight.w700, color: p.text),
+          ),
+          const SizedBox(height: 4),
+          Text(s.oldAppBody, style: TextStyle(color: p.muted, height: 1.4)),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: model.removeOldApp,
+            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            label: Text(s.remove),
+          ),
         ],
       ),
     );

@@ -370,5 +370,7 @@
  "system": "sistema",
  "the file is not on the server yet (try Refresh later)": "o arquivo ainda não está no servidor (tente Atualizar mais tarde)",
  "the secure connection could not be made (check the date and time)": "não foi possível estabelecer a conexão segura (verifique a data e a hora)",
- "with notes": "com notas"
+ "with notes": "com notas",
+ "The old BoardCraft Engines is still installed": "O antigo BoardCraft Engines ainda está instalado",
+ "Its server gets in the way of this one. Remove it; download its engines again here.": "O servidor dele atrapalha este. Remova-o e baixe os motores aqui de novo."
 }

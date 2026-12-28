@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../engine_protocol.dart';
 import '../host.dart';
+import '../open_link.dart';
 import '../prefs.dart';
 import '../store.dart';
 import 'model.dart';
@@ -662,7 +663,7 @@ class SettingsPage extends StatelessWidget {
                                       size: 16,
                                     ),
                                     label: const Text('GitHub'),
-                                    onPressed: () => copyText(
+                                    onPressed: () => _openPage(
                                       context,
                                       'https://github.com/kotan-tech/boardcraft-engines',
                                     ),
@@ -676,6 +677,16 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  const Panel(
+                    padding: EdgeInsets.symmetric(vertical: 4),
+                    child: Column(
+                      children: [
+                        _SiteLink('boardcraft', 'BoardCraft', 'boardcraft.me'),
+                        _SiteLink('kotan-tech', 'Kotan Tech', 'kotan.tech'),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -684,6 +695,36 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens [url] in the browser; without one it is copied.
+Future<void> _openPage(BuildContext context, String url) async {
+  if (await openLink(url) || !context.mounted) return;
+  copyText(context, url);
+}
+
+/// A site of ours with its logo; a tap opens it.
+class _SiteLink extends StatelessWidget {
+  const _SiteLink(this.logo, this.name, this.address);
+
+  final String logo, name, address;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: ClipRRect(
+      borderRadius: BorderRadius.circular(9),
+      child: Image.asset(
+        'assets/$logo.webp',
+        width: 40,
+        height: 40,
+        filterQuality: FilterQuality.medium,
+      ),
+    ),
+    title: Text(name),
+    subtitle: Text(address),
+    trailing: const Icon(Icons.open_in_new_rounded, size: 20),
+    onTap: () => _openPage(context, 'https://$address'),
+  );
 }
 
 /// The server's port: digits only, applied with the button (or Enter)
