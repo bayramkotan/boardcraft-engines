@@ -13,7 +13,10 @@ import json
 import os
 import sys
 
+from missing import missing, report as table
+
 folder = sys.argv[1] if len(sys.argv) > 1 else "."
+reasons = {}
 for f in sorted(os.listdir(folder)):
     if f.startswith("smoke-") and f.endswith(".json"):
         with open(os.path.join(folder, f), encoding="utf-8") as fh:
@@ -25,6 +28,7 @@ for f in sorted(os.listdir(folder)):
             print(f"::warning::{f}: no engine played, the report is not used")
             failed = []
         for bad in failed:
+            reasons[bad] = "does not play: " + report.get("why", {}).get(bad, "")
             if os.path.isfile(os.path.join(folder, bad)):
                 os.remove(os.path.join(folder, bad))
                 print(f"::warning::{bad} does not play: not in this release")
@@ -39,16 +43,11 @@ for f in files:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     sums[f] = h.hexdigest()
-with open(os.path.join(folder, "builds.json"), "w") as out:
-    json.dump({"files": files, "sha256": sums}, out, indent=1)
-print(f"builds.json: {len(files)} files")
-
 # Engines of the catalogue that are not here are not offered in the app.
 # Said aloud, so that one that stopped building is noticed. The Macs' own
 # files come later (release_add.py).
-root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-with open(os.path.join(root, "catalog.json"), encoding="utf-8") as fh:
-    for e in json.load(fh)["engines"]:
-        for platform, asset in e["files"].items():
-            if "://" not in asset and not platform.startswith("macos") and asset not in sums:
-                print(f"::warning::{e['id']} is missing for {platform} ({asset})")
+lacking = missing(set(files), reasons, macs=False)
+with open(os.path.join(folder, "builds.json"), "w") as out:
+    json.dump({"files": files, "sha256": sums, "missing": lacking}, out, indent=1)
+print(f"builds.json: {len(files)} files")
+table(lacking, "Engines missing in this release (without macOS)")

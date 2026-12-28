@@ -2,10 +2,10 @@
 # Builds the engines BoardCraft Engines offers on macOS (Apple silicon),
 # from the same unmodified sources as the other platforms (see
 # build_engines.sh): its own BoardCraft Mancala, Shatranj and Classics,
-# Stockfish 19, Pikafish, Berserk, Ethereal (classical), Caissa,
-# Stormphrax, Lc0 (also for the Maia networks), KataGo (Eigen CPU backend)
-# and GNU Go. Fairy-Stockfish, RubiChess, Obsidian and Koivisto, which do
-# not build here, and everything for Intel Macs come from build_cross.sh.
+# Stockfish 19, Pikafish, Berserk, Caissa, Lc0 (also for
+# the Maia networks), KataGo (Eigen CPU backend) and GNU Go.
+# Fairy-Stockfish, RubiChess, Obsidian, Koivisto, Ethereal and Stormphrax,
+# which do not build or play here, and everything for Intel Macs come from build_cross.sh.
 # The networks and data files (pikafish.nnue, the Lc0/Maia networks,
 # KataGo's network and settings) come from the Linux job and serve every
 # platform.
@@ -78,15 +78,9 @@ more() { # engine repo tag dir program make-args...
 }
 more berserk jhonnold/berserk "" src 'berserk*' \
   build ARCH=arm64 ARM64=-mcpu=apple-m1 CC=clang
-more ethereal AndyGrant/Ethereal "" src 'ethereal*' \
-  basic CC=clang EXE=ethereal 'CFLAGS=-O3 -std=gnu11 -DNDEBUG -DUSE_NNUE=0' 'LIBS=-pthread -lm'
 more caissa Witek902/Caissa "" src 'caissa*' \
   neon EXE=caissa CC=clang++ LIBS= \
   'FLAGS=-std=c++20 -O3 -flto -fno-rtti -fno-exceptions -fomit-frame-pointer -fno-math-errno -fno-trapping-math -w'
-# Stormphrax's own build for the machine it runs on (Apple silicon has the
-# dot product its fastest arm64 path uses); it permutes its network for it.
-more stormphrax Ciekce/Stormphrax "" . 'stormphrax*' \
-  EXE=stormphrax CC=clang CXX=clang++
 
 # Lc0 (and the Maia networks it plays with): the release tag the Android
 # build uses, through meson with Apple's Accelerate for BLAS; built for

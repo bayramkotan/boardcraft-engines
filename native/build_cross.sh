@@ -5,9 +5,10 @@
 # makes the programs for
 #   linux-arm64 windows-arm64 macos-x64 freebsd-x64 freebsd-arm64
 # and the ones the native jobs do not make for the older platforms:
-#   linux-x64      Lc0 (also for Maia), KataGo, GNU Go
-#   windows-x64    Lc0 (also for Maia), KataGo, GNU Go
-#   macos-arm64    Fairy-Stockfish, RubiChess, Obsidian, Koivisto
+#   linux-x64      Lc0 (also for Maia), KataGo, GNU Go, Ethereal
+#   windows-x64    Lc0 (also for Maia), KataGo, GNU Go, Obsidian
+#   macos-arm64    Fairy-Stockfish, RubiChess, Obsidian, Koivisto, Ethereal,
+#                  Stormphrax
 #   android-arm64  Obsidian, Koivisto            (with the Android NDK)
 #   android-x64    Obsidian, Koivisto, Stormphrax (with the Android NDK)
 #
@@ -43,8 +44,11 @@ SUMMARY=()
 ALL="bc-mancala bc-shatranj bc-classics bc-draughts scan stockfish fairy-stockfish pikafish rubichess berserk ethereal obsidian stormphrax koivisto caissa lc0 katago gnugo"
 default_engines() {
   case "$1" in
-    linux-x64|windows-x64) echo "lc0 katago gnugo" ;;
-    macos-arm64) echo "fairy-stockfish rubichess obsidian koivisto" ;;
+    # Ethereal made by GCC 15 (linux-x64) and Obsidian made by MinGW's GCC
+    # (windows-x64) build but stop at their first move; clang's play.
+    linux-x64) echo "lc0 katago gnugo ethereal" ;;
+    windows-x64) echo "lc0 katago gnugo obsidian" ;;
+    macos-arm64) echo "fairy-stockfish rubichess obsidian koivisto ethereal stormphrax" ;;
     android-arm64) echo "obsidian koivisto" ;;
     android-x64) echo "obsidian koivisto stormphrax" ;;
     *) echo "$ALL" ;;
@@ -305,6 +309,13 @@ build() { # engine
       src="$(copy_of "$e" "$PLAT")" || { finish "$e" ""; return; }
       n="$(grep 'NNUEDEFAULT ' "$src/src/RubiChess.h" | awk '{print $3}' | tr -d '\r')"
       net_in "$n" "$src/src"
+      # On a Mac it takes memory for its AVX2 network from malloc, which
+      # aligns to 16 bytes where 64 are needed: on an Intel Mac it stopped
+      # at once.
+      if [ "$OS_NAME" = macos ]; then
+        sed -i 's/^#define allocalign64(x) malloc(x)/static inline void* bc_align64(size_t n) { void* p = nullptr; return posix_memalign(\&p, 64, n) ? nullptr : p; }\n#define allocalign64(x) bc_align64(x)/' "$src/src/RubiChess.h"
+        grep -q bc_align64 "$src/src/RubiChess.h" || { finish "$e" ""; return; }
+      fi
       local rarch=x86-64-avx2
       [ "$CPU_NAME" = arm64 ] && rarch=armv8
       # Its old zlib takes every Apple system for Mac OS 9 and defines
@@ -339,6 +350,7 @@ build() { # engine
         sed -i 's/_setjmp(thread->jbuffer, NULL)/setjmp(thread->jbuffer)/' "$src/src/search.c"
         export BC_FORCE_INCLUDE="$TB/include/mm.h"
       fi
+      [ "$OS_NAME" = macos ] && export BC_FORCE_INCLUDE="$HERE/bigstack.h"
       (cd "$src/src" && inside make basic CC=clang EXE=ethereal \
         "CFLAGS=-O3 -std=gnu11 -DNDEBUG -DUSE_NNUE=0 $pop -flto" "LIBS=-pthread -lm")
       made="$src/src/ethereal"

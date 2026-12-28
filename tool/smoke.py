@@ -8,7 +8,8 @@ catalog.json). A program that gives no move in any of them has failed.
         [--only stockfish,lc0] [--report smoke.json]
 
 Prints a table (also into the run summary of GitHub Actions) and writes
-the report: {"platform": ..., "passed": [files], "failed": [files]}.
+the report: {"platform": ..., "passed": [files], "failed": [files],
+"why": {file: reason}}.
 tool/release_sums.py leaves failed files out of the release list, so the
 app never offers an engine that does not run. Always ends with 0.
 """
@@ -135,7 +136,7 @@ def main():
     only = set(filter(None, o.only.split(",")))
     with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
         engines = json.load(f)["engines"]
-    rows, ok, bad = [], set(), set()
+    rows, ok, bad, why = [], set(), set(), {}
     for e in engines:
         asset = e["files"].get(o.platform)
         if not asset or (only and e["id"] not in only):
@@ -162,6 +163,7 @@ def main():
                     if attempt == 2:
                         rows.append((e["id"], game, f"FAILED: {x}"))
                         bad.add(asset)
+                        why[asset] = " ".join(f"{x}".split())[:200]
                 finally:
                     if eng:
                         eng.close()
@@ -175,7 +177,8 @@ def main():
     if o.report:
         with open(o.report, "w", encoding="utf-8") as f:
             json.dump({"platform": o.platform, "passed": sorted(ok),
-                       "failed": sorted(bad - ok)}, f, indent=1)
+                       "failed": sorted(bad - ok),
+                       "why": {k: why[k] for k in sorted(bad - ok)}}, f, indent=1)
     print(f"{o.platform}: {len(ok)} files play, {len(bad - ok)} do not")
 
 

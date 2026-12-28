@@ -410,7 +410,7 @@ jobs:
       # Only what the virtual machine needs is copied into it.
       - name: Leave out the other platforms
         if: matrix.platform == 'freebsd-x64'
-        run: find files -type f ! -name '*-freebsd-x64' ! -name '*.nnue' ! -name '*.gz' ! -name '*.cfg' -delete
+        run: find files -type f ! -name '*-freebsd-x64' ! -name '*.nnue' ! -name '*.gz' ! -name '*.cfg' ! -name scan-eval -delete
 
       # In a virtual machine: GitHub has no FreeBSD machines.
       - name: Try the engines (FreeBSD)

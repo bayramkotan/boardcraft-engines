@@ -210,7 +210,7 @@ recipe() {
       rubichess)  echo "src|build ARCH=armv8 COMP=ndk EVALFILE=default CXX=$cc++ MYCC=$cc AR=$NDK_BIN/llvm-ar|RubiChess*" ;;
       berserk)    echo "src|build ARCH=arm64 ARM64=-march=armv8-a CC=$cc|berserk*" ;;
       caissa)     echo "src|neon EXE=caissa CC=$cc++ LIBS= 'FLAGS=-std=c++20 -O3 -flto -fno-rtti -fno-exceptions -fomit-frame-pointer -fno-math-errno -fno-trapping-math -w -static-libstdc++'|caissa*" ;;
-      ethereal)   echo "src|basic CC=$cc EXE=ethereal 'CFLAGS=-O3 -std=gnu11 -DNDEBUG -DUSE_NNUE=0' 'LIBS=-pthread -lm'|ethereal*" ;;
+      ethereal)   echo "src|basic CC=$cc EXE=ethereal 'CFLAGS=-O3 -std=gnu11 -DNDEBUG -DUSE_NNUE=0 -include $HERE/bigstack.h' 'LIBS=-pthread -lm'|ethereal*" ;;
       stormphrax) echo ".|-f build.mk TYPE=native IS_CALLED_FROM_MAKEFILE=yea EXE=stormphrax CC=$cc CXX=$cc++ 'FLAGS_NATIVE=-DSP_NATIVE -march=armv8-a -DSP_DISABLE_NEON_DOTPROD' LDFLAGS=-static-libstdc++ \"VERSION=\$(cat version.txt)\" \"EVALFILE=\$(cat network.txt).nnue\" -o tmp/permute-native|stormphrax*" ;;
     esac
     return
@@ -222,7 +222,7 @@ recipe() {
       rubichess)  echo "src|build ARCH=x86-64-sse4-popcnt COMP=ndk EVALFILE=default CXX=$cc++ MYCC=$cc AR=$NDK_BIN/llvm-ar|RubiChess*" ;;
       berserk)    echo "src|build ARCH=sse41 CC=$cc|berserk*" ;;
       caissa)     echo "src|sse4 EXE=caissa CC=$cc++ LIBS= 'FLAGS=-std=c++20 -O3 -flto -fno-rtti -fno-exceptions -fomit-frame-pointer -fno-math-errno -fno-trapping-math -w -static-libstdc++ -msse4.1 -mpopcnt'|caissa*" ;;
-      ethereal)   echo "src|basic CC=$cc EXE=ethereal 'CFLAGS=-O3 -std=gnu11 -DNDEBUG -DUSE_NNUE=0 -DUSE_POPCNT -mpopcnt' 'LIBS=-pthread -lm'|ethereal*" ;;
+      ethereal)   echo "src|basic CC=$cc EXE=ethereal 'CFLAGS=-O3 -std=gnu11 -DNDEBUG -DUSE_NNUE=0 -DUSE_POPCNT -mpopcnt -include $HERE/bigstack.h' 'LIBS=-pthread -lm'|ethereal*" ;;
     esac
     return
   fi
@@ -234,7 +234,7 @@ recipe() {
       # Its makefile adds Linux linker flags from the build machine.
       berserk)    echo "src|build ARCH=avx2 CC=x86_64-w64-mingw32-gcc KERNEL=Windows 'LIBS=-pthread -lm -static -Wl,--stack,8388608'|berserk*" ;;
       ethereal)   echo "src|avx2-popcnt CC=x86_64-w64-mingw32-gcc EXT=.exe|Ethereal-avx2*" ;;
-      obsidian)   echo ".|nopgo build=avx2 $win|Obsidian*" ;;
+      # Obsidian: build_cross.sh (MinGW's stops at its first move).
       # Clang only: clang for the MinGW target with lld; the network
       # permuter comes from the Linux build (same avx2-bmi2 layout).
       stormphrax) echo ".|avx2-bmi2 EXE=stormphrax OS=Windows_NT 'CC=clang --target=x86_64-w64-mingw32' 'CXX=clang++ --target=x86_64-w64-mingw32' 'LDFLAGS=-fuse-ld=lld -static'|stormphrax*" ;;
@@ -246,7 +246,7 @@ recipe() {
   case "$1" in
     rubichess)  echo "src|build ARCH=x86-64-avx2 EVALFILE=default|RubiChess*" ;;
     berserk)    echo "src|build ARCH=avx2 CC=clang|berserk*" ;;
-    ethereal)   echo "src|avx2-popcnt CC=gcc|Ethereal-avx2*" ;;
+    # Ethereal: build_cross.sh (GCC 15's stops at its first move).
     obsidian)   echo ".|nopgo build=avx2|Obsidian*" ;;
     stormphrax) echo ".|avx2-bmi2 EXE=stormphrax|stormphrax*" ;;
     koivisto)   echo "src_files|build DEBUG=0 NATIVE=0 PGO=0 LTO=1 STATIC=1 EXE=koivisto|koivisto*" ;;
@@ -331,13 +331,13 @@ build_more() { # engine platform
 }
 
 for engine in rubichess berserk ethereal obsidian stormphrax koivisto caissa; do
-  build_more "$engine" linux-x64
+  if [ -n "$(recipe "$engine" linux-x64)" ]; then build_more "$engine" linux-x64; fi
   for platform in android-arm64 android-x64; do
     if [ -d "$NDK_BIN" ] && [ -n "$(recipe "$engine" "$platform")" ]; then
       build_more "$engine" "$platform"
     fi
   done
-  if command -v x86_64-w64-mingw32-g++ >/dev/null; then
+  if command -v x86_64-w64-mingw32-g++ >/dev/null && [ -n "$(recipe "$engine" windows-x64)" ]; then
     build_more "$engine" windows-x64
   fi
 done
