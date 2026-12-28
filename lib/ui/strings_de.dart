@@ -147,6 +147,20 @@ class SDe extends S {
   String get homepage => 'Website';
 
   @override
+  String get engineSites => 'Websites der Engines';
+
+  @override
+  String get engineSitesSub =>
+      'Wer sie gemacht hat, ihre Websites und ihr Quellcode';
+
+  @override
+  String get engineSitesNote =>
+      'Hinter jeder dieser Engines steht jahrelange Arbeit. Ein Besuch oder ein Stern auf GitHub ist ein Dankeschön.';
+
+  @override
+  String get forManyGames => 'Für viele Spiele';
+
+  @override
   String get refresh => 'Katalog aktualisieren';
 
   @override

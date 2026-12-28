@@ -11,6 +11,7 @@ import 'package:boardcraft_engines/engine_protocol.dart';
 import 'package:boardcraft_engines/store.dart';
 import 'package:boardcraft_engines/ui/apps_guide.dart';
 import 'package:boardcraft_engines/ui/learn_content.dart';
+import 'package:boardcraft_engines/ui/sites_page.dart';
 import 'package:boardcraft_engines/ui/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -302,5 +303,18 @@ void main() {
     expect(j.protocol, equals('uciFairy'));
     expect(j.options['UCI_Variant'], equals('janggi'));
     expect(S.of('en').game('janggi'), equals('Janggi'));
+  });
+
+  test('every repository is on the page of the engines\' sites once', () {
+    final shown = engineSites(catalog);
+    final all = [for (final l in shown.values) ...l];
+    final repos = all.map(repositoryOf).toList();
+    expect(repos.toSet(), hasLength(repos.length));
+    for (final e in catalog.engines) {
+      expect(repos, contains(repositoryOf(e)), reason: e.id);
+    }
+    expect(shown['go']!.map(siteName), contains('KataGo'));
+    expect(all.where((e) => siteName(e) == 'BoardCraft'), hasLength(1));
+    expect(all.where((e) => e.id.startsWith('maia')), hasLength(1));
   });
 }

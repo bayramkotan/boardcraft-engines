@@ -1,5 +1,5 @@
 {
-  "version": 23,
+  "version": 24,
   "release": "https://github.com/kotan-tech/boardcraft-engines/releases/latest/download/",
   "engines": [
     {
@@ -258,7 +258,7 @@
       "author": "The Pikafish developers",
       "license": "GPL-3.0 (network: own licence, no commercial use)",
       "kind": "open",
-      "homepage": "https://www.pikafish.com",
+      "homepage": "https://pikafish.org",
       "source": "https://github.com/official-pikafish/Pikafish",
       "about_tr": "En güçlü xiangqi motoru (Stockfish tabanlı, NNUE ağıyla).",
       "about_en": "The strongest xiangqi engine (based on Stockfish, with an NNUE network).",

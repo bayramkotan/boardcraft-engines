@@ -143,6 +143,19 @@ class SJa extends S {
   String get homepage => 'ウェブサイト';
 
   @override
+  String get engineSites => 'エンジンのウェブサイト';
+
+  @override
+  String get engineSitesSub => '作者、ウェブサイト、ソースコード';
+
+  @override
+  String get engineSitesNote =>
+      'どのエンジンも、作者が何年もかけて作ったものです。サイトを訪ねたり GitHub でスターを付けたりすると、感謝が伝わります。';
+
+  @override
+  String get forManyGames => '多くのゲーム';
+
+  @override
   String get refresh => 'カタログを更新';
 
   @override

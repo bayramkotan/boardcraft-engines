@@ -142,6 +142,18 @@ class SZh extends S {
   String get homepage => '网站';
 
   @override
+  String get engineSites => '引擎网站';
+
+  @override
+  String get engineSitesSub => '作者、网站和源代码';
+
+  @override
+  String get engineSitesNote => '每个引擎都凝聚着作者多年的心血。访问网站或在 GitHub 上点一颗星，就是一份感谢。';
+
+  @override
+  String get forManyGames => '适用于多种棋类';
+
+  @override
   String get refresh => '刷新目录';
 
   @override

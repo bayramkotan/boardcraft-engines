@@ -147,6 +147,19 @@ class SFr extends S {
   String get homepage => 'Site web';
 
   @override
+  String get engineSites => 'Sites des moteurs';
+
+  @override
+  String get engineSitesSub => 'Leurs auteurs, leurs sites et leur code source';
+
+  @override
+  String get engineSitesNote =>
+      'Chacun de ces moteurs représente des années de travail. Une visite ou une étoile sur GitHub est une façon de dire merci.';
+
+  @override
+  String get forManyGames => 'Pour de nombreux jeux';
+
+  @override
   String get refresh => 'Actualiser le catalogue';
 
   @override

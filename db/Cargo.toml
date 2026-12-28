@@ -1,6 +1,6 @@
 [package]
 name = "bc-db"
-version = "0.1.31"
+version = "0.1.32"
 edition = "2021"
 rust-version = "1.89"
 description = "BoardCraft game databases from the command line: import, list, search and explore records of 18 board games (PGN, PDN, SGF, KIF)"

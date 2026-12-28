@@ -147,6 +147,19 @@ class SPt extends S {
   String get homepage => 'Site';
 
   @override
+  String get engineSites => 'Sites dos motores';
+
+  @override
+  String get engineSitesSub => 'Quem os fez, seus sites e o código-fonte';
+
+  @override
+  String get engineSitesNote =>
+      'Por trás de cada um destes motores há anos de trabalho. Uma visita ou uma estrela no GitHub é um agradecimento.';
+
+  @override
+  String get forManyGames => 'Para muitos jogos';
+
+  @override
   String get refresh => 'Atualizar o catálogo';
 
   @override

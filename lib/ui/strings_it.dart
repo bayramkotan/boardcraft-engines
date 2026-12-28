@@ -147,6 +147,20 @@ class SIt extends S {
   String get homepage => 'Sito web';
 
   @override
+  String get engineSites => 'Siti dei motori';
+
+  @override
+  String get engineSitesSub =>
+      'Chi li ha creati, i loro siti e il codice sorgente';
+
+  @override
+  String get engineSitesNote =>
+      'Dietro ognuno di questi motori ci sono anni di lavoro. Una visita o una stella su GitHub è un modo per ringraziare.';
+
+  @override
+  String get forManyGames => 'Per molti giochi';
+
+  @override
   String get refresh => 'Aggiorna il catalogo';
 
   @override

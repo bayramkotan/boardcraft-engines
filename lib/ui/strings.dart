@@ -153,6 +153,17 @@ class S {
   );
   String get source => _t('Source', 'Kaynak');
   String get homepage => _t('Website', 'Web sitesi');
+  String get engineSites =>
+      _t('Websites of the engines', 'Motorların siteleri');
+  String get engineSitesSub => _t(
+    'Who made them, their websites and source code',
+    'Kim yaptı, siteleri ve kaynak kodları',
+  );
+  String get engineSitesNote => _t(
+    'Every one of these engines is the work of people who gave it years. A visit or a star on GitHub is a thank-you.',
+    'Bu motorların her birinde yılların emeği var. Bir ziyaret ya da GitHub\'da bir yıldız, güzel bir teşekkürdür.',
+  );
+  String get forManyGames => _t('For many games', 'Birçok oyun için');
   String get refresh => _t('Refresh the catalogue', 'Kataloğu yenile');
   String engineCount(int n, int inst) =>
       _t('$inst of $n engines installed', '$n motordan $inst tanesi kurulu');

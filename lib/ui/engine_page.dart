@@ -18,6 +18,7 @@ import 'model.dart';
 import 'options_page.dart';
 import 'palette.dart';
 import 'ratings.dart';
+import 'sites_page.dart';
 import 'strings.dart';
 import 'widgets.dart';
 
@@ -442,9 +443,9 @@ class _EngineViewState extends State<EngineView> {
             mono: true,
           ),
         if (entry.homepage.isNotEmpty)
-          _InfoRow(label: s.homepage, value: entry.homepage),
+          _InfoRow(label: s.homepage, value: entry.homepage, web: true),
         if (entry.source.isNotEmpty)
-          _InfoRow(label: s.source, value: entry.source),
+          _InfoRow(label: s.source, value: entry.source, web: true),
         if (entry.data.isNotEmpty)
           _InfoRow(label: s.dataFiles, value: entry.data.keys.join(', ')),
       ]),
@@ -527,17 +528,25 @@ class _StrengthBar extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value, this.mono = false});
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    this.mono = false,
+    this.web = false,
+  });
 
   final String label;
   final String value;
   final bool mono;
 
+  /// An address: a tap opens it; everything else is copied.
+  final bool web;
+
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     return InkWell(
-      onTap: () => copyText(context, value),
+      onTap: () => web ? openOrCopy(context, value) : copyText(context, value),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 11, 14, 11),
         child: Row(
@@ -556,7 +565,11 @@ class _InfoRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Icon(Icons.copy_rounded, size: 16, color: p.muted),
+            Icon(
+              web ? Icons.open_in_new_rounded : Icons.copy_rounded,
+              size: 16,
+              color: p.muted,
+            ),
           ],
         ),
       ),

@@ -147,6 +147,19 @@ class SRu extends S {
   String get homepage => 'Сайт';
 
   @override
+  String get engineSites => 'Сайты движков';
+
+  @override
+  String get engineSitesSub => 'Кто их создал, их сайты и исходный код';
+
+  @override
+  String get engineSitesNote =>
+      'За каждым из этих движков стоят годы труда. Посещение сайта или звезда на GitHub — это спасибо авторам.';
+
+  @override
+  String get forManyGames => 'Для многих игр';
+
+  @override
   String get refresh => 'Обновить каталог';
 
   @override

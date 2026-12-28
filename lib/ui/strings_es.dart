@@ -147,6 +147,20 @@ class SEs extends S {
   String get homepage => 'Sitio web';
 
   @override
+  String get engineSites => 'Sitios web de los motores';
+
+  @override
+  String get engineSitesSub =>
+      'Quién los hizo, sus sitios web y su código fuente';
+
+  @override
+  String get engineSitesNote =>
+      'Detrás de cada uno de estos motores hay años de trabajo. Una visita o una estrella en GitHub es una forma de dar las gracias.';
+
+  @override
+  String get forManyGames => 'Para muchos juegos';
+
+  @override
   String get refresh => 'Actualizar el catálogo';
 
   @override

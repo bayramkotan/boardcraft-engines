@@ -9,11 +9,11 @@ import 'package:flutter/services.dart';
 
 import '../engine_protocol.dart';
 import '../host.dart';
-import '../open_link.dart';
 import '../prefs.dart';
 import '../store.dart';
 import 'model.dart';
 import 'palette.dart';
+import 'sites_page.dart';
 import 'strings.dart';
 import 'widgets.dart';
 
@@ -609,6 +609,21 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (catalog != null) ...[
+                    const SizedBox(height: 14),
+                    Panel(
+                      padding: EdgeInsets.zero,
+                      child: LinkRow(
+                        icon: Icons.public_rounded,
+                        title: s.engineSites,
+                        sub: s.engineSitesSub,
+                        onTap: () => openPage(
+                          context,
+                          (_) => SitesPage(catalog: catalog),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   Panel(
                     padding: EdgeInsets.zero,
@@ -663,7 +678,7 @@ class SettingsPage extends StatelessWidget {
                                       size: 16,
                                     ),
                                     label: const Text('GitHub'),
-                                    onPressed: () => _openPage(
+                                    onPressed: () => openOrCopy(
                                       context,
                                       'https://github.com/kotan-tech/boardcraft-engines',
                                     ),
@@ -697,12 +712,6 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-/// Opens [url] in the browser; without one it is copied.
-Future<void> _openPage(BuildContext context, String url) async {
-  if (await openLink(url) || !context.mounted) return;
-  copyText(context, url);
-}
-
 /// A site of ours with its logo; a tap opens it.
 class _SiteLink extends StatelessWidget {
   const _SiteLink(this.logo, this.name, this.address);
@@ -723,7 +732,7 @@ class _SiteLink extends StatelessWidget {
     title: Text(name),
     subtitle: Text(address),
     trailing: const Icon(Icons.open_in_new_rounded, size: 20),
-    onTap: () => _openPage(context, 'https://$address'),
+    onTap: () => openOrCopy(context, 'https://$address'),
   );
 }
 
