@@ -167,7 +167,13 @@ class _EnginesPageState extends State<EnginesPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(s.appTitle, style: titleStyle(19, p.text)),
+                              // On a wide window the name stands in the bar.
+                              Text(
+                                MediaQuery.sizeOf(context).width >= 840
+                                    ? s.navEngines
+                                    : s.appTitle,
+                                style: titleStyle(19, p.text),
+                              ),
                               const SizedBox(height: 5),
                               Text(
                                 s.engineCount(

@@ -1,14 +1,12 @@
 // The frame of the app: five places — Engines, Databases, Console,
-// Learn and Settings — in a bar at the bottom on phones and at the side on wide
-// screens, as in BoardCraft. Pages stay alive while another is shown, so a
+// Learn and Settings — in a bar at the bottom on phones and along the top on
+// wide screens, as in BoardCraft. Pages stay alive while another is shown, so a
 // console session keeps running; pages opened inside a place keep the bar.
 
 import 'package:flutter/material.dart';
 
 import '../prefs.dart';
-import '../store.dart' show appVersion;
 import 'bc_icons.dart';
-import 'boards.dart';
 import 'console_page.dart';
 import 'databases_page.dart';
 import 'engines_page.dart';
@@ -128,7 +126,6 @@ class _ShellState extends State<Shell> {
 
   @override
   Widget build(BuildContext context) {
-    final p = Palette.of(context);
     final items = [
       (BcGlyph.engines, s.navEngines),
       (BcGlyph.databases, s.navDatabases),
@@ -149,25 +146,9 @@ class _ShellState extends State<Shell> {
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= 840;
     return Scaffold(
-      body: Row(
+      body: Column(
         children: [
-          if (wide)
-            Material(
-              color: p.surface,
-              child: SafeArea(
-                right: false,
-                child: _SideMenu(
-                  model: model,
-                  items: items,
-                  names: width >= 1150,
-                  onSelect: _go,
-                  onGame: (g) {
-                    _places[0].currentState?.popUntil((r) => r.isFirst);
-                    model.showGame(g);
-                  },
-                ),
-              ),
-            ),
+          if (wide) _TopBar(selected: model.tab, items: items, onSelect: _go),
           Expanded(key: const ValueKey('body'), child: body),
         ],
       ),
@@ -178,203 +159,117 @@ class _ShellState extends State<Shell> {
   }
 }
 
-/// The menu at the side of a wide window: the places with their names, and
-/// under the engines the games they play. In a narrower one the pictures
-/// only.
-class _SideMenu extends StatelessWidget {
-  const _SideMenu({
-    required this.model,
+/// The bar along the top of a wide window: the places as tabs, and the
+/// settings at the end. The games of the engines stand on the
+/// shelf of their page.
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.selected,
     required this.items,
-    required this.names,
     required this.onSelect,
-    required this.onGame,
   });
 
-  final EnginesModel model;
+  final int selected;
   final List<(BcGlyph, String)> items;
-  final bool names;
   final ValueChanged<int> onSelect;
-  final ValueChanged<String> onGame;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    final s = S.instance;
-    final logo = Image.asset(
-      'assets/icon.png',
-      width: 34,
-      height: 34,
-      filterQuality: FilterQuality.medium,
-    );
-    final games = <String>{for (final e in model.engines) ...e.games.keys}
-        .toList();
-    return SizedBox(
-      width: names ? 236 : 76,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              names ? 16 : 0,
-              16,
-              names ? 10 : 0,
-              14,
-            ),
-            child: names
-                ? Row(
-                    children: [
-                      logo,
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('BoardCraft', style: titleStyle(14, p.text)),
-                            Text(
-                              'Engines',
-                              style: TextStyle(
-                                fontSize: 13,
-                                height: 1.2,
-                                fontWeight: FontWeight.w600,
-                                color: p.accent,
-                              ),
-                            ),
-                          ],
+    final last = items.length - 1;
+    final (settings, settingsName) = items[last];
+    return Material(
+      color: p.surface,
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 60,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final roomy = box.maxWidth >= 1080;
+              return Row(
+                children: [
+                  const SizedBox(width: 18),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => onSelect(0),
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          'assets/icon.png',
+                          width: 34,
+                          height: 34,
+                          filterQuality: FilterQuality.medium,
                         ),
-                      ),
-                    ],
-                  )
-                : Center(child: logo),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 8),
-              children: [
-                for (final (i, (glyph, label)) in items.indexed) ...[
-                  _entry(p, i, glyph, label),
-                  if (i == 0 && names && model.tab == 0)
-                    Container(
-                      margin: const EdgeInsets.fromLTRB(31, 2, 10, 8),
-                      padding: const EdgeInsets.only(left: 8),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          left: BorderSide(color: p.border, width: 1.5),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _game(p, 'all', s.all),
-                          for (final g in games) _game(p, g, s.game(g)),
+                        if (roomy) ...[
+                          const SizedBox(width: 11),
+                          Text('BoardCraft', style: titleStyle(16, p.text)),
+                          const SizedBox(width: 6),
+                          Text('Engines', style: titleStyle(16, p.accent)),
                         ],
-                      ),
+                      ],
                     ),
-                ],
-              ],
-            ),
-          ),
-          if (names)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 10, 12, 16),
-              child: Text(
-                '${s.engineCount(model.engines.length, model.installedEngines.length)}\n'
-                'BoardCraft Engines v$appVersion',
-                style: TextStyle(fontSize: 12, height: 1.5, color: p.muted),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _entry(Palette p, int i, BcGlyph glyph, String label) {
-    final here = i == model.tab;
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      child: Semantics(
-        button: true,
-        selected: here,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => onSelect(i),
-          child: Ink(
-            height: 44,
-            padding: EdgeInsets.symmetric(horizontal: names ? 12 : 0),
-            decoration: BoxDecoration(
-              color: here ? p.raised : null,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisAlignment: names
-                  ? MainAxisAlignment.start
-                  : MainAxisAlignment.center,
-              children: [
-                BcIcon(glyph, size: 22, color: here ? p.accent : p.muted),
-                if (names) ...[
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
-                        color: here ? p.text : p.muted,
+                  ),
+                  SizedBox(width: roomy ? 30 : 14),
+                  for (final (i, (glyph, label)) in items.indexed)
+                    if (i < last) _tab(p, i, glyph, label),
+                  const Spacer(),
+                  Tooltip(
+                    message: settingsName,
+                    child: InkResponse(
+                      radius: 24,
+                      onTap: () => onSelect(last),
+                      child: Padding(
+                        padding: const EdgeInsets.all(9),
+                        child: BcIcon(
+                          settings,
+                          size: 24,
+                          color: selected == last ? p.accent : p.muted,
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 14),
                 ],
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),
     );
-    return names ? row : Tooltip(message: label, child: row);
   }
 
-  Widget _game(Palette p, String id, String label) {
-    final on = model.filter == id;
+  Widget _tab(Palette p, int i, BcGlyph glyph, String label) {
+    final on = i == selected;
     return Semantics(
       button: true,
       selected: on,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(7),
-        onTap: () => onGame(id),
-        child: Ink(
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: on ? p.accent.withAlpha(26) : null,
-            borderRadius: BorderRadius.circular(7),
-          ),
-          child: Row(
-            children: [
-              SizedBox.square(
-                dimension: 20,
-                child: id == 'all'
-                    ? BcIcon(
-                        BcGlyph.engines,
-                        size: 20,
-                        color: on ? p.accent : p.muted,
-                      )
-                    : GameBoard(id, size: 20, square: true, radius: 5),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                    color: on ? p.accent : p.text.withAlpha(215),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
+        child: Material(
+          color: on ? p.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(13),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => onSelect(i),
+            child: Container(
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 13),
+              child: Row(
+                children: [
+                  BcIcon(glyph, size: 21, color: on ? p.onAccent : p.muted),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: on ? p.onAccent : p.text,
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
