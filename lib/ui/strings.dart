@@ -485,8 +485,8 @@ class S {
   };
   String get engineServer => _t('Engine server', 'Motor sunucusu');
   String get serverIdleNote => _t(
-    'It stops by itself after ten minutes without a running engine; BoardCraft starts it again when it needs one.',
-    'Çalışan motor olmadan on dakika geçince kendiliğinden durur; BoardCraft gerektiğinde yeniden başlatır.',
+    'When it has stopped, BoardCraft starts it again as soon as it needs an engine.',
+    'Durduğunda BoardCraft bir motora ihtiyaç duyunca onu yeniden başlatır.',
   );
   String get customPort => _t('Custom port', 'Özel port');
   String get customPortNote => _t(
@@ -643,8 +643,39 @@ class S {
   String dbExampleTitle(String game) =>
       _t('$game: engine games', '$game: motor oyunları');
   String get dbAddAll => _t('Add all', 'Hepsini ekle');
-  String get dbSources =>
-      _t('Where to find more games', 'Daha çok oyun nerede bulunur');
+  String get chooseGame => _t('Choose a game', 'Oyun seç');
+  String get serverIdle => _t('Stops by itself', 'Kendiliğinden durma');
+  String get serverIdleSub => _t(
+    'When no engine has been used for this long.',
+    'Bu süre boyunca hiçbir motor kullanılmazsa.',
+  );
+  String get never => _t('Never', 'Hiçbir zaman');
+  String get dbDownload => _t('Download games', 'Oyun indir');
+  String get dbDownloadSub => _t(
+    'From places with a clear licence, straight into a database.',
+    'Lisansı açık yerlerden, doğrudan bir veritabanına.',
+  );
+  String get dbNoFiles => _t(
+    'The page lists no files. Open the site and import a file yourself.',
+    'Sayfada dosya bulunamadı. Siteyi açıp dosyayı kendin içe aktarabilirsin.',
+  );
+  String get openSite => _t('Open the site', 'Siteyi aç');
+  String get positionHint =>
+      _t('FEN, SFEN or position code', 'FEN, SFEN ya da konum kodu');
+  String get positionSet => _t('Set', 'Kur');
+  String get positionBad => _t(
+    'This is not a position of this game.',
+    'Bu, bu oyunun bir konumu değil.',
+  );
+  String get positionStart => _t('Start position', 'Başlangıç konumu');
+  String get positionCopy => _t('Copy the position', 'Konumu kopyala');
+  String get positionPlay => _t('Play this move', 'Bu hamleyi oyna');
+  String dbDownloading(String name) =>
+      _t('Downloading $name', '$name indiriliyor');
+  String dbBigFile(String size) => _t(
+    'This file is $size. The download and the import take a while.',
+    'Bu dosya $size. İndirme ve içe aktarma biraz sürer.',
+  );
   String dbReading(String name) =>
       _t('Reading into $name', '$name içine okunuyor');
   String dbReadSoFar(String n, String rate) =>

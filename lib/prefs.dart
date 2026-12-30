@@ -58,6 +58,10 @@ class Prefs extends ChangeNotifier {
 
   static const int defaultPort = 47811;
 
+  /// Minutes without an engine after which the engine server of Android
+  /// stops by itself; 0: it stays on (read by EngineHostService.kt).
+  int serverIdle = 10;
+
   /// A port a user may choose (not a privileged one).
   static bool validPort(int p) => p >= 1024 && p <= 65535;
 
@@ -110,6 +114,8 @@ class Prefs extends ChangeNotifier {
         consoleTimes = j['consoleTimes'] == true;
         customPort = j['customPort'] == true;
         final pt = j['port'];
+        final idle = j['serverIdle'];
+        serverIdle = idle is num ? idle.toInt().clamp(0, 1440) : 10;
         port = pt is num && validPort(pt.toInt()) ? pt.toInt() : defaultPort;
       }
     } catch (_) {
@@ -147,6 +153,7 @@ class Prefs extends ChangeNotifier {
           'consoleTimes': consoleTimes,
           'customPort': customPort,
           'port': port,
+          'serverIdle': serverIdle,
         }),
       );
     } catch (_) {}
@@ -193,6 +200,7 @@ class Prefs extends ChangeNotifier {
     consoleTimes = false;
     customPort = false;
     port = defaultPort;
+    serverIdle = 10;
     _save();
   }
 

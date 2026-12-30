@@ -21,6 +21,7 @@ SHOTS = 'docs/screenshots'
 ENGINES = [
     [
         ('engines-desktop.png', 98, 'On a computer: the shelf of boards, the engines and an engine\'s page'),
+        ('engines-databases.png', 98, 'A game database: the opening tree on the board'),
     ],
     [
         ('engines-home-dark.png', 24, 'The engines'),

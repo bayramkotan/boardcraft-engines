@@ -644,7 +644,7 @@ class SFr extends S {
 
   @override
   String get serverIdleNote =>
-      'Il s\'arrête seul après dix minutes sans moteur en marche ; BoardCraft le relance quand il en a besoin.';
+      'Une fois arrêté, BoardCraft le relance dès qu’il a besoin d’un moteur.';
 
   @override
   String get customPort => 'Port personnalisé';
@@ -895,7 +895,55 @@ class SFr extends S {
   String get dbAddAll => 'Tout ajouter';
 
   @override
-  String get dbSources => 'Où trouver plus de parties';
+  String get chooseGame => 'Choisir un jeu';
+
+  @override
+  String get serverIdle => 'Arrêt automatique';
+
+  @override
+  String get serverIdleSub => 'Quand aucun moteur n’a servi pendant ce temps.';
+
+  @override
+  String get never => 'Jamais';
+
+  @override
+  String get dbDownload => 'Télécharger des parties';
+
+  @override
+  String get dbDownloadSub =>
+      'Depuis des sites à la licence claire, directement dans une base.';
+
+  @override
+  String get dbNoFiles =>
+      'La page ne liste aucun fichier. Ouvrez le site et importez un fichier vous-même.';
+
+  @override
+  String get openSite => 'Ouvrir le site';
+
+  @override
+  String get positionHint => 'FEN, SFEN ou code de position';
+
+  @override
+  String get positionSet => 'Placer';
+
+  @override
+  String get positionBad => 'Ce n’est pas une position de ce jeu.';
+
+  @override
+  String get positionStart => 'Position de départ';
+
+  @override
+  String get positionCopy => 'Copier la position';
+
+  @override
+  String get positionPlay => 'Jouer ce coup';
+
+  @override
+  String dbDownloading(String name) => 'Téléchargement de $name';
+
+  @override
+  String dbBigFile(String size) =>
+      'Ce fichier fait $size. Le téléchargement et l’import prennent du temps.';
 
   @override
   String dbReading(String name) => 'Lecture vers $name';

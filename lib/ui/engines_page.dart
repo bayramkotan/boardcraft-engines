@@ -12,6 +12,7 @@ import '../prefs.dart';
 import 'assistant_page.dart';
 import 'boards.dart';
 import 'engine_page.dart';
+import 'game_pill.dart';
 import 'model.dart';
 import 'palette.dart';
 import 'strings.dart';
@@ -183,6 +184,20 @@ class _EnginesPageState extends State<EnginesPage> {
                                 style: TextStyle(color: p.muted, fontSize: 14),
                               ),
                             ],
+                          ),
+                        ),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: beside ? 190 : 150,
+                          ),
+                          child: GamePill(
+                            games: [
+                              'all',
+                              ...games,
+                              if (all.any((e) => e.ai)) 'ai',
+                            ],
+                            value: _filter,
+                            onChoose: m.showGame,
                           ),
                         ),
                         if (!EngineHost.supported)

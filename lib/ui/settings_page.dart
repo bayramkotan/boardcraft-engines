@@ -382,6 +382,41 @@ class SettingsPage extends StatelessWidget {
                             onChanged: model.setHost,
                           ),
                           Divider(height: 1, color: p.border),
+                          ListTile(
+                            leading: Icon(
+                              Icons.timer_outlined,
+                              color: p.accent,
+                            ),
+                            title: Text(s.serverIdle),
+                            subtitle: Text(s.serverIdleSub),
+                            trailing: DropdownButton<int>(
+                              value: prefs.serverIdle,
+                              underline: const SizedBox(),
+                              borderRadius: BorderRadius.circular(12),
+                              items: [
+                                for (final v in {
+                                  5,
+                                  10,
+                                  30,
+                                  60,
+                                  0,
+                                  prefs.serverIdle,
+                                })
+                                  DropdownMenuItem(
+                                    value: v,
+                                    child: Text(
+                                      v == 0 ? s.never : s.minutes(v),
+                                    ),
+                                  ),
+                              ],
+                              onChanged: (v) {
+                                if (v != null) {
+                                  prefs.set((x) => x.serverIdle = v);
+                                }
+                              },
+                            ),
+                          ),
+                          Divider(height: 1, color: p.border),
                           SwitchListTile(
                             secondary: Icon(
                               Icons.settings_ethernet_rounded,

@@ -644,7 +644,7 @@ class SDe extends S {
 
   @override
   String get serverIdleNote =>
-      'Er stoppt von selbst nach zehn Minuten ohne laufende Engine; BoardCraft startet ihn neu, wenn es eine braucht.';
+      'Danach startet BoardCraft ihn wieder, sobald es eine Engine braucht.';
 
   @override
   String get customPort => 'Eigener Port';
@@ -896,7 +896,55 @@ class SDe extends S {
   String get dbAddAll => 'Alle hinzufügen';
 
   @override
-  String get dbSources => 'Wo es mehr Partien gibt';
+  String get chooseGame => 'Spiel wählen';
+
+  @override
+  String get serverIdle => 'Beendet sich selbst';
+
+  @override
+  String get serverIdleSub => 'Wenn so lange keine Engine benutzt wurde.';
+
+  @override
+  String get never => 'Nie';
+
+  @override
+  String get dbDownload => 'Partien herunterladen';
+
+  @override
+  String get dbDownloadSub =>
+      'Von Orten mit klarer Lizenz, direkt in eine Datenbank.';
+
+  @override
+  String get dbNoFiles =>
+      'Die Seite nennt keine Dateien. Öffnen Sie die Website und importieren Sie selbst eine Datei.';
+
+  @override
+  String get openSite => 'Website öffnen';
+
+  @override
+  String get positionHint => 'FEN, SFEN oder Stellungscode';
+
+  @override
+  String get positionSet => 'Aufstellen';
+
+  @override
+  String get positionBad => 'Das ist keine Stellung dieses Spiels.';
+
+  @override
+  String get positionStart => 'Grundstellung';
+
+  @override
+  String get positionCopy => 'Stellung kopieren';
+
+  @override
+  String get positionPlay => 'Diesen Zug spielen';
+
+  @override
+  String dbDownloading(String name) => '$name wird geladen';
+
+  @override
+  String dbBigFile(String size) =>
+      'Diese Datei hat $size. Herunterladen und Importieren dauern eine Weile.';
 
   @override
   String dbReading(String name) => 'Wird in $name eingelesen';

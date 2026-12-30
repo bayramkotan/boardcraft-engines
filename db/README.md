@@ -20,6 +20,7 @@ bc-db show masters 12 --at 40
 bc-db edit masters 12 --result 1-0 --tag Site=Ankara
 bc-db dedupe masters --yes
 bc-db export masters wins.pgn --player carlsen --won
+bc-db board --rules shogi --moves "7g7f 3c3d" --legal
 ```
 
 `bc-db help` lists every command and filter.
@@ -40,7 +41,7 @@ brought `bc-db` too: update `bc-engine` first if you have that one.
 ## Files
 
 It reads PGN, PDN, SGF, KIF, KI2, CSA, USI lines and the PSQ files of gomoku
-programs; folders of them, and `.zst`, `.gz` and `.zip`. Every move is played
+programs; folders of them, and `.zst`, `.gz`, `.tgz` and `.zip`. Every move is played
 through the rules of its game; a record that does not fit is refused and the
 reason is given (`--partial` keeps it up to the wrong move). It writes PGN,
 PDN, SGF, KIF and JSON lines.

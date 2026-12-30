@@ -19,7 +19,7 @@ Databases
   bc-db list                           your databases
   bc-db create DB --game GAME          a new, empty one
   bc-db import DB FILE...              PGN, PDN, SGF, KIF, CSA, USI, PSQ files,
-                                       folders, .zst .gz .zip (DB is made if new)
+                                       folders, .zst .gz .zip .tgz (DB is made if new)
   bc-db export DB FILE [filters]       write games to a file (- : the terminal)
   bc-db copy DB TO [filters]           copy games to another database
   bc-db merge DB FROM...               take in all games of other databases
@@ -34,6 +34,8 @@ Games
                                        the whole record
   bc-db tree DB [--moves \"...\"] [filters]
                                        what was played from a position and who won
+  bc-db board [--rules RULES] [--position \"FEN\"] [--moves \"...\"] [--legal]
+                                       a position on its board; needs no database
   bc-db stats DB [filters]             results, years, ratings, openings
   bc-db players DB [NAME]              players and their results
   bc-db player DB NAME                 one player: colours, opponents, openings
@@ -378,6 +380,7 @@ impl Ctx {
             "search" | "find" => self.ls(&a, true),
             "show" => self.show(&a),
             "tree" => self.tree(&a),
+            "board" | "position" => self.board(&a),
             "stats" => self.stats(&a),
             "players" => self.players(&a),
             "player" => self.player(&a),
@@ -843,6 +846,40 @@ impl Ctx {
         out(o, j)
     }
 
+    /// A position and what can be played in it, without a database.
+    fn board(&mut self, a: &Args) -> Res<Out> {
+        let rules = match a.get("rules") {
+            None => Rules::Chess,
+            Some(r) => match Rules::from_id(r) {
+                Some(r) => r,
+                None => Game::by_id(r).ok_or_else(|| format!("no rules '{r}' (see: bc-db games)"))?.rules[0],
+            },
+        };
+        let start = match a.get("position") {
+            None => rules.initial(),
+            Some(p) => position::read(rules, p)
+                .ok_or_else(|| format!("that is not a position of {} (--rules says which rules)", rules.id()))?,
+        };
+        let begin = position::fen(&start);
+        let (at, moves) = play(start, a.get("moves").unwrap_or(""))?;
+        let g = rules.game();
+        let mut j = json!({
+            "game": g.id, "rules": rules.id(), "start": begin, "moves": moves,
+            "position": position::fen(&at), "code": position::code(&at), "side": at.side,
+            "check": at.in_check(), "over": at.over() || at.legal().is_empty(),
+        });
+        if a.has("legal") {
+            j["legal"] = legal_json(&at);
+        }
+        let mut o = board::draw(&at, None);
+        o += &format!("    {} to move\n\n    {}", if at.side == 0 { g.sides.0 } else { g.sides.1 }, position::fen(&at));
+        if a.has("legal") {
+            let l: Vec<String> = at.legal().iter().map(|m| at.text(m)).collect();
+            o += &format!("\n    {}: {}", plural(l.len() as u64, "move"), l.join(" "));
+        }
+        out(o, j)
+    }
+
     fn tree(&mut self, a: &Args) -> Res<Out> {
         let t = std::time::Instant::now();
         let db = self.db(a.word(0, "the database")?)?;
@@ -868,15 +905,7 @@ impl Ctx {
             "moves": list.iter().map(Branch::json).collect::<Vec<_>>(),
         });
         if a.has("legal") {
-            // Squares count from the top left, row by row; a drop or a new
-            // stone has no "from".
-            j["legal"] = at
-                .legal()
-                .iter()
-                .map(|m| {
-                    json!({ "move": at.text(m), "from": m.from, "to": m.to, "drop": m.drop, "path": m.path })
-                })
-                .collect();
+            j["legal"] = legal_json(&at);
         }
         let g = db.game;
         let limit: usize = a.num("limit")?.unwrap_or(12);
@@ -1371,6 +1400,15 @@ fn sort_of(a: &Args, default: Sort, down: bool) -> Res<(Sort, bool)> {
         }
     };
     Ok((s, if a.has("up") { false } else { d || a.has("down") }))
+}
+
+/// What can be played: squares count from the top left, row by row; a drop
+/// or a new stone has no "from".
+fn legal_json(at: &State) -> Value {
+    at.legal()
+        .iter()
+        .map(|m| json!({ "move": at.text(m), "from": m.from, "to": m.to, "drop": m.drop, "path": m.path }))
+        .collect()
 }
 
 /// Puts what the options say into `rec`.

@@ -92,3 +92,23 @@ fn a_database_from_start_to_end() {
     run(&["remove", "t", "--yes"]).unwrap();
     assert!(run(&["ls", "t"]).is_err());
 }
+
+#[test]
+fn a_position_needs_no_database() {
+    let mut c = Ctx::new(Some(std::env::temp_dir().join("bc-db-no-such-folder")));
+    let mut ask = |a: &[&str]| -> Value { c.run(&a.iter().map(|x| x.to_string()).collect::<Vec<_>>()).unwrap().json };
+    for g in bc_db::rules::GAMES.iter() {
+        for r in g.rules {
+            let j = ask(&["board", "--rules", r.id(), "--legal"]);
+            assert!(!j["legal"].as_array().unwrap().is_empty(), "{}", r.id());
+            // The position it gives is one it reads.
+            let fen = j["position"].as_str().unwrap().to_string();
+            assert_eq!(ask(&["board", "--rules", r.id(), "--position", &fen])["code"], j["code"], "{}", r.id());
+            // A move played, and the position after it read again.
+            let m = j["legal"][0]["move"].as_str().unwrap().to_string();
+            let after = ask(&["board", "--rules", r.id(), "--moves", &m]);
+            assert_eq!(after["moves"].as_array().unwrap().len(), 1, "{}", r.id());
+            assert_ne!(after["code"], j["code"], "{}", r.id());
+        }
+    }
+}

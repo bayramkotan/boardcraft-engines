@@ -9,8 +9,11 @@ import 'package:flutter/material.dart';
 
 import '../database.dart';
 import '../host.dart';
+import '../open_link.dart';
+import '../sources.dart';
 import 'boards.dart';
 import 'database_view.dart';
+import 'game_pill.dart';
 import 'model.dart';
 import 'palette.dart';
 import 'strings.dart';
@@ -240,6 +243,36 @@ class _DatabasesPageState extends State<DatabasesPage> {
     );
   }
 
+  /// The files of a place, and the one chosen into a new database.
+  Future<void> _download(GameSource source) async {
+    final file = await showModalBottomSheet<GameFile>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 560),
+      builder: (_) => _FilesSheet(source: source),
+    );
+    if (file == null || !mounted) return;
+    if ((file.bytes ?? 0) > 3e8 &&
+        !await confirm(
+          context,
+          s.dbDownload,
+          s.dbBigFile(file.size),
+          s.dbDownload,
+        )) {
+      return;
+    }
+    final title = '${source.title} ${file.name}';
+    final name = d.freeName(title);
+    setState(() => _picked = name);
+    try {
+      final r = await d.download(source, file, title);
+      if (r != null && mounted) await _showReport(context, r);
+    } catch (x) {
+      if (mounted) showNote(context, s.failed('$x'));
+    }
+  }
+
   Future<void> _create() async {
     final r = await showDialog<(String, String?, bool)>(
       context: context,
@@ -276,10 +309,15 @@ class _DatabasesPageState extends State<DatabasesPage> {
     builder: (context, _) {
       final p = Palette.of(context);
       if (d.problem != null) return _problem(p);
-      final list = d.list;
-      if (list == null) {
+      final every = d.list;
+      if (every == null) {
         return Center(child: CircularProgressIndicator(color: p.accent));
       }
+      final game = widget.model.databaseGame;
+      final list = [
+        for (final x in every)
+          if (game == 'all' || x.game == game) x,
+      ];
       return LayoutBuilder(
         builder: (context, box) {
           final beside = box.maxWidth >= 980;
@@ -373,10 +411,18 @@ class _DatabasesPageState extends State<DatabasesPage> {
   ) {
     final pad = beside ? 24.0 : 20.0;
     final running = d.running;
+    final loading = d.downloading;
+    final game = widget.model.databaseGame;
+    final sources = [
+      for (final x in GameSource.all)
+        if (game == 'all' || x.game == game) x,
+    ];
     final total = list.fold<int>(0, (a, x) => a + x.games);
     final left = [
       for (final g in DbGame.all)
-        if (d.byName(DatabaseModel.exampleName(g.id)) == null) g,
+        if ((game == 'all' || g.id == game) &&
+            d.byName(DatabaseModel.exampleName(g.id)) == null)
+          g,
     ];
     return SafeArea(
       bottom: false,
@@ -404,6 +450,15 @@ class _DatabasesPageState extends State<DatabasesPage> {
                           ],
                         ),
                       ),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 190),
+                        child: GamePill(
+                          games: ['all', for (final g in DbGame.all) g.id],
+                          value: game,
+                          onChoose: widget.model.chooseGame,
+                        ),
+                      ),
+                      SizedBox(width: EngineHost.supported ? 12 : 0),
                       if (!EngineHost.supported)
                         IconButton(
                           tooltip: s.openFolder,
@@ -419,7 +474,7 @@ class _DatabasesPageState extends State<DatabasesPage> {
                     children: [
                       Expanded(
                         child: FilledButton(
-                          onPressed: running == null ? _import : null,
+                          onPressed: d.busy ? null : _import,
                           child: Text(
                             s.dbImport,
                             maxLines: 1,
@@ -429,12 +484,17 @@ class _DatabasesPageState extends State<DatabasesPage> {
                       ),
                       const SizedBox(width: 10),
                       OutlinedButton(
-                        onPressed: running == null ? _create : null,
+                        onPressed: d.busy ? null : _create,
                         child: Text(s.dbNew),
                       ),
                     ],
                   ),
                 ),
+                if (loading != null)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                    child: _Loading(job: loading),
+                  ),
                 if (running != null)
                   Padding(
                     padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
@@ -486,7 +546,7 @@ class _DatabasesPageState extends State<DatabasesPage> {
                         ),
                         if (left.length > 1)
                           TextButton(
-                            onPressed: running == null && !_adding
+                            onPressed: !d.busy && !_adding
                                 ? () => _allExamples(left)
                                 : null,
                             child: Text(s.dbAddAll),
@@ -514,31 +574,43 @@ class _DatabasesPageState extends State<DatabasesPage> {
                         for (final g in left)
                           _ExampleTile(
                             game: g.id,
-                            onTap: running == null ? () => _example(g) : null,
+                            onTap: d.busy ? null : () => _example(g),
                           ),
                       ],
                     ),
                   ),
                 ],
-                Padding(
-                  padding: EdgeInsets.fromLTRB(pad, 24, pad, 10),
-                  child: Text(s.dbSources, style: titleStyle(14, p.text)),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: pad),
-                  child: Panel(
-                    padding: EdgeInsets.zero,
+                if (sources.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(pad, 24, pad, 10),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final (i, x) in _sources.indexed) ...[
-                          if (i > 0)
-                            Divider(height: 1, indent: 62, color: p.border),
-                          _SourceRow(source: x),
-                        ],
+                        Text(s.dbDownload, style: titleStyle(14, p.text)),
+                        const SizedBox(height: 4),
+                        Text(
+                          s.dbDownloadSub,
+                          style: TextStyle(color: p.muted, fontSize: 13.5),
+                        ),
                       ],
                     ),
                   ),
-                ),
+                if (sources.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: pad),
+                    child: Panel(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          for (final (i, x) in sources.indexed) ...[
+                            if (i > 0)
+                              Divider(height: 1, indent: 62, color: p.border),
+                            _SourceRow(source: x, onTap: () => _download(x)),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -548,78 +620,221 @@ class _DatabasesPageState extends State<DatabasesPage> {
   }
 }
 
-/// Places with games under a clear licence: (game, name, licence, address).
-const List<(String, String, String, String)> _sources = [
-  ('chess', 'Lichess', 'CC0', 'https://database.lichess.org/'),
-  (
-    'chessvariants',
-    'Lichess variants',
-    'CC0',
-    'https://database.lichess.org/#variants',
-  ),
-  (
-    'chess',
-    'Lichess broadcasts',
-    'CC BY-SA 4.0',
-    'https://database.lichess.org/#broadcasts',
-  ),
-  (
-    'go',
-    "Joe's Go Database",
-    'Public domain',
-    'https://pjreddie.com/projects/jgdb/',
-  ),
-  (
-    'go',
-    'Andries Brouwer, Go games',
-    'Public domain',
-    'https://homepages.cwi.nl/~aeb/go/games/',
-  ),
-];
+extension on GameSource {
+  /// "Lichess Atomic": the place, and the game when it has several.
+  String get title =>
+      rules == null ? name : '$name ${S.instance.dbRules(rules!)}';
+}
 
 class _SourceRow extends StatelessWidget {
-  const _SourceRow({required this.source});
+  const _SourceRow({required this.source, required this.onTap});
 
-  final (String, String, String, String) source;
+  final GameSource source;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    final (game, name, licence, url) = source;
     return InkWell(
-      onTap: () => EngineHost.supported
-          ? copyText(context, url)
-          : EnginesModel.openFolder(url),
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
         child: Row(
           children: [
-            GameBoard(game, size: 34, square: true, radius: 8),
+            GameBoard(source.game, size: 34, square: true, radius: 8),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    name,
+                    source.title,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: p.text,
                     ),
                   ),
-                  Text(licence, style: TextStyle(fontSize: 13, color: p.muted)),
+                  Text(
+                    source.licence,
+                    style: TextStyle(fontSize: 13, color: p.muted),
+                  ),
                 ],
               ),
             ),
-            Icon(
-              EngineHost.supported
-                  ? Icons.copy_rounded
-                  : Icons.open_in_new_rounded,
-              size: 19,
-              color: p.muted,
+            Icon(Icons.download_rounded, size: 21, color: p.accent),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The files of a place: a tap takes one.
+class _FilesSheet extends StatefulWidget {
+  const _FilesSheet({required this.source});
+
+  final GameSource source;
+
+  @override
+  State<_FilesSheet> createState() => _FilesSheetState();
+}
+
+class _FilesSheetState extends State<_FilesSheet> {
+  late final Future<List<GameFile>> _files = widget.source.list();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final s = S.instance;
+    Widget note(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+      child: Text(text, style: TextStyle(color: p.muted, height: 1.4)),
+    );
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .75,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 12, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.source.title,
+                          style: titleStyle(18, p.text),
+                        ),
+                        Text(
+                          widget.source.licence,
+                          style: TextStyle(fontSize: 13, color: p.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => openLink(widget.source.page),
+                    child: Text(s.openSite),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: FutureBuilder<List<GameFile>>(
+                future: _files,
+                builder: (context, r) {
+                  if (r.hasError) return note(s.failed('${r.error}'));
+                  final files = r.data;
+                  if (files == null) {
+                    return Padding(
+                      padding: const EdgeInsets.all(36),
+                      child: Center(
+                        heightFactor: 1,
+                        child: CircularProgressIndicator(color: p.accent),
+                      ),
+                    );
+                  }
+                  if (files.isEmpty) return note(s.dbNoFiles);
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: files.length,
+                    itemBuilder: (context, i) {
+                      final f = files[i];
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                        ),
+                        title: Text(
+                          f.name,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: p.text,
+                          ),
+                        ),
+                        subtitle: Text(
+                          [
+                            if (f.games != null) s.dbGames(grouped(f.games!)),
+                            if (f.size.isNotEmpty) f.size,
+                          ].join(', '),
+                          style: TextStyle(color: p.muted),
+                        ),
+                        trailing: Icon(Icons.download_rounded, color: p.accent),
+                        onTap: () => Navigator.pop(context, f),
+                      );
+                    },
+                  );
+                },
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The download that is going on.
+class _Loading extends StatelessWidget {
+  const _Loading({required this.job});
+
+  final DbDownload job;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final s = S.instance;
+    final size = job.size;
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(16, 12, 6, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.dbDownloading(job.title),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w600, color: p.text),
+                ),
+              ),
+              TextButton(
+                onPressed: () => job.cancelled = true,
+                child: Text(s.stop),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: size == null || size == 0
+                    ? null
+                    : (job.got / size).clamp(0, 1),
+                minHeight: 5,
+                backgroundColor: p.raised,
+                color: p.accent,
+              ),
+            ),
+          ),
+          if (job.got > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              size == null
+                  ? formatBytes(job.got)
+                  : '${formatBytes(job.got)} / ${formatBytes(size)}',
+              style: TextStyle(fontSize: 13, color: p.muted),
+            ),
+          ],
+        ],
       ),
     );
   }

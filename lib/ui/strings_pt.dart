@@ -642,7 +642,7 @@ class SPt extends S {
 
   @override
   String get serverIdleNote =>
-      'Ele para sozinho após dez minutos sem motor rodando; o BoardCraft o inicia de novo quando precisa.';
+      'Depois de parar, o BoardCraft inicia-o de novo assim que precisa de um motor.';
 
   @override
   String get customPort => 'Porta própria';
@@ -894,7 +894,56 @@ class SPt extends S {
   String get dbAddAll => 'Adicionar todos';
 
   @override
-  String get dbSources => 'Onde encontrar mais partidas';
+  String get chooseGame => 'Escolher um jogo';
+
+  @override
+  String get serverIdle => 'Para sozinho';
+
+  @override
+  String get serverIdleSub =>
+      'Quando nenhum motor foi usado durante este tempo.';
+
+  @override
+  String get never => 'Nunca';
+
+  @override
+  String get dbDownload => 'Baixar partidas';
+
+  @override
+  String get dbDownloadSub =>
+      'De sites com licença clara, diretamente para uma base de dados.';
+
+  @override
+  String get dbNoFiles =>
+      'A página não lista arquivos. Abra o site e importe um arquivo você mesmo.';
+
+  @override
+  String get openSite => 'Abrir o site';
+
+  @override
+  String get positionHint => 'FEN, SFEN ou código da posição';
+
+  @override
+  String get positionSet => 'Montar';
+
+  @override
+  String get positionBad => 'Isto não é uma posição deste jogo.';
+
+  @override
+  String get positionStart => 'Posição inicial';
+
+  @override
+  String get positionCopy => 'Copiar a posição';
+
+  @override
+  String get positionPlay => 'Jogar este lance';
+
+  @override
+  String dbDownloading(String name) => 'Baixando $name';
+
+  @override
+  String dbBigFile(String size) =>
+      'Este arquivo tem $size. Baixar e importar demora um pouco.';
 
   @override
   String dbReading(String name) => 'Lendo para $name';

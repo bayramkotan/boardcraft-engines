@@ -627,8 +627,7 @@ class SJa extends S {
   String get engineServer => 'エンジンサーバー';
 
   @override
-  String get serverIdleNote =>
-      'エンジンが動いていない状態が 10 分続くと自動で止まり、必要になると BoardCraft が再起動します。';
+  String get serverIdleNote => '停止後は、BoardCraftがエンジンを必要としたときに再び起動します。';
 
   @override
   String get customPort => 'ポートを指定';
@@ -869,7 +868,52 @@ class SJa extends S {
   String get dbAddAll => 'すべて追加';
 
   @override
-  String get dbSources => '対局をさらに探す';
+  String get chooseGame => 'ゲームを選ぶ';
+
+  @override
+  String get serverIdle => '自動停止';
+
+  @override
+  String get serverIdleSub => 'この時間エンジンが使われなかったとき。';
+
+  @override
+  String get never => 'しない';
+
+  @override
+  String get dbDownload => '棋譜をダウンロード';
+
+  @override
+  String get dbDownloadSub => 'ライセンスが明確なサイトから、直接データベースへ。';
+
+  @override
+  String get dbNoFiles => 'ページにファイルがありません。サイトを開いて自分で取り込んでください。';
+
+  @override
+  String get openSite => 'サイトを開く';
+
+  @override
+  String get positionHint => 'FEN、SFEN、局面コード';
+
+  @override
+  String get positionSet => '設定';
+
+  @override
+  String get positionBad => 'このゲームの局面ではありません。';
+
+  @override
+  String get positionStart => '初期局面';
+
+  @override
+  String get positionCopy => '局面をコピー';
+
+  @override
+  String get positionPlay => 'この手を指す';
+
+  @override
+  String dbDownloading(String name) => '$name をダウンロード中';
+
+  @override
+  String dbBigFile(String size) => 'このファイルは$sizeです。ダウンロードと取り込みに時間がかかります。';
 
   @override
   String dbReading(String name) => '$name に読み込み中';

@@ -15,6 +15,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'sources.dart';
 import 'store.dart';
 
 /// bc-db's answer when it could not do what was asked.
@@ -190,6 +191,11 @@ class DbGame {
     DbGame('konane', 'Black', 'White', 'pgn', ['konane']),
   ];
 
+  /// The game some rules belong to.
+  static String gameOf(String rules) => all
+      .firstWhere((g) => g.rules.contains(rules), orElse: () => all.first)
+      .id;
+
   static DbGame of(String id) =>
       all.firstWhere((g) => g.id == id, orElse: () => all.first);
 }
@@ -211,6 +217,16 @@ class DbImport {
   }
 }
 
+/// A file of games on its way from the internet.
+class DbDownload {
+  DbDownload(this.title);
+
+  final String title;
+  int got = 0;
+  int? size;
+  bool cancelled = false;
+}
+
 /// What the databases pages share.
 class DatabaseModel extends ChangeNotifier {
   DatabaseModel(this.store);
@@ -225,6 +241,11 @@ class DatabaseModel extends ChangeNotifier {
 
   /// The import that is running and the last one's report.
   DbImport? running;
+
+  DbDownload? downloading;
+
+  /// Downloads or imports: one thing at a time.
+  bool get busy => running != null || downloading != null;
 
   /// Database -> how often it was changed (pages read again when it is).
   final Map<String, int> changes = {};
@@ -374,6 +395,45 @@ class DatabaseModel extends ChangeNotifier {
       running = null;
       own.stop();
       await changed(name);
+    }
+  }
+
+  /// Downloads a file of [source] and imports it into a new database; the
+  /// report of the import, null when it was cancelled.
+  Future<Json?> download(GameSource source, GameFile file, String title) async {
+    if (busy) throw DbError('busy');
+    final job = downloading = DbDownload(title);
+    notifyListeners();
+    dir.createSync(recursive: true);
+    final to = File('${dir.path}${Platform.pathSeparator}tmp-${file.fileName}');
+    try {
+      var last = DateTime.now();
+      try {
+        await store.fetch(file.url, to, (got, size) {
+          job.got = got;
+          job.size = size ?? file.bytes;
+          final now = DateTime.now();
+          if (now.difference(last).inMilliseconds > 200) {
+            last = now;
+            notifyListeners();
+          }
+        }, () => job.cancelled);
+      } on DownloadCancelled {
+        return null;
+      } finally {
+        downloading = null;
+        notifyListeners();
+      }
+      return await import(
+        freeName(title),
+        [to.path],
+        title: title,
+        game: source.game,
+      );
+    } finally {
+      try {
+        if (to.existsSync()) to.deleteSync();
+      } catch (_) {}
     }
   }
 

@@ -56,6 +56,16 @@ class EnginesModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The game of the databases page: the one chosen for the engines, when
+  /// there can be databases of it.
+  String get databaseGame =>
+      DbGame.all.any((g) => g.id == filter) ? filter : 'all';
+
+  void chooseGame(String g) {
+    filter = g;
+    notifyListeners();
+  }
+
   void openTab(int i) {
     tab = i;
     notifyListeners();

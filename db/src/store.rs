@@ -1875,11 +1875,63 @@ fn collect_files(p: &Path, out: &mut Vec<PathBuf>, asked: bool) -> Res<()> {
     let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     let inner = name.trim_end_matches(".zst").trim_end_matches(".gz");
     let known = name.ends_with(".zip")
+        || is_tar(&name)
         || inner.rsplit_once('.').is_some_and(|(_, x)| Format::of_ext(x).is_some());
     if asked || known {
         out.push(p.into());
     }
     Ok(())
+}
+
+fn is_tar(name: &str) -> bool {
+    [".tar", ".tgz", ".tar.gz"].iter().any(|x| name.ends_with(x))
+}
+
+/// The files of a tar archive, one after the other. A name longer than the
+/// header has room for stands in an entry of its own before the file (GNU
+/// "L", pax "x").
+fn read_tar(mut r: Box<dyn Read>, game: &'static Game, f: &mut dyn FnMut(String, Format) -> bool) -> Res<()> {
+    let mut h = [0u8; 512];
+    let mut long: Option<String> = None;
+    loop {
+        if r.read_exact(&mut h).is_err() || h.iter().all(|&b| b == 0) {
+            return Ok(());
+        }
+        let text = |b: &[u8]| String::from_utf8_lossy(b).trim_end_matches('\0').trim().to_string();
+        let size = u64::from_str_radix(&text(&h[124..136]), 8).map_err(|_| "the tar archive is damaged")?;
+        let name = long.take().unwrap_or_else(|| text(&h[..100])).to_lowercase();
+        let pad = (512 - size % 512) % 512;
+        let mut go_on = true;
+        let mut part = r.by_ref().take(size);
+        match h[156] {
+            b'L' if size < 65536 => {
+                let mut b = vec![];
+                part.read_to_end(&mut b).map_err(e)?;
+                long = Some(text(&b));
+            }
+            b'x' if size < 65536 => {
+                let mut b = vec![];
+                part.read_to_end(&mut b).map_err(e)?;
+                // Lines of "<length> <key>=<value>".
+                long = String::from_utf8_lossy(&b)
+                    .lines()
+                    .find_map(|l| l.split_once(" path=").map(|x| x.1.to_string()));
+            }
+            b'0' | 0 => {
+                let last = name.rsplit('/').next().unwrap_or("").to_string();
+                let ours = last.rsplit_once('.').is_some_and(|(_, x)| Format::of_ext(x).is_some());
+                if ours && !last.starts_with("._") {
+                    go_on = read_stream(Box::new(&mut part), &last, game, f)?;
+                }
+            }
+            _ => {}
+        }
+        if !go_on {
+            return Ok(());
+        }
+        std::io::copy(&mut part, &mut std::io::sink()).map_err(e)?;
+        std::io::copy(&mut r.by_ref().take(pad), &mut std::io::sink()).map_err(e)?;
+    }
 }
 
 fn read_file(p: &Path, game: &'static Game, f: &mut dyn FnMut(String, Format) -> bool) -> Res<()> {
@@ -1898,6 +1950,14 @@ fn read_file(p: &Path, game: &'static Game, f: &mut dyn FnMut(String, Format) ->
             }
         }
         return Ok(());
+    }
+    if is_tar(&name) {
+        let r: Box<dyn Read> = if name.ends_with(".tar") {
+            Box::new(std::io::BufReader::new(file))
+        } else {
+            Box::new(flate2::read::MultiGzDecoder::new(std::io::BufReader::new(file)))
+        };
+        return read_tar(r, game, f);
     }
     if let Some(n) = name.strip_suffix(".zst") {
         let r = ruzstd::StreamingDecoder::new(std::io::BufReader::new(file)).map_err(e)?;

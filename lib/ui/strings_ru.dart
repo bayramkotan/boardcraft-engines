@@ -644,7 +644,7 @@ class SRu extends S {
 
   @override
   String get serverIdleNote =>
-      'Он сам останавливается через десять минут без работающих движков; BoardCraft запускает его снова, когда нужно.';
+      'После остановки BoardCraft запустит его снова, как только понадобится движок.';
 
   @override
   String get customPort => 'Свой порт';
@@ -895,7 +895,54 @@ class SRu extends S {
   String get dbAddAll => 'Добавить все';
 
   @override
-  String get dbSources => 'Где найти ещё партии';
+  String get chooseGame => 'Выбрать игру';
+
+  @override
+  String get serverIdle => 'Останавливается сам';
+
+  @override
+  String get serverIdleSub => 'Если столько времени не работал ни один движок.';
+
+  @override
+  String get never => 'Никогда';
+
+  @override
+  String get dbDownload => 'Скачать партии';
+
+  @override
+  String get dbDownloadSub => 'С сайтов с ясной лицензией, сразу в базу.';
+
+  @override
+  String get dbNoFiles =>
+      'На странице нет файлов. Откройте сайт и импортируйте файл сами.';
+
+  @override
+  String get openSite => 'Открыть сайт';
+
+  @override
+  String get positionHint => 'FEN, SFEN или код позиции';
+
+  @override
+  String get positionSet => 'Задать';
+
+  @override
+  String get positionBad => 'Это не позиция этой игры.';
+
+  @override
+  String get positionStart => 'Начальная позиция';
+
+  @override
+  String get positionCopy => 'Скопировать позицию';
+
+  @override
+  String get positionPlay => 'Сделать этот ход';
+
+  @override
+  String dbDownloading(String name) => 'Загрузка: $name';
+
+  @override
+  String dbBigFile(String size) =>
+      'Размер файла: $size. Загрузка и импорт займут время.';
 
   @override
   String dbReading(String name) => 'Чтение в «$name»';

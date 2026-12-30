@@ -179,6 +179,27 @@ class InfoLine {
     final w = line.trim().split(RegExp(r'\s+'));
     if (w.isEmpty || w.first != 'info') return null;
     final info = InfoLine();
+    if (w.length > 1 && w[1].contains('=')) {
+      // Hub (Scan): info depth=12 score=0.15 nodes=... time=0.4 nps=... pv="..."
+      final f = {
+        for (final m in RegExp('([a-z-]+)=("[^"]*"|\\S+)').allMatches(line))
+          m[1]!: m[2]!.replaceAll('"', ''),
+      };
+      double? d(String k) => double.tryParse(f[k] ?? '');
+      final score = d('score'), time = d('time'), nps = d('nps');
+      info
+        ..depth = d('depth')?.round()
+        ..cp = score == null ? null : (score * 100).round()
+        ..nodes = d('nodes')?.round()
+        // Million positions a second.
+        ..nps = nps == null ? null : (nps * 1e6).round()
+        ..time = time == null ? null : (time * 1000).round()
+        ..pv = [
+          for (final x in (f['pv'] ?? '').split(' '))
+            if (x.isNotEmpty) x,
+        ];
+      return info;
+    }
     int? n(int i) => i < w.length ? int.tryParse(w[i]) : null;
     for (var i = 1; i < w.length; i++) {
       switch (w[i]) {

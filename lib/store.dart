@@ -37,7 +37,7 @@ class ChecksumMismatch implements Exception {
   String toString() => 'checksum mismatch: $file';
 }
 
-const String appVersion = '0.1.35';
+const String appVersion = '0.1.36';
 
 /// Platform key of this device in the catalogue, or null when no engine
 /// builds exist for it.
@@ -68,6 +68,9 @@ typedef Progress = void Function(double? fraction);
 
 class EngineStore {
   EngineStore._(this.root);
+
+  /// A store in a folder of its own (tests).
+  EngineStore.at(String path) : root = Directory(path);
 
   /// The folder of everything this app keeps.
   final Directory root;
@@ -480,6 +483,14 @@ class EngineStore {
     }
     await writeRegistry(catalog);
   }
+
+  /// A file that is not an engine's (games for a database).
+  Future<void> fetch(
+    String url,
+    File to,
+    void Function(int got, int? size) onBytes, [
+    bool Function()? cancelled,
+  ]) => _download(url, to, onBytes, cancelled);
 
   /// Downloads [url] to [to] through a ".part" file. A dropped or stalled
   /// connection is tried again up to three more times, going on from the

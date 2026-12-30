@@ -862,6 +862,33 @@ class ThinkingBoard extends StatelessWidget {
   }
 }
 
+void _drawArrow(
+  Canvas canvas,
+  Offset a,
+  Offset b,
+  double u,
+  bool best,
+  Paint paint,
+) {
+  final d = b - a;
+  if (d.distance < 1) return;
+  final dir = d / d.distance, side = Offset(-dir.dy, dir.dx);
+  final w = u * (best ? .13 : .085);
+  final neck = b - dir * u * .42;
+  canvas.drawPath(
+    Path()..addPolygon([
+      a + side * w,
+      neck + side * w,
+      neck + side * w * 2.6,
+      b,
+      neck - side * w * 2.6,
+      neck - side * w,
+      a - side * w,
+    ], true),
+    paint,
+  );
+}
+
 class _ArrowPainter extends CustomPainter {
   _ArrowPainter(this.scene, List<String> moves, this.colour)
     : moves = List.of(moves);
@@ -881,24 +908,12 @@ class _ArrowPainter extends CustomPainter {
       final m = _coordinates(moves[i], scene);
       if (m == null) continue;
       final a = g.at(m.$1, m.$2), b = g.at(m.$3, m.$4);
-      final d = b - a;
-      if (d.distance < 1) continue;
-      final dir = d / d.distance, side = Offset(-dir.dy, dir.dx);
-      final u = g.u;
-      final w = u * (i == 0 ? .13 : .085);
-      final neck = b - dir * u * .42;
-      final path = Path()
-        ..addPolygon([
-          a + side * w,
-          neck + side * w,
-          neck + side * w * 2.6,
-          b,
-          neck - side * w * 2.6,
-          neck - side * w,
-          a - side * w,
-        ], true);
-      canvas.drawPath(
-        path,
+      _drawArrow(
+        canvas,
+        a,
+        b,
+        g.u,
+        i == 0,
         Paint()..color = colour.withAlpha(i == 0 ? 235 : 130),
       );
     }
@@ -1977,8 +1992,13 @@ class PositionBoard extends StatelessWidget {
     this.before,
     this.picked,
     this.targets = const {},
+    this.arrows = const [],
     this.onTap,
   });
+
+  /// Moves shown as arrows, (from, to) in squares from the top left, the
+  /// best one first; a from below 0 marks the square a piece is put on.
+  final List<(int, int)> arrows;
 
   final String game, rules, code;
   final String? before;
@@ -2083,21 +2103,26 @@ class PositionBoard extends StatelessWidget {
                       onTap!(y * w + x);
                     }
                   },
-            child: RepaintBoundary(
-              child: CustomPaint(
-                size: size,
-                painter: _BoardPainter(
-                  scene,
-                  size.longestSide * .022,
-                  false,
-                  null,
-                ),
-                foregroundPainter: _OverlayPainter(
-                  scene,
-                  pits ? cells : const [],
-                  pits ? old : null,
-                  picked,
-                  targets,
+            child: CustomPaint(
+              foregroundPainter: arrows.isEmpty || pits
+                  ? null
+                  : _MovesPainter(scene, w, arrows),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: size,
+                  painter: _BoardPainter(
+                    scene,
+                    size.longestSide * .022,
+                    false,
+                    null,
+                  ),
+                  foregroundPainter: _OverlayPainter(
+                    scene,
+                    pits ? cells : const [],
+                    pits ? old : null,
+                    picked,
+                    targets,
+                  ),
                 ),
               ),
             ),
@@ -2105,6 +2130,43 @@ class PositionBoard extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+/// The moves an engine thinks of, on a position's board.
+class _MovesPainter extends CustomPainter {
+  const _MovesPainter(this.scene, this.width, this.moves);
+
+  final _Scene scene;
+  final int width;
+  final List<(int, int)> moves;
+
+  static const _colour = Color(0xFFE8792B);
+
+  @override
+  bool shouldRepaint(_MovesPainter o) => true;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = _Grid(scene, Offset.zero & size);
+    Offset at(int sq) =>
+        g.at((sq % width).toDouble(), (sq ~/ width).toDouble());
+    for (var i = moves.length - 1; i >= 0; i--) {
+      final (from, to) = moves[i];
+      final paint = Paint()..color = _colour.withAlpha(i == 0 ? 235 : 130);
+      final b = at(to);
+      if (from < 0 || from == to) {
+        canvas.drawCircle(
+          b,
+          g.u * .36,
+          paint
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = g.u * (i == 0 ? .14 : .09),
+        );
+        continue;
+      }
+      _drawArrow(canvas, at(from), b, g.u, i == 0, paint);
+    }
   }
 }
 

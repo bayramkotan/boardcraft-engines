@@ -614,7 +614,7 @@ class SZh extends S {
   String get engineServer => '引擎服务器';
 
   @override
-  String get serverIdleNote => '没有引擎运行十分钟后会自动停止;BoardCraft 需要时会再次启动它。';
+  String get serverIdleNote => '停止后，BoardCraft 需要引擎时会重新启动它。';
 
   @override
   String get customPort => '自定义端口';
@@ -852,7 +852,52 @@ class SZh extends S {
   String get dbAddAll => '全部添加';
 
   @override
-  String get dbSources => '在哪里找更多棋局';
+  String get chooseGame => '选择棋种';
+
+  @override
+  String get serverIdle => '自动停止';
+
+  @override
+  String get serverIdleSub => '在这段时间内没有使用任何引擎时。';
+
+  @override
+  String get never => '从不';
+
+  @override
+  String get dbDownload => '下载棋谱';
+
+  @override
+  String get dbDownloadSub => '来自许可明确的网站，直接导入数据库。';
+
+  @override
+  String get dbNoFiles => '页面上没有文件。请打开网站自行导入文件。';
+
+  @override
+  String get openSite => '打开网站';
+
+  @override
+  String get positionHint => 'FEN、SFEN 或局面代码';
+
+  @override
+  String get positionSet => '设置';
+
+  @override
+  String get positionBad => '这不是该棋种的局面。';
+
+  @override
+  String get positionStart => '初始局面';
+
+  @override
+  String get positionCopy => '复制局面';
+
+  @override
+  String get positionPlay => '走这一步';
+
+  @override
+  String dbDownloading(String name) => '正在下载 $name';
+
+  @override
+  String dbBigFile(String size) => '该文件大小为 $size。下载和导入需要一些时间。';
 
   @override
   String dbReading(String name) => '正在读入 $name';

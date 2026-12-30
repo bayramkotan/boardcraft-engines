@@ -46,10 +46,10 @@ it by itself** — no paths, no configuration.
   its page; changed values go into the registry, so BoardCraft and any GUI
   reading it start the engine with them. Its own speed test (*bench*)
   measures this device.
-- **Console** — start an engine and talk to it in its protocol: every line
-  sent and received, ready-made commands, a live readout of its analysis
-  (score, depth, speed, best lines) and, in chess, shatranj and xiangqi,
-  the moves it is thinking about as arrows on the board.
+- **Console** — an analysis board for all 18 games: play a move on the
+  board or paste a position, press *Analyse*, and the lines the engine
+  thinks about are drawn as arrows with their score, depth and speed. Every
+  line sent and received is there too, with ready-made commands.
 - **Learn** — fourteen lessons, from what an engine is to UCI, USI, GTP and
   the mancala and old-games protocols, reading the analysis, options, thinking time,
   networks, Android and engine matches.
@@ -218,11 +218,12 @@ own: `cargo install bc-db`, `pip install bc-db`, `npm install -g bc-db`, or
 `bc-db-<platform>` from a release.
 
 ```
-bc-db import masters games.pgn archive.pgn.zst   # PGN PDN SGF KIF KI2 CSA USI PSQ, zip gz zst
+bc-db import masters games.pgn archive.pgn.zst   # PGN PDN SGF KIF KI2 CSA USI PSQ, zip gz tgz zst
 bc-db search masters --player carlsen --won --from 2015
 bc-db search masters --moves "e4 c5 Nf3 d6" --elo 2600 --both
 bc-db tree masters --moves "1. d4 Nf6 2. c4 e6"  # what was played and who won
 bc-db show masters 12 --at 40
+bc-db board --rules xiangqi --moves "h2e2" --legal   # a position and its legal moves
 bc-db help                                       # everything else
 ```
 

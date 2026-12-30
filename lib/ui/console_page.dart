@@ -2,17 +2,22 @@
 // every line sent and received is shown, ready-made commands are one tap
 // away, and while it searches its analysis (depth, score, speed, best
 // lines) is read out of the "info" lines and shown on top, with the moves
-// it thinks about on the board of the games that have one here.
+// it thinks about on the board. The board is the position it is asked
+// about: play on it, or type a position in.
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../catalog.dart';
+import '../console_position.dart';
+import '../database.dart';
 import '../engine_protocol.dart';
 import '../prefs.dart';
 import '../store.dart';
 import 'boards.dart';
+import 'console_board.dart';
+import 'game_pill.dart';
 import 'model.dart';
 import 'palette.dart';
 import 'strings.dart';
@@ -49,6 +54,12 @@ class _ConsolePageState extends State<ConsolePage> {
   InfoLine? _last;
   String? _bestMove;
 
+  /// The position on the board, and what the engine is asked about.
+  late final ConsolePosition _position = ConsolePosition(m.databases);
+
+  /// Think again as soon as the running search has stopped.
+  bool _again = false;
+
   static const int _maxLog = 3000;
 
   EngineEntry? get _entry => _engineId == null ? null : m.byId(_engineId!);
@@ -56,6 +67,7 @@ class _ConsolePageState extends State<ConsolePage> {
   @override
   void initState() {
     super.initState();
+    _position.addListener(_moved);
     _takeRequest();
   }
 
@@ -79,24 +91,86 @@ class _ConsolePageState extends State<ConsolePage> {
   @override
   void dispose() {
     _stop();
+    _position.dispose();
     _input.dispose();
     _scroll.dispose();
     _focus.dispose();
     super.dispose();
   }
 
-  Future<void> _choose(String id) async {
+  Future<void> _choose(String id, {String? game}) async {
     await _stop();
     if (!mounted) return;
     final e = m.byId(id);
+    final old = _game;
+    final plays = e?.games ?? const <String, GameUse>{};
+    // The game stays when the new engine plays it too.
+    final next = plays.containsKey(game)
+        ? game
+        : plays.containsKey(old)
+        ? old
+        : plays.keys.firstOrNull;
     setState(() {
       _engineId = id;
-      _game = e?.games.keys.first;
+      _game = next;
       _log.clear();
-      _lines.clear();
-      _last = null;
-      _bestMove = null;
+      _forget();
     });
+    if (next != null && (next != old || _position.now == null)) {
+      await _position.show(rulesOf(next).first);
+    }
+  }
+
+  void _forget() {
+    _lines.clear();
+    _last = null;
+    _bestMove = null;
+  }
+
+  /// The rules of [game] the chosen engine can play.
+  List<String> rulesOf(String game) => [
+    for (final r in DbGame.of(game).rules)
+      if (!(r == 'chaturanga' && _engineId == 'fairy-stockfish')) r,
+  ];
+
+  /// Another game: with the same engine when it plays it, else with the
+  /// first one that does.
+  Future<void> _chooseGame(String g) async {
+    if (g == _game) return;
+    final e = _entry;
+    if (e == null || !e.games.containsKey(g)) {
+      final other = m.installedEngines
+          .where((x) => x.games.containsKey(g))
+          .firstOrNull;
+      if (other != null) await _choose(other.id, game: g);
+      return;
+    }
+    // Another protocol needs the engine started again.
+    if (e.games[g]!.protocol != _protocol) await _stop();
+    if (!mounted) return;
+    if (_searching) _send('stop');
+    setState(() {
+      _game = g;
+      _forget();
+    });
+    await _position.show(rulesOf(g).first);
+  }
+
+  /// The board changed: a running search goes on with the new position.
+  void _moved() {
+    if (!mounted) return;
+    setState(_forget);
+    if (_searching && _protocol != 'gtp') {
+      _again = !_position.over;
+      _send('stop');
+    }
+  }
+
+  void _playBest() {
+    final best = _bestMove ?? _lines[1]?.pv.firstOrNull;
+    if (best == null) return;
+    final hit = _position.find(best, _protocol);
+    if (hit != null) _position.play('${hit['move']}');
   }
 
   String get _protocol =>
@@ -166,7 +240,9 @@ class _ConsolePageState extends State<ConsolePage> {
       final (_, ok) = handshakeOf(_protocol);
       if (t == ok || t.startsWith(ok)) _handshook = true;
       final info = InfoLine.parse(t);
-      if (info != null && (info.hasScore || info.pv.isNotEmpty)) {
+      if (_again) {
+        // Still about the position before.
+      } else if (info != null && (info.hasScore || info.pv.isNotEmpty)) {
         _lines[info.multiPv ?? 1] = info;
         _last = info;
       } else if (info != null && info.nodes != null) {
@@ -176,14 +252,25 @@ class _ConsolePageState extends State<ConsolePage> {
           ..time = info.time ?? _last?.time;
       }
       if (_protocol == 'gtp' && _searching && t.startsWith('=')) {
-        _bestMove = t.substring(1).trim();
-        _searching = false;
+        // The answers to "play" and "komi" are empty.
+        final move = t.replaceFirst(RegExp(r'^=\d*'), '').trim();
+        if (move.isNotEmpty) {
+          _bestMove = move;
+          _searching = false;
+        }
       }
-      if (t.startsWith('bestmove')) {
-        _bestMove = t.split(RegExp(r'\s+')).elementAtOrNull(1);
+      if (t.startsWith('bestmove') || t.startsWith('done')) {
+        final move = t.startsWith('done')
+            ? (RegExp(r'move=(\S+)').firstMatch(t)?.group(1))
+            : t.split(RegExp(r'\s+')).elementAtOrNull(1);
         _searching = false;
+        if (!_again) _bestMove = move;
       }
     });
+    if (_again && !_searching) {
+      _again = false;
+      _analyse();
+    }
     _toEnd();
   }
 
@@ -199,7 +286,6 @@ class _ConsolePageState extends State<ConsolePage> {
     final session = _session;
     if (session == null || line.trim().isEmpty) return;
     session.send(line.trim());
-    if (line.trim() == 'stop') _searching = false;
     _toEnd();
     setState(() {});
   }
@@ -213,32 +299,40 @@ class _ConsolePageState extends State<ConsolePage> {
     final session = _session;
     if (session == null || !mounted) return;
     final use = e.games[_game] ?? e.games.values.first;
-    setState(() {
-      _lines.clear();
-      _last = null;
-      _bestMove = null;
-    });
+    setState(_forget);
     final proto = use.protocol;
     if (proto == 'gtp') {
-      for (final c in const ['boardsize 19', 'komi 7.5', 'clear_board']) {
-        session.send(c);
-      }
+      _position.commands(proto).forEach(session.send);
       setState(() => _searching = true);
-      session.send('genmove b');
+      session.send('genmove ${_position.side == 0 ? 'b' : 'w'}');
       return;
     }
     final (hello, ok) = handshakeOf(proto);
     try {
       if (!_handshook) {
         await session.ask(hello, (l) => l == ok || l.startsWith(ok));
+        _handshook = true;
+      }
+      if (proto == 'hub') {
+        await session.ask('init', (l) => l == 'ready');
+        if (!mounted) return;
+        session.send('new-game');
+        _position.commands(proto).forEach(session.send);
+        session.send('level infinite');
+        setState(() => _searching = true);
+        session.send('go analyze');
+        return;
       }
       final options = {
         ...store.engineOptions(e),
         ...store.optionsFor(e, use),
-        if (proto == 'uciFairy' &&
-            !use.options.containsKey('UCI_Variant') &&
-            _game != null)
-          'UCI_Variant': _game!,
+        // Which of the game's rules is on the board.
+        if (const {'uciFairy', 'uciBoard', 'uciMancala'}.contains(proto))
+          'UCI_Variant': _position.rules == 'chess960'
+              ? 'chess'
+              : _position.rules,
+        if (_game == 'chessvariants')
+          'UCI_Chess960': '${_position.rules == 'chess960'}',
       };
       final info = store.cachedInfo(e);
       // Three lines are more to look at than one.
@@ -258,7 +352,7 @@ class _ConsolePageState extends State<ConsolePage> {
         'ucci' => 'setoption newgame',
         _ => 'ucinewgame',
       });
-      session.send('position startpos');
+      _position.commands(proto).forEach(session.send);
       setState(() => _searching = true);
       session.send('go infinite');
     } catch (err) {
@@ -315,6 +409,16 @@ class _ConsolePageState extends State<ConsolePage> {
     if (_engineId != null && installed.every((e) => e.id != _engineId)) {
       _engineId = null;
     }
+    if (_engineId == null && m.tab == 2 && installed.isNotEmpty) {
+      // The first engine of the game chosen elsewhere, or just the first:
+      // a board to look at, not an empty page.
+      final first =
+          installed.where((x) => x.games.containsKey(m.filter)).firstOrNull ??
+          installed.first;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _engineId == null) _choose(first.id, game: m.filter);
+      });
+    }
     final e = _entry;
     // With the keyboard up only the log and the input stay.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -322,27 +426,41 @@ class _ConsolePageState extends State<ConsolePage> {
       s.navConsole,
       subtitle: e == null ? s.consoleIntro : null,
       padding: const EdgeInsets.fromLTRB(20, 20, 8, 12),
-      trailing: _log.isEmpty
-          ? null
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: s.copyLog,
-                  onPressed: () => copyText(
-                    context,
-                    [for (final l in _log) '${_prefix(l.kind)} ${l.text}']
-                        .join('\n'),
-                  ),
-                  icon: Icon(Icons.copy_all_rounded, color: p.muted),
-                ),
-                IconButton(
-                  tooltip: s.clear,
-                  onPressed: () => setState(_log.clear),
-                  icon: Icon(Icons.delete_sweep_outlined, color: p.muted),
-                ),
-              ],
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (installed.isNotEmpty)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: _log.isEmpty ? 210 : 150),
+              child: GamePill(
+                games: [
+                  for (final g in DbGame.all)
+                    if (installed.any((x) => x.games.containsKey(g.id))) g.id,
+                ],
+                value: _game ?? 'all',
+                onChoose: _chooseGame,
+              ),
             ),
+          if (_log.isEmpty)
+            const SizedBox(width: 12)
+          else ...[
+            IconButton(
+              tooltip: s.copyLog,
+              onPressed: () => copyText(
+                context,
+                [for (final l in _log) '${_prefix(l.kind)} ${l.text}']
+                    .join('\n'),
+              ),
+              icon: Icon(Icons.copy_all_rounded, color: p.muted),
+            ),
+            IconButton(
+              tooltip: s.clear,
+              onPressed: () => setState(_log.clear),
+              icon: Icon(Icons.delete_sweep_outlined, color: p.muted),
+            ),
+          ],
+        ],
+      ),
     );
     return SafeArea(
       bottom: false,
@@ -368,10 +486,7 @@ class _ConsolePageState extends State<ConsolePage> {
                     children: [
                       title,
                       _picker(installed),
-                      if (e != null) ...[
-                        ..._gameChoice(e),
-                        _analysis(tall: true),
-                      ],
+                      if (e != null) _analysis(tall: true),
                     ],
                   ),
                 ),
@@ -391,10 +506,7 @@ class _ConsolePageState extends State<ConsolePage> {
                 if (!typing) ...[
                   title,
                   _picker(installed),
-                  if (e != null) ...[
-                    ..._gameChoice(e),
-                    if (box.maxHeight > 560) _analysis(tall: false),
-                  ],
+                  if (e != null && box.maxHeight > 560) _analysis(tall: false),
                 ],
                 Expanded(
                   child: Padding(
@@ -470,66 +582,90 @@ class _ConsolePageState extends State<ConsolePage> {
     );
   }
 
-  /// Which game, for engines that play several.
-  List<Widget> _gameChoice(EngineEntry e) {
-    if (e.games.length < 2) return const [];
-    final p = Palette.of(context);
-    return [
-      SizedBox(
-        height: 44,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          children: [
-            for (final g in e.games.keys)
-              Tooltip(
-                message: s.game(g),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(11),
-                  onTap: () => setState(() {
-                    _game = g;
-                    _lines.clear();
-                    _last = null;
-                    _bestMove = null;
-                  }),
-                  child: Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(11),
-                      border: Border.all(
-                        color: g == _game ? p.accent : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        GameBoard(g, size: 34, square: true, radius: 7),
-                        if (g == _game)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 9),
-                            child: Text(
-                              s.game(g),
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: p.text,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-          ],
+  /// The board: to play on in the side column; on a phone a small one that
+  /// opens the large one.
+  Widget? _board(double width, bool tall) {
+    final game = _game;
+    if (game == null) return null;
+    if (_position.missing) {
+      return hasStart(game)
+          ? ThinkingBoard(
+              game,
+              size: width,
+              colour: const Color(0xFFE8792B),
+              moves: [
+                for (final k in _lines.keys.toList()..sort())
+                  if (_lines[k]!.pv.isNotEmpty) _lines[k]!.pv.first,
+              ],
+            )
+          : null;
+    }
+    final arrows = <(int, int)>[
+      for (final k in (_lines.keys.toList()..sort()).take(4))
+        if (_lines[k]!.pv.isNotEmpty)
+          if (_position.squares(_lines[k]!.pv.first, _protocol) case final a?)
+            a,
+      if (_lines.isEmpty && _bestMove != null)
+        if (_position.squares(_bestMove!, _protocol) case final a?) a,
+    ];
+    if (tall) {
+      return SizedBox(
+        width: width,
+        child: ConsoleBoard(
+          position: _position,
+          game: game,
+          rules: rulesOf(game),
+          arrows: arrows,
+          typed: _protocol != 'gtp',
+        ),
+      );
+    }
+    return InkWell(
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            0,
+            16,
+            16 + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: SingleChildScrollView(
+            child: ConsoleBoard(
+              position: _position,
+              game: game,
+              rules: rulesOf(game),
+              typed: _protocol != 'gtp',
+            ),
+          ),
         ),
       ),
-    ];
+      child: SizedBox(
+        width: width,
+        child: _position.now == null
+            ? AspectRatio(
+                aspectRatio: PositionBoard.aspectOf(game, _position.rules),
+              )
+            : PositionBoard(
+                game: game,
+                rules: _position.rules,
+                code: _position.code,
+                arrows: arrows,
+              ),
+      ),
+    );
   }
 
   Widget _analysis({required bool tall}) => Padding(
     padding: EdgeInsets.fromLTRB(tall ? 20 : 12, 10, tall ? 20 : 12, 0),
     child: _AnalysisCard(
-      game: _game ?? '',
+      board: _board,
+      side: _position.side,
+      onPlay: _bestMove == null || _position.find(_bestMove!, _protocol) == null
+          ? null
+          : _playBest,
       tall: tall,
       lines: _lines,
       last: _last,
@@ -764,7 +900,9 @@ class _ConsolePageState extends State<ConsolePage> {
 
 class _AnalysisCard extends StatelessWidget {
   const _AnalysisCard({
-    required this.game,
+    required this.board,
+    required this.side,
+    required this.onPlay,
     required this.tall,
     required this.lines,
     required this.last,
@@ -775,7 +913,14 @@ class _AnalysisCard extends StatelessWidget {
     required this.onStop,
   });
 
-  final String game;
+  /// The board of the position: its width, and whether it is played on.
+  final Widget? Function(double width, bool tall) board;
+
+  /// Who is to move: the scores are his.
+  final int side;
+
+  /// Plays the best move on the board.
+  final VoidCallback? onPlay;
 
   /// In the side column: the board over the numbers, not beside them.
   final bool tall;
@@ -866,17 +1011,7 @@ class _AnalysisCard extends StatelessWidget {
         backgroundColor: const Color(0xFF1B363C),
       ),
     );
-    Widget? board(double size) => hasStart(game)
-        ? ThinkingBoard(
-            game,
-            size: size,
-            colour: const Color(0xFFE8792B),
-            moves: [
-              for (final k in keys.take(4))
-                if (lines[k]!.pv.isNotEmpty) lines[k]!.pv.first,
-            ],
-          )
-        : null;
+    if (side == 1) bar = 1 - bar;
     final pvs = [
       for (final k in keys.take(tall ? 4 : 3))
         Padding(
@@ -911,26 +1046,37 @@ class _AnalysisCard extends StatelessWidget {
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              s.bestMove(bestMove!),
-              style: TextStyle(color: p.good, fontWeight: FontWeight.w700),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.bestMove(bestMove!),
+                    style: TextStyle(
+                      color: p.good,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (onPlay != null)
+                  TextButton(onPressed: onPlay, child: Text(s.positionPlay)),
+              ],
             ),
           );
     if (tall) {
       return LayoutBuilder(
         builder: (context, box) {
-          final b = board(box.maxWidth.clamp(200, 400));
+          final b = board(box.maxWidth.clamp(200, 400), true);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (b != null) ...[Center(child: b), const SizedBox(height: 16)],
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [score, button],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               balance,
               const SizedBox(height: 14),
+              if (b != null) ...[Center(child: b), const SizedBox(height: 10)],
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: stats,
@@ -943,7 +1089,7 @@ class _AnalysisCard extends StatelessWidget {
         },
       );
     }
-    final b = board(164);
+    final b = board(164, false);
     return Panel(
       padding: const EdgeInsets.all(12),
       child: Column(
