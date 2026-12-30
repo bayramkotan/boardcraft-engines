@@ -1,5 +1,7 @@
 Unbounded: Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
 Onest: Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
+Vazirmatn: Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)
+Noto Sans Devanagari: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)
 BoardPieces: a subset, renamed, of Noto Serif SC, Copyright Google Inc.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

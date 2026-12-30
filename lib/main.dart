@@ -10,6 +10,7 @@ import 'store.dart';
 import 'ui/model.dart';
 import 'ui/palette.dart';
 import 'ui/shell.dart';
+import 'ui/strings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,7 +63,12 @@ class EnginesApp extends StatelessWidget {
           );
           return MediaQuery(
             data: mq.copyWith(textScaler: TextScaler.linear(factor)),
-            child: screenshotFrame(context, child!),
+            child: Directionality(
+              textDirection: S.instance.rtl
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              child: screenshotFrame(context, child!),
+            ),
           );
         },
         home: Shell(model: model),

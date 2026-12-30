@@ -43,7 +43,7 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   PageTitle(
                     s.navSettings,
-                    padding: const EdgeInsets.fromLTRB(0, 22, 0, 14),
+                    padding: const EdgeInsetsDirectional.fromSTEB(0, 22, 0, 14),
                   ),
                   SectionTitle(s.appearance, top: 4, gold: true),
                   Panel(
@@ -78,7 +78,12 @@ class SettingsPage extends StatelessWidget {
                         ),
                         Divider(height: 1, color: p.border),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            16,
+                            12,
+                            16,
+                            12,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -220,7 +225,12 @@ class SettingsPage extends StatelessWidget {
                   ),
                   SectionTitle(s.engineDefaults, gold: true),
                   Panel(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      16,
+                      12,
+                      16,
+                      12,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -301,7 +311,7 @@ class SettingsPage extends StatelessWidget {
                                 color: p.accent,
                               ),
                               title: Text(s.launcherFolder),
-                              subtitle: Text(
+                              subtitle: MixedText(
                                 store.launcherDir.path,
                                 style: monoStyle.copyWith(
                                   color: p.muted,
@@ -327,7 +337,12 @@ class SettingsPage extends StatelessWidget {
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            16,
+                            12,
+                            16,
+                            4,
+                          ),
                           child: Row(
                             children: [
                               Expanded(child: _Label(s.consoleFontLabel)),
@@ -429,7 +444,12 @@ class SettingsPage extends StatelessWidget {
                           ),
                           if (prefs.customPort)
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                              padding: const EdgeInsetsDirectional.fromSTEB(
+                                16,
+                                0,
+                                16,
+                                14,
+                              ),
                               child: _PortField(
                                 port: prefs.port,
                                 onApply: (v) =>
@@ -438,7 +458,12 @@ class SettingsPage extends StatelessWidget {
                             ),
                           Divider(height: 1, color: p.border),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              16,
+                              12,
+                              16,
+                              14,
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -491,7 +516,12 @@ class SettingsPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            16,
+                            14,
+                            16,
+                            6,
+                          ),
                           child: Text(
                             Platform.isAndroid
                                 ? s.ownEnginesAndroid
@@ -523,9 +553,14 @@ class SettingsPage extends StatelessWidget {
                           ),
                         if (!Platform.isAndroid)
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              12,
+                              4,
+                              12,
+                              12,
+                            ),
                             child: Align(
-                              alignment: Alignment.centerLeft,
+                              alignment: AlignmentDirectional.centerStart,
                               child: FilledButton.tonalIcon(
                                 onPressed: catalog == null
                                     ? null
@@ -550,7 +585,7 @@ class SettingsPage extends StatelessWidget {
                         ListTile(
                           leading: Icon(Icons.folder_rounded, color: p.accent),
                           title: Text(s.appFolder),
-                          subtitle: Text(
+                          subtitle: MixedText(
                             store.root.path,
                             style: monoStyle.copyWith(
                               fontSize: 11.5,

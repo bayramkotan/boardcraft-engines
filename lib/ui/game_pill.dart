@@ -83,7 +83,7 @@ class GamePill extends StatelessWidget {
           ),
       ],
       child: Container(
-        padding: const EdgeInsets.fromLTRB(13, 7, 7, 7),
+        padding: const EdgeInsetsDirectional.fromSTEB(13, 7, 7, 7),
         decoration: BoxDecoration(
           color: p.accent.withAlpha(34),
           borderRadius: BorderRadius.circular(999),

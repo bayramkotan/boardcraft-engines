@@ -238,7 +238,7 @@ class _ConnectGuideState extends State<ConnectGuide> {
         ),
         Expanded(
           child: ListView(
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               20,
               14,
               20,
@@ -522,7 +522,7 @@ class _Code extends StatelessWidget {
     final p = Palette.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 4, 10),
       decoration: BoxDecoration(
         color: p.surface,
         borderRadius: BorderRadius.circular(10),
@@ -534,6 +534,7 @@ class _Code extends StatelessWidget {
           Expanded(
             child: SelectableText(
               text,
+              textDirection: TextDirection.ltr,
               style: TextStyle(
                 fontFamily: 'monospace',
                 fontFamilyFallback: const ['Consolas', 'Menlo', 'Courier'],

@@ -237,7 +237,12 @@ class _DatabaseViewState extends State<DatabaseView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(widget.back ? 6 : 24, 14, 10, 0),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              widget.back ? 6 : 24,
+              14,
+              10,
+              0,
+            ),
             child: Row(
               children: [
                 if (widget.back)
@@ -403,7 +408,7 @@ class _Tabs extends StatelessWidget {
                   onTap: () => onSelect(i),
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 14),
-                    padding: const EdgeInsets.fromLTRB(0, 14, 0, 10),
+                    padding: const EdgeInsetsDirectional.fromSTEB(0, 14, 0, 10),
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
@@ -530,23 +535,25 @@ class ResultBar extends StatelessWidget {
                     ),
             ),
           );
-    return Semantics(
-      label:
-          '${(first * 100 / n).round()}% / ${(draws * 100 / n).round()}% / ${(second * 100 / n).round()}%',
-      child: Container(
-        height: height,
-        clipBehavior: Clip.antiAlias,
-        foregroundDecoration: BoxDecoration(
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(4)),
-        child: Row(
-          children: [
-            part(first, darkFirst ? dark : light, darkFirst ? light : dark),
-            part(draws, const Color(0xFF8C8478), const Color(0xFF17120D)),
-            part(second, darkFirst ? light : dark, darkFirst ? dark : light),
-          ],
+    return Ltr(
+      child: Semantics(
+        label:
+            '${(first * 100 / n).round()}% / ${(draws * 100 / n).round()}% / ${(second * 100 / n).round()}%',
+        child: Container(
+          height: height,
+          clipBehavior: Clip.antiAlias,
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(color: p.border),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(4)),
+          child: Row(
+            children: [
+              part(first, darkFirst ? dark : light, darkFirst ? light : dark),
+              part(draws, const Color(0xFF8C8478), const Color(0xFF17120D)),
+              part(second, darkFirst ? light : dark, darkFirst ? dark : light),
+            ],
+          ),
         ),
       ),
     );
@@ -672,7 +679,7 @@ class _GamesTabState extends State<_GamesTab> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 0),
           child: Row(
             children: [
               Expanded(
@@ -757,7 +764,7 @@ class _GamesTabState extends State<_GamesTab> {
         ),
         if (f.line.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 0),
             child: Row(
               children: [
                 Expanded(
@@ -779,7 +786,7 @@ class _GamesTabState extends State<_GamesTab> {
             ),
           ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 10),
           child: Row(
             children: [
               Text(
@@ -910,7 +917,7 @@ class GameTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 9, 18, 9),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 9, 18, 9),
         child: Row(
           children: [
             Expanded(
@@ -931,9 +938,9 @@ class GameTile extends StatelessWidget {
                 children: [
                   Text(
                     what,
+                    textDirection: TextDirection.ltr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
                     style: TextStyle(fontSize: 13, color: p.text),
                   ),
                   const SizedBox(height: 4),
@@ -1038,7 +1045,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     );
     return SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           22,
           2,
           22,
@@ -1423,27 +1430,29 @@ class _TreeTabState extends State<_TreeTab> {
             ),
           ),
         if (line.isNotEmpty)
-          Wrap(
-            children: [
-              for (final (i, m) in line.indexed)
-                InkWell(
-                  borderRadius: BorderRadius.circular(6),
-                  onTap: i == line.length - 1 ? null : () => _back(i + 1),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 3,
-                    ),
-                    child: Text(
-                      i.isEven ? '${i ~/ 2 + 1}. $m' : m,
-                      style: TextStyle(
-                        color: i == line.length - 1 ? p.accent : p.text,
-                        fontWeight: FontWeight.w600,
+          Ltr(
+            child: Wrap(
+              children: [
+                for (final (i, m) in line.indexed)
+                  InkWell(
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: i == line.length - 1 ? null : () => _back(i + 1),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 3,
+                      ),
+                      child: Text(
+                        i.isEven ? '${i ~/ 2 + 1}. $m' : m,
+                        style: TextStyle(
+                          color: i == line.length - 1 ? p.accent : p.text,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         const SizedBox(height: 8),
         if (moves.isEmpty)
@@ -1464,7 +1473,7 @@ class _TreeTabState extends State<_TreeTab> {
             ),
           if (moves.length > 24)
             Padding(
-              padding: const EdgeInsets.only(top: 8, left: 6),
+              padding: const EdgeInsetsDirectional.only(top: 8, start: 6),
               child: Text(
                 s.dbMoreMoves(moves.length - 24),
                 style: TextStyle(color: p.muted, fontSize: 13),
@@ -1503,8 +1512,12 @@ class _TreeTabState extends State<_TreeTab> {
         final a = PositionBoard.aspectOf(g.id, widget.rules);
         if (!wide) {
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-            children: [board, const SizedBox(height: 10), table],
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 28),
+            children: [
+              Ltr(child: board),
+              const SizedBox(height: 10),
+              table,
+            ],
           );
         }
         // The whole board is seen without scrolling.
@@ -1518,13 +1531,13 @@ class _TreeTabState extends State<_TreeTab> {
             SizedBox(
               width: w + 24,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 18, 0, 20),
-                child: board,
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 0, 20),
+                child: Ltr(child: board),
               ),
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
+                padding: const EdgeInsetsDirectional.fromSTEB(22, 18, 22, 28),
                 child: table,
               ),
             ),
@@ -1558,48 +1571,50 @@ class _BranchRow extends StatelessWidget {
     final p = Palette.of(context);
     int n(String k) => (data[k] as num?)?.toInt() ?? 0;
     final share = total == 0 ? 0.0 : n('games') * 100 / total;
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 72,
-              child: Text(
-                '${data['move']}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: FontWeight.w700, color: p.text),
+    return Ltr(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 72,
+                child: Text(
+                  '${data['move']}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: p.text),
+                ),
               ),
-            ),
-            SizedBox(
-              width: 58,
-              child: Text(
-                grouped(n('games')),
-                textAlign: TextAlign.end,
-                style: TextStyle(color: p.text),
+              SizedBox(
+                width: 58,
+                child: Text(
+                  grouped(n('games')),
+                  textAlign: TextAlign.end,
+                  style: TextStyle(color: p.text),
+                ),
               ),
-            ),
-            SizedBox(
-              width: 44,
-              child: Text(
-                '${share < 1 ? '<1' : share.round()}%',
-                textAlign: TextAlign.end,
-                style: TextStyle(color: p.muted, fontSize: 13),
+              SizedBox(
+                width: 44,
+                child: Text(
+                  '${share < 1 ? '<1' : share.round()}%',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(color: p.muted, fontSize: 13),
+                ),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: ResultBar(
-                game: game,
-                first: n('first'),
-                draws: n('draws'),
-                second: n('second'),
+              const SizedBox(width: 14),
+              Expanded(
+                child: ResultBar(
+                  game: game,
+                  first: n('first'),
+                  draws: n('draws'),
+                  second: n('second'),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1675,7 +1690,7 @@ class HandRow extends StatelessWidget {
         children: [
           for (final (t, name, n) in hand)
             Padding(
-              padding: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsetsDirectional.only(end: 6),
               child: InkWell(
                 borderRadius: BorderRadius.circular(8),
                 onTap: onPick == null ? null : () => onPick!(t),
@@ -1810,7 +1825,7 @@ class _StatsTabState extends State<_StatsTab> {
                     Expanded(
                       flex: 6,
                       child: Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         // As long as it has games.
                         child: FractionallySizedBox(
                           widthFactor: (n(x['games']) / most).clamp(.06, 1),
@@ -1836,7 +1851,7 @@ class _StatsTabState extends State<_StatsTab> {
           total == 0 ? '–' : '${(n(v) * 100 / total).toStringAsFixed(1)}%';
       final plies = j['plies'] as Json;
       return ListView(
-        padding: const EdgeInsets.fromLTRB(24, 22, 24, 32),
+        padding: const EdgeInsetsDirectional.fromSTEB(24, 22, 24, 32),
         children: [
           ResultBar(
             game: g.id,
@@ -1972,7 +1987,7 @@ class _PlayersTabState extends State<_PlayersTab> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 6),
           child: TextField(
             onChanged: (v) {
               _typing?.cancel();
@@ -2023,7 +2038,7 @@ class _PlayersTabState extends State<_PlayersTab> {
     return InkWell(
       onTap: () => widget.onPlayer(name),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 6, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 6, 8),
         child: Row(
           children: [
             Expanded(
@@ -2054,7 +2069,7 @@ class _PlayersTabState extends State<_PlayersTab> {
             ),
             if (n('elo') > 0)
               Padding(
-                padding: const EdgeInsets.only(right: 16),
+                padding: const EdgeInsetsDirectional.only(end: 16),
                 child: Text('${n('elo')}', style: TextStyle(color: p.muted)),
               ),
             Text(

@@ -16,7 +16,7 @@ class Prefs extends ChangeNotifier {
 
   File? _file;
 
-  /// 'system' or a language code (en, tr, de, es, fr, it, pt, ru, ja, zh).
+  /// 'system' or a language code (the keys of S.languages).
   String language = 'system';
 
   /// 'system', 'dark', 'light' or 'black' (dark with true black, for
@@ -209,7 +209,10 @@ class Prefs extends ChangeNotifier {
   String get languageCode {
     if (language != 'system') return language;
     final sys = Platform.localeName.toLowerCase().split(RegExp('[-_.]')).first;
-    const ours = {'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'ja', 'zh'};
+    const ours = {
+      'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'ja', 'zh', //
+      'ar', 'fa', 'ur', 'hi', 'id', 'az', 'ko',
+    };
     return ours.contains(sys) ? sys : 'en';
   }
 }

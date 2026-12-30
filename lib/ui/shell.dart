@@ -15,6 +15,7 @@ import 'model.dart';
 import 'palette.dart';
 import 'settings_page.dart';
 import 'strings.dart';
+import 'widgets.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key, required this.model});
@@ -193,21 +194,23 @@ class _TopBar extends StatelessWidget {
                   InkWell(
                     borderRadius: BorderRadius.circular(10),
                     onTap: () => onSelect(0),
-                    child: Row(
-                      children: [
-                        Image.asset(
-                          'assets/icon.png',
-                          width: 34,
-                          height: 34,
-                          filterQuality: FilterQuality.medium,
-                        ),
-                        if (roomy) ...[
-                          const SizedBox(width: 11),
-                          Text('BoardCraft', style: titleStyle(16, p.text)),
-                          const SizedBox(width: 6),
-                          Text('Engines', style: titleStyle(16, p.accent)),
+                    child: Ltr(
+                      child: Row(
+                        children: [
+                          Image.asset(
+                            'assets/icon.png',
+                            width: 34,
+                            height: 34,
+                            filterQuality: FilterQuality.medium,
+                          ),
+                          if (roomy) ...[
+                            const SizedBox(width: 11),
+                            Text('BoardCraft', style: titleStyle(16, p.text)),
+                            const SizedBox(width: 6),
+                            Text('Engines', style: titleStyle(16, p.accent)),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                   SizedBox(width: roomy ? 30 : 14),
@@ -311,7 +314,10 @@ class _PlaceBar extends StatelessWidget {
                   child: AnimatedAlign(
                     duration: Duration(milliseconds: still ? 0 : 300),
                     curve: Curves.easeInOutCubic,
-                    alignment: Alignment(-1 + 2 * selected / (n - 1), -1),
+                    alignment: AlignmentDirectional(
+                      -1 + 2 * selected / (n - 1),
+                      -1,
+                    ),
                     child: FractionallySizedBox(
                       widthFactor: 1 / n,
                       child: Center(

@@ -425,7 +425,7 @@ class _ConsolePageState extends State<ConsolePage> {
     final title = PageTitle(
       s.navConsole,
       subtitle: e == null ? s.consoleIntro : null,
-      padding: const EdgeInsets.fromLTRB(20, 20, 8, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 8, 12),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -492,7 +492,12 @@ class _ConsolePageState extends State<ConsolePage> {
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 14, 14, 14),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      0,
+                      14,
+                      14,
+                      14,
+                    ),
                     child: _terminal(),
                   ),
                 ),
@@ -510,7 +515,12 @@ class _ConsolePageState extends State<ConsolePage> {
                 ],
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      12,
+                      12,
+                      12,
+                      12,
+                    ),
                     child: _terminal(),
                   ),
                 ),
@@ -626,7 +636,7 @@ class _ConsolePageState extends State<ConsolePage> {
         isScrollControlled: true,
         showDragHandle: true,
         builder: (context) => Padding(
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             16,
             0,
             16,
@@ -659,23 +669,31 @@ class _ConsolePageState extends State<ConsolePage> {
   }
 
   Widget _analysis({required bool tall}) => Padding(
-    padding: EdgeInsets.fromLTRB(tall ? 20 : 12, 10, tall ? 20 : 12, 0),
-    child: _AnalysisCard(
-      board: _board,
-      side: _position.side,
-      onPlay: _bestMove == null || _position.find(_bestMove!, _protocol) == null
-          ? null
-          : _playBest,
-      tall: tall,
-      lines: _lines,
-      last: _last,
-      bestMove: _bestMove,
-      searching: _searching,
-      gtp: _protocol == 'gtp',
-      onAnalyse: _analyse,
-      onStop: () => _protocol == 'gtp'
-          ? setState(() => _searching = false)
-          : _send('stop'),
+    padding: EdgeInsetsDirectional.fromSTEB(
+      tall ? 20 : 12,
+      10,
+      tall ? 20 : 12,
+      0,
+    ),
+    child: Ltr(
+      child: _AnalysisCard(
+        board: _board,
+        side: _position.side,
+        onPlay:
+            _bestMove == null || _position.find(_bestMove!, _protocol) == null
+            ? null
+            : _playBest,
+        tall: tall,
+        lines: _lines,
+        last: _last,
+        bestMove: _bestMove,
+        searching: _searching,
+        gtp: _protocol == 'gtp',
+        onAnalyse: _analyse,
+        onStop: () => _protocol == 'gtp'
+            ? setState(() => _searching = false)
+            : _send('stop'),
+      ),
     ),
   );
 
@@ -690,128 +708,134 @@ class _ConsolePageState extends State<ConsolePage> {
         ? Color.lerp(p.bg, const Color(0xFF000000), 0.5)!
         : p.text;
     const pale = Color(0xFFE9E6DA), dim = Color(0xFF9DB3B5);
-    return Material(
-      color: glass,
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 6, 0),
-            child: Row(
-              children: [
-                Pulse(
-                  colour: running ? const Color(0xFF7BD88F) : dim,
-                  active: running && _searching,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    e == null
-                        ? s.chooseEngine
-                        : running
-                        ? '${e.name}, ${protocolFamily(_protocol)}'
-                        : '${e.name}, ${s.consoleIdle}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: dim, fontSize: 13),
-                  ),
-                ),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: _hideInfo ? const Color(0xFFF2B950) : dim,
-                  ),
-                  onPressed: () => setState(() => _hideInfo = !_hideInfo),
-                  child: Text(s.hideInfo),
-                ),
-                if (e != null)
-                  TextButton.icon(
-                    style: TextButton.styleFrom(
-                      foregroundColor: running
-                          ? const Color(0xFFFF8A78)
-                          : const Color(0xFF7BD88F),
-                    ),
-                    onPressed: running ? _stop : _start,
-                    icon: Icon(
-                      running ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                      size: 20,
-                    ),
-                    label: Text(running ? s.stop : s.start),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(child: _logView(dim)),
-          if (running)
-            SizedBox(
-              height: 42,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+    return Ltr(
+      child: Material(
+        color: glass,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 0),
+              child: Row(
                 children: [
-                  for (final c in _quick)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          backgroundColor: const Color(0x1FFFFFFF),
-                          foregroundColor: pale,
-                          minimumSize: const Size(0, 34),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          textStyle: monoStyle,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(9)),
-                          ),
-                        ),
-                        onPressed: () => _send(c),
-                        child: Text(c),
+                  Pulse(
+                    colour: running ? const Color(0xFF7BD88F) : dim,
+                    active: running && _searching,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      e == null
+                          ? s.chooseEngine
+                          : running
+                          ? '${e.name}, ${protocolFamily(_protocol)}'
+                          : '${e.name}, ${s.consoleIdle}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: dim, fontSize: 13),
+                    ),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: _hideInfo
+                          ? const Color(0xFFF2B950)
+                          : dim,
+                    ),
+                    onPressed: () => setState(() => _hideInfo = !_hideInfo),
+                    child: Text(s.hideInfo),
+                  ),
+                  if (e != null)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: running
+                            ? const Color(0xFFFF8A78)
+                            : const Color(0xFF7BD88F),
                       ),
+                      onPressed: running ? _stop : _start,
+                      icon: Icon(
+                        running ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                        size: 20,
+                      ),
+                      label: Text(running ? s.stop : s.start),
                     ),
                 ],
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: TextField(
-              controller: _input,
-              focusNode: _focus,
-              enabled: running,
-              style: monoStyle.copyWith(color: pale, fontSize: 13.5),
-              cursorColor: const Color(0xFFF2B950),
-              textInputAction: TextInputAction.send,
-              onSubmitted: (v) {
-                _send(v);
-                _input.clear();
-                _focus.requestFocus();
-              },
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: running ? s.typeCommand : s.startFirst,
-                hintStyle: const TextStyle(color: dim),
-                fillColor: const Color(0x14FFFFFF),
-                prefixIcon: const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Color(0xFFF2B950),
+            Expanded(child: _logView(dim)),
+            if (running)
+              SizedBox(
+                height: 42,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 10, 6),
+                  children: [
+                    for (final c in _quick)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 6),
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            backgroundColor: const Color(0x1FFFFFFF),
+                            foregroundColor: pale,
+                            minimumSize: const Size(0, 34),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            textStyle: monoStyle,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(9),
+                              ),
+                            ),
+                          ),
+                          onPressed: () => _send(c),
+                          child: Text(c),
+                        ),
+                      ),
+                  ],
                 ),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.send_rounded),
-                  color: const Color(0xFFF2B950),
-                  disabledColor: const Color(0x4493A39B),
-                  onPressed: running
-                      ? () {
-                          _send(_input.text);
-                          _input.clear();
-                        }
-                      : null,
+              ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 8),
+              child: TextField(
+                controller: _input,
+                focusNode: _focus,
+                enabled: running,
+                style: monoStyle.copyWith(color: pale, fontSize: 13.5),
+                cursorColor: const Color(0xFFF2B950),
+                textInputAction: TextInputAction.send,
+                onSubmitted: (v) {
+                  _send(v);
+                  _input.clear();
+                  _focus.requestFocus();
+                },
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: running ? s.typeCommand : s.startFirst,
+                  hintStyle: const TextStyle(color: dim),
+                  fillColor: const Color(0x14FFFFFF),
+                  prefixIcon: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: Color(0xFFF2B950),
+                  ),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.send_rounded),
+                    color: const Color(0xFFF2B950),
+                    disabledColor: const Color(0x4493A39B),
+                    onPressed: running
+                        ? () {
+                            _send(_input.text);
+                            _input.clear();
+                          }
+                        : null,
+                  ),
+                  border: _noLine,
+                  enabledBorder: _noLine,
+                  disabledBorder: _noLine,
                 ),
-                border: _noLine,
-                enabledBorder: _noLine,
-                disabledBorder: _noLine,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -842,6 +866,7 @@ class _ConsolePageState extends State<ConsolePage> {
           padding: const EdgeInsets.all(24),
           child: Text(
             s.consoleEmpty,
+            textDirection: s.rtl ? TextDirection.rtl : null,
             textAlign: TextAlign.center,
             style: TextStyle(color: dim, height: 1.5),
           ),
@@ -850,7 +875,7 @@ class _ConsolePageState extends State<ConsolePage> {
     }
     return ListView.builder(
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 12, 10),
       itemCount: shown.length,
       itemBuilder: (context, i) {
         final l = shown[i];

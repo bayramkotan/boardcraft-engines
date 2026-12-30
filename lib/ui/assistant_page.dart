@@ -64,7 +64,7 @@ class _AssistantPageState extends State<AssistantPage> {
     return Scaffold(
       appBar: AppBar(),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           0,
           4,
           0,
@@ -99,7 +99,7 @@ class _AssistantPageState extends State<AssistantPage> {
                     ],
                   ),
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: TextButton.icon(
                       onPressed: () =>
                           setState(() => _allPlatforms = !_allPlatforms),
@@ -189,12 +189,12 @@ class _AssistantPageState extends State<AssistantPage> {
                           const SizedBox(height: 6),
                           StepList(app.steps(s.tr)),
                           if (app.note(s.tr).isNotEmpty)
-                            Text(
+                            MixedText(
                               app.note(s.tr),
                               style: TextStyle(color: p.muted, height: 1.45),
                             ),
                           Align(
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerStart,
                             child: TextButton.icon(
                               onPressed: () => copyText(context, app.url),
                               icon: const Icon(Icons.link_rounded, size: 18),
@@ -382,7 +382,7 @@ class _RatingsPageState extends State<RatingsPage> {
     return Scaffold(
       appBar: AppBar(),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           0,
           4,
           0,
@@ -514,7 +514,7 @@ class _RatingRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -547,7 +547,7 @@ class _RatingRow extends StatelessWidget {
                     ),
                     if (installed)
                       Padding(
-                        padding: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsetsDirectional.only(end: 8),
                         child: Icon(
                           Icons.check_circle_rounded,
                           size: 16,
@@ -585,7 +585,7 @@ class _RatingRow extends StatelessWidget {
                       width: 92,
                       child: Text(
                         diffText,
-                        textAlign: TextAlign.right,
+                        textAlign: TextAlign.end,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,

@@ -33,7 +33,7 @@ class PageTitle extends StatelessWidget {
     super.key,
     this.subtitle,
     this.trailing,
-    this.padding = const EdgeInsets.fromLTRB(20, 22, 12, 14),
+    this.padding = const EdgeInsetsDirectional.fromSTEB(20, 22, 12, 14),
   });
 
   final EdgeInsetsGeometry padding;
@@ -189,10 +189,53 @@ void copyText(BuildContext context, String text) {
 
 const TextStyle monoStyle = TextStyle(
   fontFamily: 'monospace',
-  fontFamilyFallback: ['Consolas', 'Menlo', 'Courier'],
+  fontFamilyFallback: ['Consolas', 'Menlo', 'Courier', ...scriptFamilies],
   fontSize: 12.5,
   height: 1.5,
 );
+
+/// Boards, moves, commands and English texts read from left to right in
+/// every language.
+class Ltr extends StatelessWidget {
+  const Ltr({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Directionality(textDirection: TextDirection.ltr, child: child);
+}
+
+/// A text that may be English on a page written from right to left: its own
+/// direction, the side of the page.
+class MixedText extends StatelessWidget {
+  const MixedText(
+    this.text, {
+    super.key,
+    this.style,
+    this.maxLines,
+    this.overflow,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+
+  static final _arabic = RegExp('[\u0600-\u06FF]');
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: style,
+    maxLines: maxLines,
+    overflow: overflow,
+    textDirection: _arabic.hasMatch(text)
+        ? TextDirection.rtl
+        : TextDirection.ltr,
+    textAlign: S.instance.rtl ? TextAlign.right : null,
+  );
+}
 
 /// A copyable block of monospaced text.
 class CodeBlock extends StatelessWidget {
@@ -205,7 +248,7 @@ class CodeBlock extends StatelessWidget {
     final p = Palette.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 4, 10),
       decoration: BoxDecoration(
         color: p.raised,
         borderRadius: BorderRadius.circular(10),
@@ -217,6 +260,7 @@ class CodeBlock extends StatelessWidget {
           Expanded(
             child: SelectableText(
               text,
+              textDirection: TextDirection.ltr,
               style: monoStyle.copyWith(color: p.text),
             ),
           ),
@@ -268,7 +312,7 @@ class StepList extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: MixedText(
                     steps[i],
                     style: TextStyle(color: p.text, height: 1.45),
                   ),
@@ -408,7 +452,7 @@ class LinkRow extends StatelessWidget {
       child: InkWell(
         onTap: enabled ? onTap : null,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 13, 12, 13),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 13, 12, 13),
           child: Row(
             children: [
               Icon(icon, color: p.accent, size: 23),

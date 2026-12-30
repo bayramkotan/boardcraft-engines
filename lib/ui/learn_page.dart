@@ -64,7 +64,7 @@ class LearnPage extends StatelessWidget {
         builder: (context, box) {
           final wide = box.maxWidth >= 1000;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 28),
             children: [
               Center(
                 child: ConstrainedBox(
@@ -77,7 +77,12 @@ class LearnPage extends StatelessWidget {
                       PageTitle(
                         s.navLearn,
                         subtitle: s.learnIntro,
-                        padding: const EdgeInsets.fromLTRB(0, 20, 0, 18),
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          0,
+                          20,
+                          0,
+                          18,
+                        ),
                       ),
                       _Hero(
                         lesson: next,
@@ -169,9 +174,9 @@ class _Hero extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(lesson.title(s.tr), style: titleStyle(18, p.text)),
+                  MixedText(lesson.title(s.tr), style: titleStyle(18, p.text)),
                   const SizedBox(height: 6),
-                  Text(
+                  MixedText(
                     lesson.sub(s.tr),
                     style: TextStyle(color: p.muted, height: 1.4),
                   ),
@@ -274,7 +279,7 @@ class _Stop extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
+                    MixedText(
                       lesson.title(s.tr),
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
@@ -283,7 +288,7 @@ class _Stop extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 1),
-                    Text(
+                    MixedText(
                       lesson.sub(s.tr),
                       style: TextStyle(
                         fontSize: 13.5,
@@ -337,58 +342,64 @@ class _LessonPageState extends State<LessonPage> {
     final tr = s.tr;
     return Scaffold(
       appBar: AppBar(),
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: PageWidth(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  8,
-                  20,
-                  28 + MediaQuery.paddingOf(context).bottom,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(l.title(tr), style: titleStyle(24, p.text)),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${l.sub(tr)} (${s.minutes(l.minutes)})',
-                      style: TextStyle(color: p.muted, height: 1.4),
-                    ),
-                    const SizedBox(height: 10),
-                    for (final b in l.blocks) _block(context, b, tr),
-                    const SizedBox(height: 24),
-                    if (next != null)
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
-                        ),
-                        onPressed: () => Navigator.of(context).pushReplacement(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                LessonPage(lesson: next, model: widget.model),
-                          ),
-                        ),
-                        icon: const Icon(Icons.arrow_forward_rounded),
-                        label: Text(s.nextLesson(next.title(tr))),
-                      )
-                    else
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
-                        ),
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.check_rounded),
-                        label: Text(s.allLessonsDone),
+      // The lessons are in English and Turkish.
+      body: Ltr(
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: PageWidth(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    20,
+                    8,
+                    20,
+                    28 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l.title(tr), style: titleStyle(24, p.text)),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${l.sub(tr)} (${s.minutes(l.minutes)})',
+                        style: TextStyle(color: p.muted, height: 1.4),
                       ),
-                  ],
+                      const SizedBox(height: 10),
+                      for (final b in l.blocks) _block(context, b, tr),
+                      const SizedBox(height: 24),
+                      if (next != null)
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(52),
+                          ),
+                          onPressed: () => Navigator.of(context)
+                              .pushReplacement(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => LessonPage(
+                                    lesson: next,
+                                    model: widget.model,
+                                  ),
+                                ),
+                              ),
+                          icon: const Icon(Icons.arrow_forward_rounded),
+                          label: Text(s.nextLesson(next.title(tr))),
+                        )
+                      else
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(52),
+                          ),
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.check_rounded),
+                          label: Text(s.allLessonsDone),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -442,7 +453,12 @@ class _LessonPageState extends State<LessonPage> {
                 for (var i = 0; i < items.length; i++) ...[
                   if (i > 0) Divider(height: 1, color: p.border),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      14,
+                      11,
+                      14,
+                      11,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -514,7 +530,7 @@ class _LessonPageState extends State<LessonPage> {
                       ),
                       if (en.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(left: 22),
+                          padding: const EdgeInsetsDirectional.only(start: 22),
                           child: Text(
                             tr ? t : en,
                             style: const TextStyle(

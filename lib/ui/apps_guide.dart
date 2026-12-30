@@ -408,7 +408,7 @@ class _AppsGuidePageState extends State<AppsGuidePage> {
     return Scaffold(
       appBar: AppBar(title: Text(e == null ? s.otherApps : e.name)),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           0,
           4,
           0,
@@ -497,8 +497,13 @@ class _AppCard extends StatelessWidget {
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
-            tilePadding: const EdgeInsets.fromLTRB(14, 4, 10, 4),
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            tilePadding: const EdgeInsetsDirectional.fromSTEB(14, 4, 10, 4),
+            childrenPadding: const EdgeInsetsDirectional.fromSTEB(
+              16,
+              0,
+              16,
+              14,
+            ),
             leading: GameBoard(
               app.games.first,
               size: 44,
@@ -518,13 +523,13 @@ class _AppCard extends StatelessWidget {
               if (note.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
+                  child: MixedText(
                     note,
                     style: TextStyle(color: p.muted, height: 1.45),
                   ),
                 ),
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
                   onPressed: () => copyText(context, app.url),
                   icon: const Icon(Icons.link_rounded, size: 18),

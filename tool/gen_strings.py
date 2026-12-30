@@ -31,6 +31,13 @@ CLASSES = {
     'ru': 'SRu',
     'ja': 'SJa',
     'zh': 'SZh',
+    'ar': 'SAr',
+    'fa': 'SFa',
+    'ur': 'SUr',
+    'hi': 'SHi',
+    'id': 'SId',
+    'az': 'SAz',
+    'ko': 'SKo',
 }
 
 

@@ -144,85 +144,87 @@ class _ConsoleBoardState extends State<ConsoleBoard> {
       );
     }
     final g = DbGame.of(widget.game);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.rules.length > 1)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: GamePill(
-                games: widget.rules,
-                value: pos.rules,
-                label: s.dbRules,
-                onChoose: pos.show,
+    return Ltr(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.rules.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: GamePill(
+                  games: widget.rules,
+                  value: pos.rules,
+                  label: s.dbRules,
+                  onChoose: pos.show,
+                ),
               ),
             ),
+          _hand(1),
+          PositionBoard(
+            game: widget.game,
+            rules: pos.rules,
+            code: pos.code,
+            before: pos.before,
+            picked: _from,
+            arrows: widget.arrows,
+            targets: {
+              for (final m in pos.legal)
+                if (_drop > 0
+                    ? m['drop'] == _drop
+                    : _from != null && m['from'] == _from)
+                  (m['to'] as num).toInt(),
+            },
+            onTap: _tap,
           ),
-        _hand(1),
-        PositionBoard(
-          game: widget.game,
-          rules: pos.rules,
-          code: pos.code,
-          before: pos.before,
-          picked: _from,
-          arrows: widget.arrows,
-          targets: {
-            for (final m in pos.legal)
-              if (_drop > 0
-                  ? m['drop'] == _drop
-                  : _from != null && m['from'] == _from)
-                (m['to'] as num).toInt(),
-          },
-          onTap: _tap,
-        ),
-        _hand(0),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                s.dbToMove(s.dbSide(pos.side == 0 ? g.first : g.second)),
-                style: TextStyle(color: p.muted, fontSize: 13.5),
+          _hand(0),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.dbToMove(s.dbSide(pos.side == 0 ? g.first : g.second)),
+                  style: TextStyle(color: p.muted, fontSize: 13.5),
+                ),
               ),
-            ),
-            IconButton(
-              tooltip: s.positionStart,
-              onPressed: pos.atStart ? null : pos.reset,
-              icon: const Icon(Icons.first_page_rounded),
-            ),
-            IconButton(
-              tooltip: s.dbBack,
-              onPressed: pos.moves.isEmpty ? null : pos.back,
-              icon: const Icon(Icons.chevron_left_rounded),
-            ),
-            IconButton(
-              tooltip: s.positionCopy,
-              onPressed: () => copyText(context, pos.fen),
-              icon: const Icon(Icons.copy_rounded, size: 20),
-            ),
-          ],
-        ),
-        if (widget.typed)
-          TextField(
-            controller: _text,
-            style: monoStyle.copyWith(color: p.text, fontSize: 12.5),
-            autocorrect: false,
-            enableSuggestions: false,
-            onSubmitted: (_) => _set(),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: s.positionHint,
-              errorText: _bad ? s.positionBad : null,
-              suffixIcon: TextButton(
-                onPressed: _set,
-                child: Text(s.positionSet),
+              IconButton(
+                tooltip: s.positionStart,
+                onPressed: pos.atStart ? null : pos.reset,
+                icon: const Icon(Icons.first_page_rounded),
               ),
-            ),
+              IconButton(
+                tooltip: s.dbBack,
+                onPressed: pos.moves.isEmpty ? null : pos.back,
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              IconButton(
+                tooltip: s.positionCopy,
+                onPressed: () => copyText(context, pos.fen),
+                icon: const Icon(Icons.copy_rounded, size: 20),
+              ),
+            ],
           ),
-        const SizedBox(height: 6),
-      ],
+          if (widget.typed)
+            TextField(
+              controller: _text,
+              style: monoStyle.copyWith(color: p.text, fontSize: 12.5),
+              autocorrect: false,
+              enableSuggestions: false,
+              onSubmitted: (_) => _set(),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: s.positionHint,
+                errorText: _bad ? s.positionBad : null,
+                suffixIcon: TextButton(
+                  onPressed: _set,
+                  child: Text(s.positionSet),
+                ),
+              ),
+            ),
+          const SizedBox(height: 6),
+        ],
+      ),
     );
   }
 }

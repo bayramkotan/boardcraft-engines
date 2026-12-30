@@ -229,6 +229,17 @@ void main() {
         expect(t, isNotEmpty, reason: code);
       }
     }
+    // The page turns with the script, and commands stay as they are typed.
+    expect(S.of('ar').rtl, isTrue);
+    expect(S.of('ko').rtl, isFalse);
+    for (final code in S.languages.keys) {
+      if (code == 'en') continue;
+      expect(
+        S.of(code).dbEmptyTitle,
+        isNot(equals(S.of('en').dbEmptyTitle)),
+        reason: code,
+      );
+    }
     expect(S.of('tr').navLearn, equals('Öğren'));
     expect(S.of('de').navSettings, isNot(equals(S.of('en').navSettings)));
   });

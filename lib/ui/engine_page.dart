@@ -177,7 +177,7 @@ class _EngineViewState extends State<EngineView> {
     );
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         pad,
         widget.inset ? 32 : 6,
         pad,
@@ -231,7 +231,7 @@ class _EngineViewState extends State<EngineView> {
         ),
         if (!entry.isCustom) ...[
           const SizedBox(height: 14),
-          Text(
+          MixedText(
             entry.about(s.tr),
             style: TextStyle(color: p.text, height: 1.55, fontSize: 15.5),
           ),
@@ -452,7 +452,7 @@ class _EngineViewState extends State<EngineView> {
       if (inst != null) ...[
         const SizedBox(height: 18),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: p.bad),
             onPressed: model.busy.containsKey(entry.id)
@@ -548,7 +548,7 @@ class _InfoRow extends StatelessWidget {
     return InkWell(
       onTap: () => web ? openOrCopy(context, value) : copyText(context, value),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 11, 14, 11),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 11, 14, 11),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -559,6 +559,8 @@ class _InfoRow extends StatelessWidget {
             Expanded(
               child: Text(
                 value,
+                textDirection: mono ? TextDirection.ltr : null,
+                textAlign: mono && S.instance.rtl ? TextAlign.right : null,
                 style: mono
                     ? monoStyle.copyWith(color: p.text, fontSize: 12.5)
                     : TextStyle(color: p.text, height: 1.4),

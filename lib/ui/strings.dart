@@ -1,5 +1,5 @@
 // Every text the app shows, in English and Turkish here and through the
-// part files below in eight more languages (made by tool/gen_strings.py
+// part files below in fifteen more languages (made by tool/gen_strings.py
 // from tool/i18n/<code>.json; a text not translated yet stays English).
 // Long teaching texts (Learn, the guides for other apps) are English and
 // Turkish; the other languages show the English.
@@ -15,15 +15,27 @@ part 'strings_pt.dart';
 part 'strings_ru.dart';
 part 'strings_ja.dart';
 part 'strings_zh.dart';
+part 'strings_ar.dart';
+part 'strings_fa.dart';
+part 'strings_ur.dart';
+part 'strings_hi.dart';
+part 'strings_id.dart';
+part 'strings_az.dart';
+part 'strings_ko.dart';
 
 class S {
   const S(this.lang);
 
-  /// Language code: en, tr, de, es, fr, it, pt, ru, ja or zh.
+  /// Language code, a key of [languages].
   final String lang;
 
   /// True for Turkish.
   bool get tr => lang == 'tr';
+
+  /// Written from right to left.
+  bool get rtl => rightToLeft.contains(lang);
+
+  static const Set<String> rightToLeft = {'ar', 'fa', 'ur'};
 
   static S? _cached;
 
@@ -45,6 +57,13 @@ class S {
     'ru' => const SRu(),
     'ja' => const SJa(),
     'zh' => const SZh(),
+    'ar' => const SAr(),
+    'fa' => const SFa(),
+    'ur' => const SUr(),
+    'hi' => const SHi(),
+    'id' => const SId(),
+    'az' => const SAz(),
+    'ko' => const SKo(),
     _ => const S('en'),
   };
 
@@ -60,6 +79,13 @@ class S {
     'ru': 'Русский',
     'ja': '日本語',
     'zh': '中文（简体）',
+    'ar': 'العربية',
+    'fa': 'فارسی',
+    'ur': 'اردو',
+    'hi': 'हिन्दी',
+    'id': 'Bahasa Indonesia',
+    'az': 'Azərbaycanca',
+    'ko': '한국어',
   };
 
   String _t(String en, String trText) => tr ? trText : en;
@@ -842,6 +868,12 @@ class S {
 }
 
 String formatBytes(int b) {
+  final t = _bytes(b);
+  // Kept in one piece between words written from right to left.
+  return S.instance.rtl ? '\u2066$t\u2069' : t;
+}
+
+String _bytes(int b) {
   if (b >= 1 << 30) return '${(b / (1 << 30)).toStringAsFixed(1)} GB';
   if (b >= 1 << 20) return '${(b / (1 << 20)).toStringAsFixed(1)} MB';
   if (b >= 1 << 10) return '${(b / (1 << 10)).toStringAsFixed(0)} KB';

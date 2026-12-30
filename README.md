@@ -59,8 +59,10 @@ it by itself** — no paths, no configuration.
   ready to copy.
 - **Your own engines** — on a computer, add any engine program; it joins
   the registry and the console like the others.
-- **Ten languages, your colours** — English, Türkçe, Deutsch, Español,
-  Français, Italiano, Português, Русский, 日本語, 中文; system, dark or light
+- **Seventeen languages, your colours** — English, Türkçe, Deutsch, Español,
+  Français, Italiano, Português, Русский, 日本語, 中文, العربية, فارسی, اردو,
+  हिन्दी, Bahasa Indonesia, Azərbaycanca, 한국어, with the pages turned from
+  right to left for Arabic, Persian and Urdu; system, dark or light
   look with nine colours; on a wide screen the list and the engine's page
   stand side by side.
 - **Gentle on your phone** — on Android the engine server asks before it

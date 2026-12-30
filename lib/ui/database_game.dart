@@ -226,49 +226,54 @@ class _DbGamePageState extends State<DbGamePage> {
     final side = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          children: [
-            for (final (i, m) in moves.indexed)
-              InkWell(
-                borderRadius: BorderRadius.circular(6),
-                onTap: () => _go(i + 1),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: i + 1 == _at ? p.accent.withAlpha(56) : null,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        if (i.isEven)
-                          TextSpan(
-                            text: '${i ~/ 2 + 1}. ',
-                            style: TextStyle(color: p.muted),
-                          ),
-                        TextSpan(text: m),
-                      ],
+        Ltr(
+          child: Wrap(
+            children: [
+              for (final (i, m) in moves.indexed)
+                InkWell(
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () => _go(i + 1),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 4,
                     ),
-                    style: TextStyle(
-                      color: p.text,
-                      fontWeight: i + 1 == _at
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+                    decoration: BoxDecoration(
+                      color: i + 1 == _at ? p.accent.withAlpha(56) : null,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          if (i.isEven)
+                            TextSpan(
+                              text: '${i ~/ 2 + 1}. ',
+                              style: TextStyle(color: p.muted),
+                            ),
+                          TextSpan(text: m),
+                        ],
+                      ),
+                      style: TextStyle(
+                        color: p.text,
+                        fontWeight: i + 1 == _at
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 0, 4),
+                child: Text(
+                  '${j['result']}'.replaceAll('1/2', '½'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: p.accent,
+                  ),
+                ),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 0, 4),
-              child: Text(
-                '${j['result']}'.replaceAll('1/2', '½'),
-                style: TextStyle(fontWeight: FontWeight.w700, color: p.accent),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         if (notes != null) ...[
           SectionTitle(s.dbNotes, top: 22),
@@ -304,8 +309,12 @@ class _DbGamePageState extends State<DbGamePage> {
       builder: (context, box) {
         if (box.maxWidth < 780) {
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-            children: [board, const SizedBox(height: 8), side],
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 28),
+            children: [
+              Ltr(child: board),
+              const SizedBox(height: 8),
+              side,
+            ],
           );
         }
         final a = PositionBoard.aspectOf(g.id, rules);
@@ -320,13 +329,13 @@ class _DbGamePageState extends State<DbGamePage> {
             SizedBox(
               width: w + 28,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(28, 2, 0, 16),
-                child: board,
+                padding: const EdgeInsetsDirectional.fromSTEB(28, 2, 0, 16),
+                child: Ltr(child: board),
               ),
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(28, 10, 28, 28),
+                padding: const EdgeInsetsDirectional.fromSTEB(28, 10, 28, 28),
                 child: side,
               ),
             ),

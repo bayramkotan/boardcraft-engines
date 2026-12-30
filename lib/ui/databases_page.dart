@@ -23,8 +23,8 @@ import 'widgets.dart';
 String grouped(int n) {
   final t = '$n', o = StringBuffer();
   final sep = switch (S.instance.lang) {
-    'en' || 'ja' || 'zh' => ',',
-    'fr' || 'ru' => '\u202f',
+    'en' || 'ja' || 'zh' || 'ar' || 'fa' || 'ur' || 'hi' || 'ko' => ',',
+    'fr' || 'ru' || 'az' => '\u202f',
     _ => '.',
   };
   for (var i = 0; i < t.length; i++) {
@@ -333,7 +333,7 @@ class _DatabasesPageState extends State<DatabasesPage> {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 14, 14, 14),
+                  padding: const EdgeInsetsDirectional.fromSTEB(0, 14, 14, 14),
                   child: Material(
                     color: p.surface,
                     borderRadius: BorderRadius.circular(24),
@@ -434,7 +434,7 @@ class _DatabasesPageState extends State<DatabasesPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: EdgeInsets.fromLTRB(pad, 20, 8, 0),
+                  padding: EdgeInsetsDirectional.fromSTEB(pad, 20, 8, 0),
                   child: Row(
                     children: [
                       Expanded(
@@ -469,7 +469,7 @@ class _DatabasesPageState extends State<DatabasesPage> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(pad, 16, pad, 4),
+                  padding: EdgeInsetsDirectional.fromSTEB(pad, 16, pad, 4),
                   child: Row(
                     children: [
                       Expanded(
@@ -492,12 +492,12 @@ class _DatabasesPageState extends State<DatabasesPage> {
                 ),
                 if (loading != null)
                   Padding(
-                    padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                    padding: EdgeInsetsDirectional.fromSTEB(pad, 12, pad, 0),
                     child: _Loading(job: loading),
                   ),
                 if (running != null)
                   Padding(
-                    padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                    padding: EdgeInsetsDirectional.fromSTEB(pad, 12, pad, 0),
                     child: _Running(
                       job: running,
                       title: d.byName(running.name)?.title ?? running.name,
@@ -535,7 +535,12 @@ class _DatabasesPageState extends State<DatabasesPage> {
                 if (list.isEmpty && !beside) _empty(p),
                 if (left.isNotEmpty) ...[
                   Padding(
-                    padding: EdgeInsets.fromLTRB(pad, 22, pad - 8, 0),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      pad,
+                      22,
+                      pad - 8,
+                      0,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
@@ -555,7 +560,7 @@ class _DatabasesPageState extends State<DatabasesPage> {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(pad, 2, pad, 12),
+                    padding: EdgeInsetsDirectional.fromSTEB(pad, 2, pad, 12),
                     child: Text(
                       s.dbExamplesSub,
                       style: TextStyle(
@@ -582,7 +587,7 @@ class _DatabasesPageState extends State<DatabasesPage> {
                 ],
                 if (sources.isNotEmpty)
                   Padding(
-                    padding: EdgeInsets.fromLTRB(pad, 24, pad, 10),
+                    padding: EdgeInsetsDirectional.fromSTEB(pad, 24, pad, 10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -638,7 +643,7 @@ class _SourceRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 12, 11),
         child: Row(
           children: [
             GameBoard(source.game, size: 34, square: true, radius: 8),
@@ -687,7 +692,7 @@ class _FilesSheetState extends State<_FilesSheet> {
     final p = Palette.of(context);
     final s = S.instance;
     Widget note(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 28),
       child: Text(text, style: TextStyle(color: p.muted, height: 1.4)),
     );
     return SafeArea(
@@ -700,7 +705,7 @@ class _FilesSheetState extends State<_FilesSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 12, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 12, 8),
               child: Row(
                 children: [
                   Expanded(
@@ -791,7 +796,7 @@ class _Loading extends StatelessWidget {
     final s = S.instance;
     final size = job.size;
     return Panel(
-      padding: const EdgeInsets.fromLTRB(16, 12, 6, 14),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 6, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -812,7 +817,7 @@ class _Loading extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsetsDirectional.only(end: 10),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(3),
               child: LinearProgressIndicator(
@@ -912,7 +917,7 @@ class _Row extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Ink(
-            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 12, 9),
             decoration: BoxDecoration(
               color: picked ? p.raised : null,
               borderRadius: BorderRadius.circular(16),
@@ -981,7 +986,7 @@ class _Running extends StatelessWidget {
     final s = S.instance;
     final rate = job.seconds > 0 ? (job.read / job.seconds).round() : 0;
     return Panel(
-      padding: const EdgeInsets.fromLTRB(16, 12, 6, 14),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 6, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -999,7 +1004,7 @@ class _Running extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsetsDirectional.only(end: 10),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(3),
               child: LinearProgressIndicator(

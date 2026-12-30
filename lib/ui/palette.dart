@@ -159,6 +159,7 @@ ThemeData buildTheme(
   );
   const label = TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: scriptFamilies,
     fontWeight: FontWeight.w600,
     fontSize: 14.5,
   );
@@ -171,6 +172,7 @@ ThemeData buildTheme(
     useMaterial3: true,
     brightness: b,
     fontFamily: textFamily,
+    fontFamilyFallback: scriptFamilies,
     visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
     colorScheme: scheme,
     scaffoldBackgroundColor: p.bg,
@@ -179,6 +181,7 @@ ThemeData buildTheme(
     splashFactory: InkRipple.splashFactory,
     textTheme: Typography.material2021().englishLike.apply(
       fontFamily: textFamily,
+      fontFamilyFallback: scriptFamilies,
       bodyColor: p.text,
       displayColor: p.text,
     ),
@@ -241,6 +244,7 @@ ThemeData buildTheme(
       shape: round,
       labelStyle: TextStyle(
         fontFamily: textFamily,
+        fontFamilyFallback: scriptFamilies,
         fontWeight: FontWeight.w600,
         fontSize: 13.5,
         color: p.text,
@@ -249,12 +253,14 @@ ThemeData buildTheme(
     listTileTheme: ListTileThemeData(
       titleTextStyle: TextStyle(
         fontFamily: textFamily,
+        fontFamilyFallback: scriptFamilies,
         fontWeight: FontWeight.w600,
         fontSize: 15,
         color: p.text,
       ),
       subtitleTextStyle: TextStyle(
         fontFamily: textFamily,
+        fontFamilyFallback: scriptFamilies,
         fontSize: 13,
         height: 1.4,
         color: p.muted,
@@ -283,6 +289,7 @@ ThemeData buildTheme(
       ),
       textStyle: TextStyle(
         fontFamily: textFamily,
+        fontFamilyFallback: scriptFamilies,
         color: p.bg,
         fontSize: 12.5,
         fontWeight: FontWeight.w600,
@@ -293,6 +300,7 @@ ThemeData buildTheme(
       backgroundColor: p.text,
       contentTextStyle: TextStyle(
         fontFamily: textFamily,
+        fontFamilyFallback: scriptFamilies,
         color: p.bg,
         fontWeight: FontWeight.w600,
       ),
@@ -320,12 +328,21 @@ ThemeData buildTheme(
 /// The two typefaces of the app (assets/fonts).
 const String titleFamily = 'Unbounded', textFamily = 'Onest';
 
+/// The faces of the scripts those two do not have: Arabic (also Persian and
+/// Urdu) and Devanagari.
+const List<String> scriptFamilies = ['Vazirmatn', 'NotoSansDevanagari'];
+
+/// Scripts whose letters join must not be spaced.
+bool get _joined =>
+    const {'ar', 'fa', 'ur', 'hi'}.contains(Prefs.instance.languageCode);
+
 /// A title in the display face.
 TextStyle titleStyle(double size, Color colour) => TextStyle(
   fontFamily: titleFamily,
+  fontFamilyFallback: scriptFamilies,
   fontWeight: FontWeight.w600,
   fontSize: size,
   height: 1.25,
-  letterSpacing: -0.02 * size,
+  letterSpacing: _joined ? 0 : -0.02 * size,
   color: colour,
 );

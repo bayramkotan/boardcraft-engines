@@ -172,7 +172,7 @@ class _OptionsPageState extends State<OptionsPage> {
         bottomNavigationBar: _dirty
             ? SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),
@@ -187,7 +187,7 @@ class _OptionsPageState extends State<OptionsPage> {
         body: _loading && info == null
             ? Center(child: CircularProgressIndicator(color: p.accent))
             : ListView(
-                padding: EdgeInsets.fromLTRB(
+                padding: EdgeInsetsDirectional.fromSTEB(
                   0,
                   4,
                   0,
@@ -290,7 +290,7 @@ class _OptionsPageState extends State<OptionsPage> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Panel(
         highlight: changed ? p.accent : null,
-        padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -339,7 +339,7 @@ class _OptionsPageState extends State<OptionsPage> {
             ),
             if (help != null)
               Padding(
-                padding: const EdgeInsets.only(top: 4, right: 8),
+                padding: const EdgeInsetsDirectional.only(top: 4, end: 8),
                 child: Text(
                   help,
                   style: TextStyle(fontSize: 12.5, color: p.muted, height: 1.4),
@@ -357,7 +357,7 @@ class _OptionsPageState extends State<OptionsPage> {
               ),
             if (text)
               Padding(
-                padding: const EdgeInsets.only(top: 6, right: 6),
+                padding: const EdgeInsetsDirectional.only(top: 6, end: 6),
                 child: TextFormField(
                   key: ValueKey('${o.name}/${_values.containsKey(o.name)}'),
                   initialValue: value,

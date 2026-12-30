@@ -79,7 +79,7 @@ class _EnginesPageState extends State<EnginesPage> {
             SizedBox(width: (box.maxWidth * 0.38).clamp(400, 480), child: list),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 14, 14, 14),
+                padding: const EdgeInsetsDirectional.fromSTEB(0, 14, 14, 14),
                 child: Material(
                   color: p.surface,
                   borderRadius: BorderRadius.circular(24),
@@ -134,7 +134,7 @@ class _EnginesPageState extends State<EnginesPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(pad, 22, pad, 6),
+          padding: EdgeInsetsDirectional.fromSTEB(pad, 22, pad, 6),
           child: Text(title, style: titleStyle(14, p.text)),
         ),
         for (final e in list)
@@ -161,7 +161,7 @@ class _EnginesPageState extends State<EnginesPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: EdgeInsets.fromLTRB(pad, 20, 8, 0),
+                    padding: EdgeInsetsDirectional.fromSTEB(pad, 20, 8, 0),
                     child: Row(
                       children: [
                         Expanded(
@@ -229,17 +229,17 @@ class _EnginesPageState extends State<EnginesPage> {
                   ),
                   if (EngineHost.supported)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(pad, 16, pad, 0),
+                      padding: EdgeInsetsDirectional.fromSTEB(pad, 16, pad, 0),
                       child: _ServerStrip(model: m),
                     ),
                   if (m.oldApp)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                      padding: EdgeInsetsDirectional.fromSTEB(pad, 12, pad, 0),
                       child: _OldAppStrip(model: m),
                     ),
                   if (updates.isNotEmpty)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                      padding: EdgeInsetsDirectional.fromSTEB(pad, 12, pad, 0),
                       child: _UpdatesStrip(
                         count: updates.length,
                         busy: m.busy.isNotEmpty,
@@ -255,7 +255,7 @@ class _EnginesPageState extends State<EnginesPage> {
                     onSelect: (g) => m.showGame(g == _filter ? 'all' : g),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(pad, 14, pad, 0),
+                    padding: EdgeInsetsDirectional.fromSTEB(pad, 14, pad, 0),
                     child: TextField(
                       onChanged: (v) => setState(() => _query = v),
                       style: TextStyle(color: p.text),
@@ -286,7 +286,7 @@ class _EnginesPageState extends State<EnginesPage> {
                   if (here.isNotEmpty) group(s.installed, here),
                   if (rest.isNotEmpty) group(s.canInstall, rest),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(pad, 24, pad, 0),
+                    padding: EdgeInsetsDirectional.fromSTEB(pad, 24, pad, 0),
                     child: Panel(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -370,9 +370,11 @@ class _ShelfState extends State<_Shelf> {
               : _scroll.offset > 4);
       if (!more) return const SizedBox();
       return Align(
-        alignment: right ? Alignment.topRight : Alignment.topLeft,
+        alignment: right
+            ? AlignmentDirectional.topEnd
+            : AlignmentDirectional.topStart,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 27, 4, 0),
+          padding: const EdgeInsetsDirectional.fromSTEB(4, 27, 4, 0),
           child: Material(
             color: p.raised,
             elevation: 3,
@@ -568,7 +570,7 @@ class _ServerStrip extends StatelessWidget {
     final on = model.hostOn;
     return Panel(
       onTap: () => model.setHost(!on),
-      padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 10, 8),
       child: Row(
         children: [
           Pulse(colour: on ? p.good : p.muted, active: on),
@@ -651,7 +653,7 @@ class _UpdatesStrip extends StatelessWidget {
     final s = S.instance;
     return Panel(
       highlight: p.accent,
-      padding: const EdgeInsets.fromLTRB(16, 9, 9, 9),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 9, 9, 9),
       child: Row(
         children: [
           Expanded(
@@ -712,7 +714,7 @@ class EngineRow extends StatelessWidget {
         child: InkWell(
           onTap: onOpen,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 4, 10),
             child: Row(
               children: [
                 Opacity(
@@ -735,7 +737,7 @@ class EngineRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 1),
-                      Text(
+                      MixedText(
                         line,
                         maxLines: note != null ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
@@ -809,7 +811,7 @@ class _RowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: TextButton(
         style: TextButton.styleFrom(
           backgroundColor: strong ? p.accent : p.accent.withAlpha(36),
