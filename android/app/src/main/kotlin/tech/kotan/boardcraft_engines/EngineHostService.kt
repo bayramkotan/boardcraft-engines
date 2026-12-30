@@ -102,7 +102,8 @@ class EngineHostService : Service() {
         if (idleWatch == null) {
             idleWatch = idle.scheduleAtFixedRate({
                 val quiet = System.currentTimeMillis() - lastActive
-                if (processes.isEmpty() && quiet > TimeUnit.MINUTES.toMillis(IDLE_MINUTES)) {
+                val minutes = idleMinutes()
+                if (minutes > 0 && processes.isEmpty() && quiet > TimeUnit.MINUTES.toMillis(minutes)) {
                     android.os.Handler(mainLooper).post { shutDown() }
                 }
             }, 1, 1, TimeUnit.MINUTES)
@@ -118,6 +119,15 @@ class EngineHostService : Service() {
         if (j.optBoolean("customPort", false) && p in 1024..65535) p else PORT
     } catch (e: Exception) {
         PORT
+    }
+
+    /** Minutes without an engine after which the server stops (prefs.json);
+     *  0: it stays on. */
+    private fun idleMinutes(): Long = try {
+        JSONObject(File(filesDir, "prefs.json").readText())
+            .optLong("serverIdle", IDLE_MINUTES).coerceIn(0, 24 * 60)
+    } catch (e: Exception) {
+        IDLE_MINUTES
     }
 
     /** Closes the port, removes the notification and ends the service. */
